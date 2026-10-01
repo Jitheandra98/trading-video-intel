@@ -116,3 +116,16 @@ def setup_is_meaningful(s: dict[str, Any]) -> bool:
     """A setup needs at least a trigger or a confirmation plus one more structural element."""
     n_struct = len(s["trigger"]) + len(s["confirmation"]) + len(s["entry"])
     return n_struct >= 2 and (bool(s["trigger"]) or bool(s["confirmation"]))
+
+
+def sequence_is_setup(events: list[dict]) -> bool:
+    """A narrated event chain is a setup only if a liquidity trigger is followed by a confirmation
+    (e.g. sweep -> displacement/FVG/CHoCH). Otherwise it is just the order of commentary."""
+    seen_trigger = False
+    for e in events:
+        concept = EVENT_TO_CONCEPT.get(e["type"], e["type"])
+        if concept in TRIGGER or e["type"] == "LIQUIDITY_SWEEP":
+            seen_trigger = True
+        elif seen_trigger and concept in CONFIRM:
+            return True
+    return False

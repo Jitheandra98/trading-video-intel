@@ -1,5 +1,5 @@
 {
- "version": "1.1.0",
+ "version": "1.1.1",
  "description": "Trading ontology for Trading Video Intelligence Engine. Concepts are data, not code: add a concept here (key, category, surface forms, optional operationalization) and the normalizer, event extractor and hypothesis generator pick it up. Bump `version` when meaning changes; all extracted records store the ontology version that produced them.",
  "directions": {
   "BULLISH": [
@@ -1669,9 +1669,7 @@
     "SIBI"
    ],
    "asr_variants": [
-    "sibi",
-    "see bee",
-    "cibi"
+    "sibi"
    ],
    "event_type": "FVG_CREATED",
    "implied_direction": "BEARISH",
@@ -1696,9 +1694,7 @@
     "BISI"
    ],
    "asr_variants": [
-    "bisi",
-    "bc",
-    "busy"
+    "bisi"
    ],
    "event_type": "FVG_CREATED",
    "implied_direction": "BULLISH",

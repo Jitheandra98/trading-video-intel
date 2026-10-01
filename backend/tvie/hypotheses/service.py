@@ -22,7 +22,10 @@ AUTO_STATUSES = {"DISCOVERED", "READY_FOR_TEST"}
 def regenerate_hypotheses(db: Session) -> dict:
     groups: dict[str, list[Setup]] = defaultdict(list)
     for s in db.scalars(select(Setup).where(Setup.review_status != "HUMAN_REJECTED")):
-        groups[setup_fingerprint(s.setup)].append(s)
+        spec, _, _ = operationalize(s.setup)
+        # setups that compile to the SAME operational test are one hypothesis (avoids testing duplicates)
+        key = "spec:" + spec.describe() if spec is not None else "concepts:" + setup_fingerprint(s.setup)
+        groups[key].append(s)
     created = updated = 0
     live_fps = set()
     for fp_text, setups in groups.items():
@@ -61,11 +64,21 @@ def regenerate_hypotheses(db: Session) -> dict:
                 db.add(HypothesisSource(hypothesis_id=h.id, source_type="claim", source_id=s.claim_id))
             if s.sequence_id:
                 db.add(HypothesisSource(hypothesis_id=h.id, source_type="sequence", source_id=s.sequence_id))
-    # hypotheses whose sources disappeared (video deleted/reprocessed) are kept but flagged
-    orphaned = 0
+    # sources disappeared: delete if untouched (no test, no review, automatic status); otherwise keep + flag
+    from tvie.db.models import Backtest, Review
+
+    orphaned = deleted = 0
     for h in db.scalars(select(Hypothesis).where(Hypothesis.generator == GENERATOR)):
-        if h.fingerprint not in live_fps and h.video_sample_count:
+        if h.fingerprint in live_fps:
+            continue
+        tested = db.scalar(select(Backtest.id).where(Backtest.hypothesis_id == h.id).limit(1))
+        reviewed = db.scalar(select(Review.id).where(Review.entity_type == "hypothesis", Review.entity_id == h.id).limit(1))
+        if h.status in AUTO_STATUSES and not tested and not reviewed:
+            db.execute(delete(HypothesisSource).where(HypothesisSource.hypothesis_id == h.id))
+            db.delete(h)
+            deleted += 1
+        elif h.video_sample_count:
             h.video_sample_count = 0
             h.notes = ((h.notes or "") + "; sources no longer present").strip("; ")
             orphaned += 1
-    return {"groups": len(groups), "created": created, "updated": updated, "orphaned": orphaned}
+    return {"groups": len(groups), "created": created, "updated": updated, "orphaned": orphaned, "deleted": deleted}

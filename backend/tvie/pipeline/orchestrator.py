@@ -36,7 +36,7 @@ from tvie.db.session import SessionLocal
 from tvie.frames.sampler import materialize, select_frames
 from tvie.knowledge import claims as claims_mod
 from tvie.knowledge import events as ev_mod
-from tvie.knowledge.setups import setup_from_parts, setup_from_sequence, setup_is_meaningful
+from tvie.knowledge.setups import sequence_is_setup, setup_from_parts, setup_from_sequence, setup_is_meaningful
 from tvie.knowledge.transcript_doc import TranscriptDoc
 from tvie.log import get_logger
 from tvie.ocr.base import OCRItem, get_ocr_provider
@@ -500,8 +500,10 @@ class VideoPipeline:
                              confidence=round(c.confidence * (0.9 if s["direction"] else 0.6), 3)))
                 n_claim += 1
         for sq in db.scalars(select(Sequence).where(Sequence.video_id == self.video_id)):
-            evs = [db.get(Event, i) for i in sq.event_ids]
-            s = setup_from_sequence([{"type": e.type, "direction": e.direction} for e in evs if e])
+            evs = [{"type": e.type, "direction": e.direction} for e in (db.get(Event, i) for i in sq.event_ids) if e]
+            if not sequence_is_setup(evs):
+                continue  # order of commentary, not a narrated setup
+            s = setup_from_sequence(evs)
             if setup_is_meaningful(s):
                 db.add(Setup(video_id=self.video_id, sequence_id=sq.id, direction=s["direction"], setup=s,
                              confidence=round(sq.confidence * 0.8, 3)))

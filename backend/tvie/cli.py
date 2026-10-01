@@ -120,6 +120,33 @@ def cmd_load_ohlcv(a) -> None:
               f"{ds.start} -> {ds.end} quality={ds.quality}")
 
 
+def cmd_fetch_data(a) -> None:
+    """Download free market data and import it as datasets (one per timeframe)."""
+    from tvie.market.sources import fetch_histdata, fetch_yahoo, resample_ohlcv
+    from tvie.market.store import import_dataframe
+
+    tfs = [t.strip() for t in a.timeframes.split(",") if t.strip()]
+    with SessionLocal() as db:
+        if a.source == "histdata":
+            df = fetch_histdata(a.symbol, a.start_year, a.end_year,
+                                on_progress=lambda label, n: print(f"  {label}: {n:,} 1m bars", flush=True))
+            fails = df.attrs.get("failures", [])
+            if fails:
+                print("  not available:", [f[0] for f in fails])
+            src = f"histdata.com {a.symbol} M1 {df.index[0]:%Y-%m-%d}..{df.index[-1]:%Y-%m-%d} (NY local w/ DST -> UTC)"
+            for tf in tfs:
+                bars = df if tf == "1m" else resample_ohlcv(df, tf)
+                ds, created = import_dataframe(db, bars, symbol=a.as_symbol or a.symbol, timeframe=tf, source=src,
+                                               source_tz="America/New_York")
+                print(f"{'imported' if created else 'exists  '} {ds.id} {ds.symbol} {tf} rows={ds.rows:,} {ds.start:%Y-%m-%d}..{ds.end:%Y-%m-%d}", flush=True)
+        else:
+            for tf in tfs:
+                df = fetch_yahoo(a.symbol, tf)
+                ds, created = import_dataframe(db, df, symbol=a.as_symbol or a.symbol.replace("=F", ""), timeframe=tf,
+                                               source=f"yahoo {a.symbol} {tf} (continuous futures)")
+                print(f"{'imported' if created else 'exists  '} {ds.id} {ds.symbol} {tf} rows={ds.rows:,} {ds.start:%Y-%m-%d}..{ds.end:%Y-%m-%d}", flush=True)
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -193,6 +220,10 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("load-ohlcv"); p.add_argument("path"); p.add_argument("--symbol", required=True)
     p.add_argument("--timeframe", required=True); p.add_argument("--tz", default="UTC"); p.add_argument("--time-col")
     p.add_argument("--format", choices=["auto", "csv", "json"], default="auto")
+    p = sub.add_parser("fetch-data", help="download free market data (histdata | yahoo) and import it")
+    p.add_argument("source", choices=["histdata", "yahoo"]); p.add_argument("symbol")
+    p.add_argument("--start-year", type=int, default=2015); p.add_argument("--end-year", type=int)
+    p.add_argument("--timeframes", default="5m,15m,1h"); p.add_argument("--as-symbol")
     sub.add_parser("datasets")
     sub.add_parser("hypotheses")
     p = sub.add_parser("test"); p.add_argument("hypothesis_id"); p.add_argument("--dataset", required=True)
@@ -206,7 +237,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 

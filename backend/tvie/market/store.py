@@ -106,10 +106,25 @@ def import_ohlcv(db: Session, path: str | Path, *, symbol: str, timeframe: str, 
     if fmt == "auto":
         fmt = "json" if path.suffix.lower() == ".json" else "csv"
     adapter: MarketDataAdapter = JSONAdapter() if fmt == "json" else CSVAdapter()
-    df, quality = validate(adapter.load(path, source_tz, time_col), timeframe)
+    return import_dataframe(db, adapter.load(path, source_tz, time_col), symbol=symbol, timeframe=timeframe,
+                            source=str(path.name), source_tz=source_tz, digest=digest)
+
+
+def import_dataframe(db: Session, df: pd.DataFrame, *, symbol: str, timeframe: str, source: str,
+                     source_tz: str = "UTC", digest: str | None = None) -> tuple[MarketDataset, bool]:
+    """Validate + store a UTC-indexed OHLCV frame (used by file imports and the free-data downloaders)."""
+    if digest is None:
+        digest = hashlib.sha256(pd.util.hash_pandas_object(df[["open", "high", "low", "close"]], index=True)
+                                .values.tobytes()).hexdigest()
+        existing = db.scalar(select(MarketDataset).where(MarketDataset.symbol == symbol.upper(),
+                                                         MarketDataset.timeframe == timeframe,
+                                                         MarketDataset.sha256 == digest))
+        if existing:
+            return existing, False
+    df, quality = validate(df, timeframe)
     if df.empty:
         raise ValueError("no valid bars after validation")
-    ds = MarketDataset(symbol=symbol.upper(), timeframe=timeframe, source=str(path.name), source_tz=source_tz,
+    ds = MarketDataset(symbol=symbol.upper(), timeframe=timeframe, source=source, source_tz=source_tz,
                        sha256=digest, rows=len(df), start=df.index[0].to_pydatetime(), end=df.index[-1].to_pydatetime(),
                        has_volume=bool("volume" in df.columns and df["volume"].notna().any()), quality=quality)
     db.add(ds)
