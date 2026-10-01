@@ -38,7 +38,8 @@ def test_ingest_url_dedupes_skips_long_and_isolates_failures(monkeypatch, small_
 
     monkeypatch.setattr(youtube, "download", fake_download)
     with SessionLocal() as db:
-        res = youtube.ingest_url(db, "https://www.youtube.com/@chan", limit=10, symbol="XAUUSD", max_minutes=180)
+        res = youtube.ingest_url(db, "https://www.youtube.com/@chan", limit=10, symbol="XAUUSD", max_minutes=180,
+                                 sleep=lambda s: None)
         st = {r["platform_id"]: r["status"] for r in res}
         assert st == {"vidA": "ingested", "vidLong": "skipped", "vidBad": "failed"}
         v = db.get(Video, next(r["video_id"] for r in res if r["platform_id"] == "vidA"))
@@ -47,7 +48,7 @@ def test_ingest_url_dedupes_skips_long_and_isolates_failures(monkeypatch, small_
         # second run: already-ingested video is recognised BEFORE downloading
         calls = []
         monkeypatch.setattr(youtube, "download", lambda *a, **k: calls.append(1) or fake_download(*a, **k))
-        res2 = youtube.ingest_url(db, "https://www.youtube.com/@chan", limit=10, max_minutes=180)
+        res2 = youtube.ingest_url(db, "https://www.youtube.com/@chan", limit=10, max_minutes=180, sleep=lambda s: None)
         assert {r["platform_id"]: r["status"] for r in res2}["vidA"] == "duplicate"
         assert len(calls) == 1  # only the failing one was retried
 
@@ -108,3 +109,23 @@ def test_silent_videos_are_skipped(monkeypatch):
     monkeypatch.setattr(youtube, "download", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not download")))
     with SessionLocal() as db:
         assert youtube.ingest_url(db, "https://x", limit=5)[0]["status"] == "skipped"
+
+
+
+def test_bot_check_backs_off_then_stops_cleanly(monkeypatch):
+    entries = [Entry(f"b{i}", f"https://youtu.be/b{i}", f"v{i}", "c", 60) for i in range(5)]
+    monkeypatch.setattr(youtube, "resolve", lambda url, limit: entries)
+    calls = []
+
+    def blocked(e, *a, **k):
+        calls.append(e.id)
+        raise RuntimeError("ERROR: [youtube] x: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser")
+
+    monkeypatch.setattr(youtube, "download", blocked)
+    slept = []
+    with SessionLocal() as db:
+        res = youtube.ingest_url(db, "https://x", limit=5, sleep=slept.append, bot_backoff_min=(1, 2))
+    st = [r["status"] for r in res]
+    assert st == ["blocked", "not_attempted", "not_attempted", "not_attempted", "not_attempted"]
+    assert calls == ["b0", "b0", "b0"]          # retried the same video, never hammered the others
+    assert slept == [60, 120]                   # backed off before giving up

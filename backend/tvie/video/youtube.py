@@ -42,6 +42,19 @@ class URLIngestError(RuntimeError):
     pass
 
 
+class BotCheckError(URLIngestError):
+    """The platform is rate-limiting / asking to confirm we're not a bot. Not a per-video failure."""
+
+
+BOT_MARKERS = ("confirm you're not a bot", "confirm you\u2019re not a bot", "confirm you’re not a bot",
+               "http error 429", "too many requests", "rate-limit", "rate limited")
+
+
+def is_bot_check(exc: BaseException) -> bool:
+    msg = str(exc).lower()
+    return any(m in msg for m in BOT_MARKERS)
+
+
 def _ensure_js_runtime() -> str | None:
     """yt-dlp needs a JS runtime (Deno) to decipher YouTube formats; without it formats silently vanish."""
     for c in [os.environ.get("TVIE_DENO_PATH"), *JS_RUNTIME_CANDIDATES]:
@@ -56,7 +69,8 @@ def _ensure_js_runtime() -> str | None:
 def _base_opts() -> dict[str, Any]:
     _ensure_js_runtime()
     opts: dict[str, Any] = {"quiet": True, "no_warnings": True, "noprogress": True,
-                            "ffmpeg_location": ffmpeg_exe(), "socket_timeout": 30, "retries": 3}
+                            "ffmpeg_location": ffmpeg_exe(), "socket_timeout": 30, "retries": 3,
+                            "sleep_interval_requests": 1}
     browser = os.environ.get("TVIE_YTDLP_COOKIES_BROWSER", "").strip()
     if browser and browser != "none":
         opts["cookiesfrombrowser"] = (browser,)  # for age-restricted / members videos you have access to
@@ -167,7 +181,9 @@ def download(entry: Entry, out_dir: Path, max_height: int = 1080, audio_only: bo
 def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = None, timeframe: str | None = None,
                max_height: int = 1080, max_minutes: float | None = None, audio_only: bool = False,
                skip_silent: bool = True, after_ingest: Callable[[str], Any] | None = None,
-               on_progress: Callable[[str, dict], None] | None = None) -> list[dict[str, Any]]:
+               on_progress: Callable[[str, dict], None] | None = None,
+               pause_between: tuple[float, float] = (20.0, 60.0), bot_backoff_min: tuple[float, ...] = (15, 45, 120),
+               sleep: Callable[[float], None] | None = None) -> list[dict[str, Any]]:
     """Resolve, skip known videos, download, ingest — one video at a time.
 
     ``after_ingest(video_id)`` runs right after each download (e.g. process it, then delete media), so a
@@ -175,9 +191,14 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
     the database are skipped before downloading. Never raises per entry."""
     max_minutes = max_minutes if max_minutes is not None else get_settings().max_video_minutes
     progress = on_progress or (lambda stage, d: None)
+    import random
+    import time as _time
+
+    sleep = sleep or _time.sleep
     entries = resolve(url, limit)
     progress("resolved", {"count": len(entries)})
     results: list[dict[str, Any]] = []
+    downloaded_any = False
     for i, e in enumerate(entries):
         rec: dict[str, Any] = {"platform_id": e.id, "url": e.url, "title": e.title}
         try:
@@ -207,10 +228,27 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
                 rec.update(status="skipped", reason=f"longer than {max_minutes} min")
                 results.append(rec)
                 continue
+            if downloaded_any and pause_between[1] > 0:  # pace like a person, not a scraper
+                sleep(random.uniform(*pause_between))
             progress("downloading", {"index": i + 1, "of": len(entries), "title": e.title})
             tmp = Path(tempfile.mkdtemp(dir=get_settings().path("uploads")))
             try:
-                path, meta = download(e, tmp, max_height, audio_only=audio_only)
+                path, meta = None, None
+                for attempt in range(len(bot_backoff_min) + 1):
+                    try:
+                        path, meta = download(e, tmp, max_height, audio_only=audio_only)
+                        break
+                    except Exception as exc:  # noqa: BLE001
+                        if not is_bot_check(exc):
+                            raise
+                        if attempt == len(bot_backoff_min):
+                            raise BotCheckError(str(exc)[:300]) from exc
+                        wait = bot_backoff_min[attempt] * 60
+                        progress("rate_limited", {"index": i + 1, "waiting_min": bot_backoff_min[attempt],
+                                                  "attempt": attempt + 1})
+                        log.warning("url.bot_check", url=e.url, wait_min=bot_backoff_min[attempt])
+                        sleep(wait)
+                downloaded_any = True
                 r: IngestResult = ingest_video(db, path, original_name=f"{e.id}{path.suffix}", source=meta["url"],
                                                creator=meta["channel"], title=meta["title"], symbol=symbol,
                                                timeframe=timeframe, move=True, allow_audio_only=audio_only)
@@ -223,6 +261,16 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
             if after_ingest and rec["status"] == "ingested":
                 progress("processing", {"index": i + 1, "of": len(entries), "title": e.title})
                 rec["processed"] = after_ingest(rec["video_id"])
+        except BotCheckError as exc:
+            # the platform is blocking us: stop the run cleanly instead of failing every remaining video
+            db.rollback()
+            rec.update(status="blocked", error=str(exc)[:300])
+            results.append(rec)
+            progress("stopped_blocked", {"index": i + 1, "of": len(entries)})
+            log.error("url.blocked_stop", url=e.url, remaining=len(entries) - i - 1)
+            for rest in entries[i + 1:]:
+                results.append({"platform_id": rest.id, "url": rest.url, "title": rest.title, "status": "not_attempted"})
+            break
         except Exception as exc:  # noqa: BLE001 - one bad video must not stop a playlist
             db.rollback()
             rec.update(status="failed", error=str(exc)[:500])

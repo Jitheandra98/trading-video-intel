@@ -66,6 +66,9 @@ def cmd_ingest_url(a) -> None:
         counts[r["status"]] = counts.get(r["status"], 0) + 1
         print(f"{r['status']:10s} {r.get('video_id', ''):22s} {r.get('title') or r['url']}  {r.get('error') or r.get('reason') or ''}")
     print("summary:", counts)
+    if counts.get("blocked"):
+        print("STOPPED: YouTube is blocking downloads (bot check). Wait a few hours and re-run the same command to resume,"
+              " or set TVIE_YTDLP_COOKIES_BROWSER=chrome to use your signed-in browser session.")
 
 
 def cmd_upgrade(a) -> None:
