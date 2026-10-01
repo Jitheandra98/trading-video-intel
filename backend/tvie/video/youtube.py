@@ -182,6 +182,15 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
         rec: dict[str, Any] = {"platform_id": e.id, "url": e.url, "title": e.title}
         try:
             known = already_ingested(db, e.id)
+            if known and not audio_only and (known.meta or {}).get("media") == "audio_only":
+                # full-video run over a transcript-only record: upgrade in place (keeps ID, transcript, reviews)
+                progress("upgrading", {"index": i + 1, "of": len(entries), "title": e.title})
+                upgrade_to_video(db, known.id, max_height)
+                rec.update(status="upgraded", video_id=known.id)
+                if after_ingest:
+                    rec["processed"] = after_ingest(known.id)
+                results.append(rec)
+                continue
             if known:
                 rec.update(status="duplicate", video_id=known.id)
                 # resume: a run interrupted after download but before processing finishes that video now

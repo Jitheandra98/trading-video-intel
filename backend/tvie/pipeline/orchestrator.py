@@ -131,8 +131,14 @@ class VideoPipeline:
         return status
 
     # ------------------------------------------------------------------ stages
+    def _media_missing(self, db: Session) -> bool:
+        v = db.get(Video, self.video_id)
+        return bool((v.meta or {}).get("media_deleted")) or not Path(v.stored_path).exists()
+
     def stage_audio(self, db: Session, info: dict) -> str | None:
         v = db.get(Video, self.video_id)
+        if self._media_missing(db):
+            raise StageSkipped("source media deleted after processing; transcript and frames are kept")
         if not v.has_audio:
             raise StageSkipped("video has no audio track")
         wav = self.work_dir / "audio.wav"
@@ -146,6 +152,8 @@ class VideoPipeline:
     def stage_transcribe(self, db: Session, info: dict) -> str | None:
         wav = self.work_dir / "audio.wav"
         if not wav.exists():
+            if db.scalar(select(TranscriptSegment.id).where(TranscriptSegment.video_id == self.video_id).limit(1)):
+                raise StageSkipped("no audio on disk; keeping existing transcript")
             raise StageSkipped("no audio extracted")
         provider = get_transcription_provider(self.settings)
         info["provider"], info["model"] = provider.name, provider.model
@@ -193,7 +201,9 @@ class VideoPipeline:
 
     def stage_frames(self, db: Session, info: dict) -> None:
         if self._audio_only(db):
-            raise StageSkipped("audio-only ingest (transcript pass); re-ingest the video for chart analysis")
+            raise StageSkipped("audio-only ingest (transcript pass); run `tvie upgrade-video` for chart analysis")
+        if self._media_missing(db):
+            raise StageSkipped("source media deleted after processing; existing frames are kept")
         v = db.get(Video, self.video_id)
         concept_times = [cm.time_sec for cm in db.scalars(select(ConceptMention).where(
             ConceptMention.video_id == self.video_id, ConceptMention.ocr_id.is_(None), ConceptMention.confidence >= 0.5))]
@@ -220,6 +230,8 @@ class VideoPipeline:
     def stage_vision(self, db: Session, info: dict) -> str | None:
         if self._audio_only(db):
             raise StageSkipped("audio-only ingest (transcript pass)")
+        if self._media_missing(db) and not db.scalar(select(Frame.id).where(Frame.video_id == self.video_id).limit(1)):
+            raise StageSkipped("no media and no frames")
         ocr = get_ocr_provider(self.settings)
         onto = load_ontology()
         info["provider"], info["model"] = f"{SCREEN_PROVIDER}+{ocr.name}", None

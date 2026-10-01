@@ -30,7 +30,12 @@ export default function VideoDetail() {
   const { data: frames } = useApi<any[]>(`/api/videos/${id}/frames`);
   const { data: tl } = useApi(`/api/videos/${id}/timeline`);
   const { data: fdetail } = useApi(frameSel ? `/api/frames/${frameSel}` : null);
-  const seek = (t: number) => { if (vref.current) { vref.current.currentTime = t; vref.current.play().catch(() => {}); } setNow(t); };
+  const [ytStart, setYtStart] = useState<number | null>(null);
+  const ytId: string | null = v && (v.meta?.media_deleted || v.meta?.media === "audio_only") && v.meta?.platform === "Youtube" ? v.meta.platform_id : null;
+  const seek = (t: number) => {
+    if (ytId) { setYtStart(t); setNow(t); return; }
+    if (vref.current) { vref.current.currentTime = t; vref.current.play().catch(() => {}); } setNow(t);
+  };
 
   useEffect(() => {
     const t = parseFloat(sp.get("t") ?? "");
@@ -63,7 +68,12 @@ export default function VideoDetail() {
       </div>
       <div className="video-layout">
         <div>
-          <video ref={vref} src={`/api/videos/${id}/media`} controls onTimeUpdate={(e) => setNow((e.target as HTMLVideoElement).currentTime)} />
+          {ytId ? <>
+            <iframe key={ytStart ?? -1} title="source video" style={{ width: "100%", aspectRatio: "16/9", border: 0, borderRadius: 8 }}
+              src={`https://www.youtube-nocookie.com/embed/${ytId}?start=${Math.floor(Math.max(0, (ytStart ?? parseFloat(sp.get("t") ?? "0")) - 1.5))}${ytStart != null ? "&autoplay=1" : ""}`}
+              allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+            <div className="muted" style={{ fontSize: 12 }}>Local copy deleted after processing — playing from YouTube. Click any timestamp to jump there.</div>
+          </> : <video ref={vref} src={`/api/videos/${id}/media`} controls onTimeUpdate={(e) => setNow((e.target as HTMLVideoElement).currentTime)} />}
           <div className="card" style={{ marginTop: 10 }}>
             <Timeline duration={v.duration_sec ?? 1} items={items} current={now} onSeek={seek} />
           </div>
