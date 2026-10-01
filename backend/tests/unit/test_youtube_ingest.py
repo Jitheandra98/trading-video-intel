@@ -69,3 +69,15 @@ def test_collection_entries_are_detected_not_downloaded():
     assert not _is_collection({"_type": "url", "ie_key": "Youtube", "url": "https://www.youtube.com/watch?v=abc"})
     with pytest.raises(URLIngestError):
         download(Entry("PL1", "https://www.youtube.com/playlist?list=PL1", "pl", None, None), Path("/tmp"))
+
+
+@pytest.mark.slow
+def test_real_download_of_tiny_public_video(tmp_path):
+    """Hits the network: catches bugs that the mocked tests above cannot (e.g. in download())."""
+    pytest.importorskip("yt_dlp")
+    from tvie.video.ffmpeg import probe
+    from tvie.video.youtube import download, resolve
+
+    e = resolve("https://www.youtube.com/watch?v=jNQXAC9IVRw", 1)[0]  # 19 s
+    p, meta = download(e, tmp_path)
+    assert p.exists() and probe(p).has_audio and meta["platform_id"] == "jNQXAC9IVRw"

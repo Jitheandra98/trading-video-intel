@@ -143,8 +143,8 @@ def download(entry: Entry, out_dir: Path, max_height: int = 1080) -> tuple[Path,
             "outtmpl": str(out_dir / "%(id)s.%(ext)s"), "noplaylist": True, "playlist_items": "1"}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(entry.url, download=True)
-    if info.get("_type") == "playlist":
-        raise URLIngestError(f"URL resolved to a playlist, not a video: {entry.url}")
+        if info.get("_type") == "playlist":
+            raise URLIngestError(f"URL resolved to a playlist, not a video: {entry.url}")
         path = Path(ydl.prepare_filename(info))
     if path.suffix.lower() not in (".mp4", ".mkv", ".webm", ".mov"):
         alt = path.with_suffix(".mp4")
