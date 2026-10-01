@@ -7,8 +7,22 @@ export default function Videos() {
   const { data, error, reload } = useApi<any[]>("/api/videos");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const running = (data ?? []).some((v) => v.job && ["queued", "running"].includes(v.job.state));
-  useEffect(() => { if (!running) return; const t = setInterval(reload, 2500); return () => clearInterval(t); }, [running]); // eslint-disable-line
+  const { data: urlJobs, reload: reloadJobs } = useApi<Record<string, any>>("/api/jobs");
+  const jobsActive = Object.values(urlJobs ?? {}).some((j: any) => ["queued", "running"].includes(j.state));
+  const running = jobsActive || (data ?? []).some((v) => v.job && ["queued", "running"].includes(v.job.state));
+  useEffect(() => { if (!running) return; const t = setInterval(() => { reload(); reloadJobs(); }, 2500); return () => clearInterval(t); }, [running]); // eslint-disable-line
+  const [url, setUrl] = useState("");
+  const [limit, setLimit] = useState(10);
+  const [urlSymbol, setUrlSymbol] = useState("");
+
+  async function submitUrl(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    try {
+      await api.post("/api/videos/url", { url, limit, symbol: urlSymbol || null, process: true });
+      setMsg("Link queued — downloading, then processing each video."); setUrl(""); reloadJobs();
+    } catch (err: any) { setMsg(err.message); }
+  }
 
   async function upload(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,6 +40,20 @@ export default function Videos() {
     <>
       <div className="page-head"><h1>Videos</h1></div>
       <Err e={error} />
+      <form className="card filters" onSubmit={submitUrl}>
+        <label style={{ flex: 1, minWidth: 280 }}>YouTube link — video, playlist or channel
+          <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=… or /@channel/videos" required /></label>
+        <label>Max videos<input type="number" min={1} max={200} value={limit} onChange={(e) => setLimit(+e.target.value)} style={{ width: 70 }} /></label>
+        <label>Symbol<input value={urlSymbol} onChange={(e) => setUrlSymbol(e.target.value.toUpperCase())} placeholder="XAUUSD" size={8} /></label>
+        <button className="primary">Ingest link</button>
+      </form>
+      {Object.entries(urlJobs ?? {}).reverse().slice(0, 5).map(([id, j]: [string, any]) => (
+        <div key={id} className="card" style={{ fontSize: 13 }}>
+          <b>{j.state}</b> · <span className="mono">{j.url}</span>
+          {j.stage && j.state === "running" && <span className="muted"> · {j.stage}{j.index ? ` ${j.index}/${j.of}` : ""}{j.title ? ` · ${j.title}` : ""}{j.count != null && j.stage === "resolved" ? ` · ${j.count} videos found` : ""}</span>}
+          {j.error && <div className="notice">{j.error}</div>}
+          {(j.results ?? []).map((r: any) => <div key={r.platform_id} className="muted">{r.status} · {r.video_id ? <Link to={`/videos/${r.video_id}`}>{r.title}</Link> : r.title} {r.error ?? r.reason ?? ""}</div>)}
+        </div>))}
       <form className="card filters" onSubmit={upload}>
         <label>Video (.mp4 .mov .mkv .webm)<input type="file" name="file" accept=".mp4,.mov,.mkv,.webm" required /></label>
         <label>Symbol<input name="symbol" placeholder="XAUUSD" size={8} /></label>

@@ -14,8 +14,9 @@ Build date: 2026-10-01 · Repository: `trading-video-intel/` (git) · Machine: A
 | 6 Advanced — parameter sensitivity with fragility flags, anchored walk-forward, Monte Carlo drawdown, Benjamini–Hochberg across experiments, frequent-subsequence mining, association rules, knowledge graph (networkx), ontology-aware search | **done (interpretable methods)**; ML models not started | `backtest/robustness.py`, `mining/`, `graph/`, `search/` |
 | API — FastAPI, 38 API endpoints incl. range-request video streaming, frame images, full backward/forward provenance | **done** | `api/` |
 | UI — Dashboard, Videos (upload), Video detail (synced player/transcript/frames/timeline/claims/pipeline log), Event Explorer (+ evidence drawer, corrections), Sequences, Hypotheses (+ provenance tree, run test, human status), Backtests (+ funnel, equity, IS/OOS, sensitivity, walk-forward), Market Data (+ detector reconstruction), Human Review, Search | **done** | `frontend/` |
-| CLI — `tvie migrate/ingest/process/videos/load-ohlcv/datasets/hypotheses/test/test-spec/serve` | **done** | `backend/tvie/cli.py` |
-| Tests — 59 fast (unit + API integration) + 1 slow end-to-end | **all passing** | `backend/tests/` |
+| URL ingest — YouTube video / playlist / channel via yt-dlp (1080p cap, pre-download dedupe by platform ID, per-video failure isolation, channel/date/URL provenance); CLI `tvie ingest-url`, API `POST /api/videos/url`, UI field | **done** (download verified on a public video; playlist logic unit-tested with mocks) | `video/youtube.py` |
+| CLI — `tvie migrate/ingest/ingest-url/process/videos/load-ohlcv/datasets/hypotheses/test/test-spec/serve` | **done** | `backend/tvie/cli.py` |
+| Tests — 61 fast (unit + API integration) + 1 slow end-to-end | **all passing** | `backend/tests/` |
 | Docs — README, ARCHITECTURE, ONTOLOGY, VIDEO_PIPELINE, HYPOTHESIS_ENGINE, BACKTESTING, ROADMAP | **done** | `docs/` |
 
 ## What works (verified during the build, not assumed)

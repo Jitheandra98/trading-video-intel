@@ -2,6 +2,7 @@
 
   tvie migrate
   tvie ingest PATH [--symbol XAUUSD --timeframe 5m --creator X --title T --source S] [--process]
+  tvie ingest-url URL [--limit 25 --symbol XAUUSD --timeframe 5m --max-height 1080] [--process]
   tvie process VIDEO_ID [--stages a,b,c]
   tvie videos
   tvie load-ohlcv CSV --symbol XAUUSD --timeframe 5m [--tz UTC] [--time-col ...]
@@ -39,6 +40,24 @@ def cmd_ingest(a) -> None:
         from tvie.pipeline.orchestrator import process_video
 
         print("status:", process_video(vid))
+
+
+def cmd_ingest_url(a) -> None:
+    from tvie.config import get_settings
+    from tvie.video.youtube import ingest_url
+
+    with SessionLocal() as db:
+        res = ingest_url(db, a.url, limit=a.limit, symbol=a.symbol, timeframe=a.timeframe,
+                         max_height=a.max_height or get_settings().url_max_height,
+                         on_progress=lambda st, d: print(f"  {st}: {d}"))
+    for r in res:
+        print(f"{r['status']:10s} {r.get('video_id', ''):22s} {r.get('title') or r['url']}  {r.get('error') or r.get('reason') or ''}")
+    if a.process:
+        from tvie.pipeline.orchestrator import process_video
+
+        for r in res:
+            if r["status"] == "ingested":
+                print(r["video_id"], "->", process_video(r["video_id"]))
 
 
 def cmd_process(a) -> None:
@@ -123,6 +142,9 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("migrate")
     p = sub.add_parser("ingest"); p.add_argument("path"); p.add_argument("--symbol"); p.add_argument("--timeframe")
     p.add_argument("--creator"); p.add_argument("--title"); p.add_argument("--source"); p.add_argument("--process", action="store_true")
+    p = sub.add_parser("ingest-url"); p.add_argument("url"); p.add_argument("--limit", type=int, default=25)
+    p.add_argument("--symbol"); p.add_argument("--timeframe"); p.add_argument("--max-height", type=int)
+    p.add_argument("--process", action="store_true")
     p = sub.add_parser("process"); p.add_argument("video_id"); p.add_argument("--stages")
     sub.add_parser("videos")
     p = sub.add_parser("load-ohlcv"); p.add_argument("path"); p.add_argument("--symbol", required=True)
@@ -140,7 +162,7 @@ def main(argv: list[str] | None = None) -> None:
         print("database at head")
         return
     migrate()
-    {"ingest": cmd_ingest, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
+    {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
      "datasets": cmd_datasets, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 

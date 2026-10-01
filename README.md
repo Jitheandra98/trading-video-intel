@@ -68,6 +68,19 @@ or **Videos → Ingest & process** in the UI (`.mp4 .mov .mkv .webm`). Processin
 Open a video to get the synchronized player + transcript (click any line to seek), sampled frames with
 their classification/OCR/detections, the event timeline, extracted rules and pipeline log.
 
+**From a YouTube link** (video, playlist or channel; needs `pip install -e ".[youtube]"` and a Deno runtime,
+which yt-dlp uses to decipher YouTube formats; it is found automatically on PATH, in `~/.deno/bin`, or set `TVIE_DENO_PATH`):
+
+```bash
+.venv/bin/tvie ingest-url "https://www.youtube.com/watch?v=VIDEO_ID" --symbol XAUUSD --process
+.venv/bin/tvie ingest-url "https://www.youtube.com/@SomeTrader/videos" --limit 20 --process
+```
+
+or paste the link on the **Videos** page. Downloads are capped at 1080p (`TVIE_URL_MAX_HEIGHT`) and 180 minutes
+(`TVIE_MAX_VIDEO_MINUTES`); videos already ingested are recognised by their platform ID *before* downloading;
+channel name, upload date, URL and tags are kept as provenance. For age-restricted or members-only videos you
+have access to, set `TVIE_YTDLP_COOKIES_BROWSER=chrome`. Only download videos you are permitted to.
+
 A synthetic, narrated test video with known ground truth can be generated with
 `python scripts/make_demo_video.py data/demo/demo_gold_setup.mp4` (uses macOS `say`).
 
@@ -109,7 +122,7 @@ human can set SUPPORTED / REJECTED / FORWARD_TEST.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -m "not slow"     # 59 fast tests (detectors, engine, stats, ontology, vision, API)
+.venv/bin/python -m pytest -m "not slow"     # 61 fast tests (detectors, engine, stats, ontology, vision, API)
 .venv/bin/python -m pytest -m slow           # end-to-end on the synthetic narrated video (real Whisper)
 ```
 

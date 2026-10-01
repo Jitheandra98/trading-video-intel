@@ -63,6 +63,8 @@ class Settings(BaseSettings):
 
     # ---- misc ----------------------------------------------------------
     max_upload_mb: int = 4096
+    max_video_minutes: float = 180.0       # URL ingest skips longer videos
+    url_max_height: int = 1080             # download resolution cap for URL ingest
     log_json: bool = False
     pipeline_workers: int = 1
 

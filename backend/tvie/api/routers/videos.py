@@ -4,7 +4,11 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import re
+import uuid
+
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -77,6 +81,55 @@ async def upload_video(file: UploadFile = File(...), symbol: str | None = Form(N
     if process and not r.duplicate:
         _enqueue(r.video.id)
     return {"video": row(r.video, exclude={"stored_path"}), "duplicate": r.duplicate}
+
+
+class URLRequest(BaseModel):
+    url: str
+    limit: int = 10
+    symbol: str | None = None
+    timeframe: str | None = None
+    process: bool = True
+
+
+@router.post("/videos/url")
+def ingest_from_url(req: URLRequest):
+    """Download a video / playlist / channel (yt-dlp) and ingest each video. Runs as a background job."""
+    if not re.match(r"^https?://", req.url.strip()):
+        raise HTTPException(400, "URL must start with http(s)://")
+    if not 1 <= req.limit <= 200:
+        raise HTTPException(400, "limit must be 1..200")
+    job_id = f"url_{uuid.uuid4().hex[:10]}"
+    JOBS[job_id] = {"state": "queued", "url": req.url, "kind": "url"}
+
+    def job() -> None:
+        from tvie.db.session import SessionLocal
+        from tvie.video.youtube import ingest_url
+
+        def prog(stage: str, d: dict) -> None:
+            JOBS[job_id] = {**JOBS[job_id], "state": "running", "stage": stage, **d}
+
+        try:
+            with SessionLocal() as db:
+                res = ingest_url(db, req.url, limit=req.limit, symbol=req.symbol, timeframe=req.timeframe,
+                                 max_height=get_settings().url_max_height, on_progress=prog)
+            JOBS[job_id] = {**JOBS[job_id], "state": "done", "results": res}
+            if req.process:
+                for r in res:
+                    if r["status"] == "ingested":
+                        JOBS[r["video_id"]] = {"state": "running", "stage": "audio"}
+                        st = VideoPipeline(r["video_id"], progress=lambda stage, status, vid=r["video_id"]: JOBS.__setitem__(
+                            vid, {"state": "running", "stage": stage, "stage_status": status})).run()
+                        JOBS[r["video_id"]] = {"state": "done", "status": st}
+        except Exception as exc:  # noqa: BLE001
+            JOBS[job_id] = {**JOBS[job_id], "state": "error", "error": str(exc)[:500]}
+
+    executor().submit(job)
+    return {"job_id": job_id}
+
+
+@router.get("/jobs")
+def jobs():
+    return {k: v for k, v in JOBS.items() if v.get("kind") == "url"}
 
 
 @router.post("/videos/{video_id}/process")
