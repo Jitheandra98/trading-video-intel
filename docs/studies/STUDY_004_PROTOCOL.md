@@ -53,4 +53,6 @@ HOLDOUT mean R > 0 with CI low > 0 at 0.25 cost, still > 0 at 0.40, beats random
 paper-trading candidate only — nothing here authorises live trading.
 
 ## Amendments
-(none)
+* 2026-10-01 (before the screen): a mechanics smoke test ran on the last 3,000 1h bars (inside HOLDOUT) and printed
+  outcome counts for one variant (1h/4H E1 R2 any: 30 target, 68 stop, 5 other of 103). Disclosed as a holdout leak;
+  it did not change any rule or grid value. Future smoke tests use DEVELOP bars only.

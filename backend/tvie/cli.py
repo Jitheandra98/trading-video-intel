@@ -223,6 +223,23 @@ def cmd_study003(a) -> None:
                   f"random={r[f'random_cost_{S.COST}']['mean_day']} p_half={h['ruin']['p_half']}")
 
 
+def cmd_study004(a) -> None:
+    from tvie.research import study004 as S
+
+    if a.stage == "screen":
+        res = S.screen()
+        fin = S.select_finalists(res)
+        print(f"variants: {len(res)}  DEVELOP FDR<10%: {int((res.dev_q < 0.10).sum())}")
+        cols = ["tf", "zone_tf", "entry", "R", "trend", "dev_n", "dev_exp", "dev_ci_low", "dev_base", "val_n", "val_exp", "val_base"]
+        print(res.sort_values("dev_exp", ascending=False)[cols].head(12).to_string(index=False))
+        print(fin[cols].to_string(index=False) if len(fin) else "no variant passed DEVELOP and VALIDATE")
+    else:
+        for r in S.holdout():
+            s = r["sig_cost_0.25"]
+            print(f"{'PAPER-TRADING CANDIDATE' if r['paper_trading_candidate'] else 'not confirmed':24s} {r['tf']} {r['zone_tf']} {r['entry']} R{r['R']} {r['trend']} "
+                  f"n={s['n']} exp={s['exp']} CI=[{s['ci_low']},{s['ci_high']}] @0.40={r['sig_cost_0.4']['exp']} random={r['random_cost_0.25']['exp']}")
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -306,6 +323,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stage", choices=["screen", "confirm", "holdout"])
     p = sub.add_parser("study003", help="pre-registered Study 003 scalper (docs/studies/STUDY_003_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout"])
+    p = sub.add_parser("study004", help="pre-registered Study 004 trade-through zones (docs/studies/STUDY_004_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "holdout"])
     sub.add_parser("datasets")
     sub.add_parser("hypotheses")
     p = sub.add_parser("test"); p.add_argument("hypothesis_id"); p.add_argument("--dataset", required=True)
@@ -319,7 +338,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 
