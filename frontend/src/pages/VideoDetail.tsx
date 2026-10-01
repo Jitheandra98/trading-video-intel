@@ -124,7 +124,7 @@ export default function VideoDetail() {
 
       <div className="grid g2">
         <div className="card table-wrap"><h2>Extracted events</h2>
-          <table><thead><tr><th>Time</th><th>Type</th><th>Dir</th><th>Conf</th><th>Sources</th></tr></thead>
+          <table><thead><tr><th>Time</th><th>Type</th><th>Dir</th><th title="Heuristic extraction score, uncalibrated">Score</th><th>Sources</th></tr></thead>
             <tbody>{(tl?.events ?? []).map((e: any) => <tr key={e.id}><td><Ts t={e.timestamp_sec} onSeek={seek} /></td>
               <td><Link to={`/events?id=${e.id}`}>{e.type}</Link></td><td><Dir d={e.direction} /></td><td><Conf v={e.confidence} /></td>
               <td className="muted">{(e.sources ?? []).join("+")}</td></tr>)}</tbody></table>

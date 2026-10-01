@@ -175,6 +175,54 @@ def cmd_study001(a) -> None:
                   f"cost0.6={r['cost_0.6']['exp']}")
 
 
+def cmd_study002(a) -> None:
+    import json as _json
+
+    from tvie.research import study002 as S
+
+    if a.stage == "screen":
+        res = S.screen()
+        dev_ok, val_ok, fin = S.select_finalists(res)
+        dev_ok.to_csv(S.OUT / "pass_develop.csv", index=False)
+        val_ok.to_csv(S.OUT / "pass_validate.csv", index=False)
+        print(f"tests: {len(res)}  by component/tf: {res.groupby(['component', 'tf']).size().to_dict()}")
+        print(f"pass DEVELOP: {len(dev_ok)}  pass VALIDATE: {len(val_ok)}  DEVELOP FDR<10%: {int((res.dev_q < 0.10).sum())}")
+        if len(fin):
+            print(fin[["tf", "key", "dev_n", "dev_exp", "dev_ci_low", "val_n", "val_exp"]].to_string(index=False))
+        else:
+            print("no candidate passed DEVELOP and VALIDATE")
+    elif a.stage == "confirm":
+        out = S.confirm()
+        for k, v in out.items():
+            if k.startswith("B"):
+                print(f"{k:28s} OOS {v['oos']}  confirmed={v['confirmed']}")
+            else:
+                print(f"{k:28s} independent {v['independent_2012_2023H1']}  holdout {v['holdout_2023H2_2026']}  confirmed={v['confirmed']}")
+    elif a.stage == "holdout":
+        for r in S.holdout():
+            c = r["cost_0.25"]
+            print(f"{'FORWARD-TEST CANDIDATE' if r['forward_test_candidate'] else 'not confirmed':22s} {r['tf']:4s} {r['key'][:60]:60s} "
+                  f"n={c['n']} exp={c['exp']} CI=[{c['ci_low']},{c['ci_high']}] q={r['bh_q']}")
+
+
+def cmd_study003(a) -> None:
+    from tvie.research import study003 as S
+
+    if a.stage == "screen":
+        res = S.screen()
+        fin = S.select_finalists(res)
+        print(f"variants: {len(res)}  DEVELOP FDR<10%: {int((res.dev_q < 0.10).sum())}")
+        cols = ["signal", "k", "R", "loss", "target", "dev_trades", "dev_mean_day", "dev_ci_low", "val_trades", "val_mean_day"]
+        print(res.groupby("signal")[["dev_mean_day", "val_mean_day"]].agg(["mean", "max"]).round(2).to_string())
+        print(fin[cols].to_string(index=False) if len(fin) else "no variant passed DEVELOP and VALIDATE")
+    elif a.stage == "holdout":
+        for r in S.holdout():
+            h = r[f"sig_cost_{S.COST}"]
+            print(f"{'PAPER-TRADING CANDIDATE' if r['paper_trading_candidate'] else 'not confirmed':24s} {r['signal']} k={r['k']} R={r['R']} "
+                  f"loss={r['loss']} target={r['target']}  $/day={h['mean_day']} CI=[{h['ci_low']},{h['ci_high']}] "
+                  f"random={r[f'random_cost_{S.COST}']['mean_day']} p_half={h['ruin']['p_half']}")
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -254,6 +302,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--timeframes", default="5m,15m,1h"); p.add_argument("--as-symbol")
     p = sub.add_parser("study001", help="pre-registered ICT sweep model study (docs/studies/STUDY_001_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout", "ml"])
+    p = sub.add_parser("study002", help="pre-registered Study 002 (docs/studies/STUDY_002_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "confirm", "holdout"])
+    p = sub.add_parser("study003", help="pre-registered Study 003 scalper (docs/studies/STUDY_003_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "holdout"])
     sub.add_parser("datasets")
     sub.add_parser("hypotheses")
     p = sub.add_parser("test"); p.add_argument("hypothesis_id"); p.add_argument("--dataset", required=True)
@@ -267,7 +319,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 

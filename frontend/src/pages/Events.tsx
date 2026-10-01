@@ -25,15 +25,16 @@ export function EventDrawer({ id, onClose }: { id: string; onClose: () => void }
       <div style={{ display: "flex", justifyContent: "space-between" }}><h2>{e.type} <Dir d={e.direction} /></h2><button onClick={onClose}>Close</button></div>
       <div className="kv">
         <div>video</div><div><Ts videoId={e.video_id} t={e.timestamp_sec} /> <span className="mono muted">{e.video_id}</span></div>
-        <div>confidence</div><div><Conf v={e.confidence} /></div>
-        <div>breakdown</div><div className="mono" style={{ fontSize: 11 }}>transcription {String(e.confidence_breakdown?.transcription)} · term {e.confidence_breakdown?.term_match} · vision {e.confidence_breakdown?.vision}</div>
+        <div>extraction score</div><div><Conf v={e.confidence} /> <span className="muted" style={{ fontSize: 11 }}>heuristic, uncalibrated: did the trader refer to this event? (not: did it happen)</span></div>
+        <div>breakdown</div><div className="mono" style={{ fontSize: 11 }}>transcription {String(e.confidence_breakdown?.transcription)} · term {e.confidence_breakdown?.term_match} · frame support {e.confidence_breakdown?.frame_support ?? e.confidence_breakdown?.vision}</div>
         <div>context</div><div>{e.symbol ?? "?"} · {e.timeframe ?? "?"} · session {e.session ?? "?"}</div>
         <div>review</div><div><Badge s={o.review_status} /></div>
         <div>extractor</div><div className="mono">{e.extractor} · ontology {e.ontology_version}</div>
       </div>
       <h3 style={{ marginTop: 14 }}>A · Speaker claim (what the trader said)</h3>
       <div className="quote">“{e.speaker_claim?.quote}”</div>
-      <h3>B · Visual observation (what the frame analysis saw)</h3>
+      <h3>B · On-screen evidence (what the trader drew + any AI reading of the chart)</h3>
+      <div className="muted" style={{ fontSize: 12 }}>Annotations show what the trader marked, not what price did. Market facts need OHLCV reconstruction.</div>
       {data.evidence.frames.map((f: any) => <img key={f.id} src={`/api/frames/${f.id}/image`} style={{ width: "100%", borderRadius: 6 }} />)}
       <Json v={e.visual_observation} />
       {(e.confidence_breakdown?.notes ?? []).map((n: string) => <div key={n} className="notice">{n}</div>)}
@@ -84,7 +85,7 @@ export default function Events() {
         <span className="muted">{data?.length ?? 0} events</span>
       </div>
       <div className="card table-wrap">
-        <table><thead><tr><th>Evidence</th><th>Video</th><th>Type</th><th>Direction</th><th>Symbol / TF</th><th>Session</th><th>Conf</th><th>Sources</th><th>Review</th><th>Speaker said</th></tr></thead>
+        <table><thead><tr><th>Evidence</th><th>Video</th><th>Type</th><th>Direction</th><th>Symbol / TF</th><th>Session</th><th title="Heuristic extraction score, uncalibrated">Score</th><th>Sources</th><th>Review</th><th>Speaker said</th></tr></thead>
           <tbody>{(data ?? []).map((e) => (
             <tr key={e.id} className={`clickable ${open === e.id ? "selected" : ""}`} onClick={() => { const n = new URLSearchParams(sp); n.set("id", e.id); setSp(n); }}>
               <td onClick={(x) => x.stopPropagation()}><Ts videoId={e.video_id} t={e.timestamp_sec} /></td>

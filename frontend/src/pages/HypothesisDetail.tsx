@@ -37,7 +37,7 @@ export default function HypothesisDetail() {
         <div className="card">
           <h2>Statement</h2><p>{h.statement}</p>
           <div className="kv">
-            <div>faithfulness to sources</div><div><Conf v={h.confidence} /></div>
+            <div>source-fidelity score</div><div><Conf v={h.confidence} title="Heuristic: how well the hypothesis reflects its sources. Not a probability of profit." /></div>
             <div>video sample count</div><div>{h.video_sample_count} <span className="muted">(how often expressed — not evidence)</span></div>
             <div>not operationalized</div><div>{(h.unoperationalized ?? []).join(", ") || "—"}</div>
             <div>notes</div><div className="muted">{h.notes ?? "—"}</div>
@@ -47,8 +47,14 @@ export default function HypothesisDetail() {
           <h3 style={{ marginTop: 12 }}>Expected outcome</h3><p>{h.outcome.description}</p>
         </div>
         <div className="card">
-          <h2>Operational test spec</h2>
-          {h.test_spec ? <Json v={h.test_spec} /> : <div className="notice">Not testable yet: concepts lack deterministic definitions.</div>}
+          <h2>Operational test spec <Badge s={h.operationalization === "faithful" ? "FAITHFUL" : "BLOCKED"} /></h2>
+          {h.operationalization === "faithful" && h.test_spec ? <Json v={h.test_spec} />
+            : <div className="notice">No faithful test: {(h.unoperationalized ?? []).join(", ") || "rule incomplete"} cannot be expressed deterministically yet. Unsupported concepts block the rule instead of being silently replaced.</div>}
+          {(h.assumptions ?? []).length > 0 && <><h3 style={{ marginTop: 10 }}>Assumptions (not stated by the source)</h3>
+            <ul>{h.assumptions.map((a: string) => <li key={a} className="muted">{a}</li>)}</ul></>}
+          {h.approx_spec && <><h3 style={{ marginTop: 10 }}>Approximate variant (separately named — NOT the source rule)</h3>
+            <ul>{(h.approximations ?? []).map((a: string) => <li key={a} className="muted">{a}</li>)}</ul>
+            <Json v={h.approx_spec} /></>}
           <h3 style={{ marginTop: 12 }}>Run historical test</h3>
           <div className="filters">
             <select value={dataset} onChange={(e) => setDataset(e.target.value)}>{(ds ?? []).map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows} bars · {d.source}</option>)}</select>

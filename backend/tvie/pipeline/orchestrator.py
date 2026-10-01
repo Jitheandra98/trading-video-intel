@@ -401,7 +401,8 @@ class VideoPipeline:
                 timeframe=ev_mod.timeframe_context(tf_mentions, c.t) or v.timeframe or inferred.get("timeframe"),
                 session=ev_mod.session_context(mentions, doc, c.t), type=c.type, direction=c.direction,
                 confidence=conf, confidence_breakdown={**breakdown, "notes": notes},
-                sources=["transcript"] + (["vision"] if vscore >= 0.5 else []) + (["ocr"] if visual.get("ocr_label_match") else []),
+                sources=["transcript"] + (["chart_annotation"] if visual.get("annotation_matches_claim") else [])
+                        + (["ai_interpretation"] if visual.get("ai_interpretation") else []),
                 speaker_claim={"quote": ev_mod.clean_quote(c.quote), "phrases": sorted({m.surface for m in c.mentions}),
                                "concept": c.type, "direction": c.direction},
                 visual_observation=visual, attributes=c.attributes, ontology_version=onto.version, extractor=ev_mod.EXTRACTOR,

@@ -29,7 +29,7 @@ const STATUS_CLASS: Record<string, string> = {
   COMPLETED: "good", PARTIAL: "warn", FAILED: "bad", PROCESSING: "info", QUEUED: "", CACHED: "good", SKIPPED: "",
   READY_FOR_TEST: "info", DISCOVERED: "", TESTING: "info", SUPPORTED: "good", REJECTED: "bad", INCONCLUSIVE: "warn",
   FORWARD_TEST: "good", CANDIDATE_SUPPORT: "good", EVIDENCE_AGAINST: "bad", NO_DETECTABLE_EDGE: "warn",
-  INSUFFICIENT_SAMPLE: "warn", HUMAN_VERIFIED: "good", HUMAN_CORRECTED: "info", HUMAN_REJECTED: "bad", AI_GENERATED: "",
+  INSUFFICIENT_SAMPLE: "warn", FAITHFUL: "good", BLOCKED: "warn", HUMAN_VERIFIED: "good", HUMAN_CORRECTED: "info", HUMAN_REJECTED: "bad", AI_GENERATED: "",
 };
 const STATUS_ICON: Record<string, string> = { good: "✓", warn: "!", bad: "✕", info: "•", "": "" };
 
@@ -41,7 +41,7 @@ export function Badge({ s }: { s: string | null | undefined }) {
 
 export function Conf({ v, title }: { v: number | null | undefined; title?: string }) {
   if (v == null) return <span className="muted">—</span>;
-  return <span className="conf" title={title}><span className="bar"><span style={{ width: `${Math.round(v * 100)}%` }} /></span>{v.toFixed(2)}</span>;
+  return <span className="conf" title={title ?? "Heuristic score (0–1), uncalibrated — not a probability"}><span className="bar"><span style={{ width: `${Math.round(v * 100)}%` }} /></span>{v.toFixed(2)}</span>;
 }
 
 export function Dir({ d }: { d: string | null | undefined }) {

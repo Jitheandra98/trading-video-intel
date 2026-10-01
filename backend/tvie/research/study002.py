@@ -133,9 +133,10 @@ def zone4h_trades(df: pd.DataFrame, cost: float = COST, horizon: int = 48) -> pd
     a4 = atr_fn(h4, 14)
     z4 = fvgs(h4, a4, 0.0)
     ema = h4["close"].ewm(span=100, adjust=False, min_periods=100).mean().to_numpy()
-    trend = np.full(len(h4), 0)
-    trend[10:] = np.sign(ema[10:] - ema[:-10])
-    trend[np.isnan(ema)] = 0
+    trend = np.zeros(len(h4), dtype=int)
+    slope = ema[10:] - ema[:-10]
+    ok = np.isfinite(slope)
+    trend[10:][ok] = np.sign(slope[ok]).astype(int)   # NaN warm-up bars stay 0 (no trend)
     h4_close = (h4.index + pd.Timedelta(hours=4)).to_numpy()
     bar_open = df.index.to_numpy()
     # last completed 4H bar visible at each test bar's open
@@ -248,7 +249,7 @@ def _neighbour_ok(res: pd.DataFrame, r: pd.Series) -> bool:
     return True
 
 
-def select(res: pd.DataFrame):
+def select_finalists(res: pd.DataFrame):
     mins = res.tf.map(lambda t: MIN_N[t][0]); vmins = res.tf.map(lambda t: MIN_N[t][1])
     dev_ok = res[(res.dev_n >= mins) & (res.dev_exp >= 0.05) & (res.dev_ci_low > 0) & (res.dev_sub_pos >= 2)].copy()
     dev_ok = dev_ok[np.array([_neighbour_ok(res, r) for _, r in dev_ok.iterrows()], dtype=bool)]

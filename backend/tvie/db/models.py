@@ -226,7 +226,7 @@ class Event(Base):
     direction: Mapped[str | None] = mapped_column(String(16))
     confidence: Mapped[float] = mapped_column(Float)
     confidence_breakdown: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
-    sources: Mapped[list[Any]] = mapped_column(JSON, default=list)   # ["transcript","vision","ocr","detector"]
+    sources: Mapped[list[Any]] = mapped_column(JSON, default=list)   # ["transcript","chart_annotation","ai_interpretation","detector"]
     speaker_claim: Mapped[dict[str, Any] | None] = mapped_column(JSON)       # what the trader SAID
     visual_observation: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # what the AI SAW
     attributes: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
