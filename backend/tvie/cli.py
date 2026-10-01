@@ -253,6 +253,16 @@ def cmd_ingest_web(a) -> None:
     if a.what == "sites":
         sites = [s for s in W.SITES if not a.site or s.host == a.site]
         _p(W.crawl_sites(sites, a.max_pages, a.min_mentions, prog))
+    elif a.what == "books":
+        from tvie.web import books as B
+
+        _p(B.ingest_books(progress=prog))
+    elif a.what == "local-books":
+        from pathlib import Path as _P
+
+        from tvie.web import books as B
+
+        _p(B.ingest_local(_P(a.urls[0]), progress=prog))
     elif a.what == "arxiv":
         _p(W.arxiv(a.max_pages or 100, progress=prog))
     else:
@@ -268,7 +278,7 @@ def cmd_ingest_web(a) -> None:
 
         with SessionLocal() as db:   # every unprocessed web/paper document, including earlier --no-process runs
             todo = [v.id for v in db.scalars(_sel(Video).where(Video.status == "QUEUED", Video.has_audio.is_(False)))
-                    if (v.meta or {}).get("kind") in ("web", "paper")]
+                    if (v.meta or {}).get("kind") in ("web", "paper", "book")]
         print(f"processing {len(todo)} documents ...", flush=True)
         res = W.process_documents(todo)
         print({k: sum(1 for v in res.values() if v == k) for k in set(res.values())})
@@ -358,7 +368,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("study003", help="pre-registered Study 003 scalper (docs/studies/STUDY_003_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout"])
     p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
-    p.add_argument("what", choices=["sites", "arxiv", "urls"]); p.add_argument("urls", nargs="*")
+    p.add_argument("what", choices=["sites", "arxiv", "urls", "books", "local-books"]); p.add_argument("urls", nargs="*")
     p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)
     p.add_argument("--no-process", action="store_true")
     p = sub.add_parser("study004", help="pre-registered Study 004 trade-through zones (docs/studies/STUDY_004_PROTOCOL.md)")
