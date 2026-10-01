@@ -60,3 +60,12 @@ def test_url_endpoint_validates_input():
     c = TestClient(app)
     assert c.post("/api/videos/url", json={"url": "file:///etc/passwd"}).status_code == 400
     assert c.post("/api/videos/url", json={"url": "https://youtu.be/x", "limit": 0}).status_code == 400
+
+
+def test_collection_entries_are_detected_not_downloaded():
+    from tvie.video.youtube import URLIngestError, _is_collection, download
+
+    assert _is_collection({"_type": "url", "ie_key": "YoutubeTab", "url": "https://www.youtube.com/playlist?list=PL1"})
+    assert not _is_collection({"_type": "url", "ie_key": "Youtube", "url": "https://www.youtube.com/watch?v=abc"})
+    with pytest.raises(URLIngestError):
+        download(Entry("PL1", "https://www.youtube.com/playlist?list=PL1", "pl", None, None), Path("/tmp"))

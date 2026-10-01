@@ -72,8 +72,18 @@ class Entry:
     duration: float | None
 
 
-def resolve(url: str, limit: int = 25) -> list[Entry]:
-    """Expand a video / playlist / channel URL into video entries (no download)."""
+def _is_collection(e: dict) -> bool:
+    """True for flat entries that point at a playlist / channel tab rather than a single video."""
+    link = str(e.get("url") or e.get("webpage_url") or "")
+    return (e.get("_type") == "playlist" or e.get("ie_key") in ("YoutubeTab", "YoutubePlaylist")
+            or "playlist?list=" in link or "/playlists" in link or "/@" in link and "/watch" not in link)
+
+
+def resolve(url: str, limit: int = 25, _depth: int = 0) -> list[Entry]:
+    """Expand a video / playlist / channel (incl. a channel's /playlists page) into VIDEO entries (no download).
+
+    Collections found inside collections (e.g. the playlists listed on /@channel/playlists) are expanded
+    recursively, so every returned Entry is a single video."""
     import yt_dlp
 
     opts = {**_base_opts(), "extract_flat": "in_playlist", "skip_download": True, "playlistend": limit}
@@ -84,24 +94,34 @@ def resolve(url: str, limit: int = 25) -> list[Entry]:
     raw = info.get("entries")
     items = [info] if raw is None else list(raw)
     out: list[Entry] = []
+    seen: set[str] = set()
 
-    def walk(xs: list) -> None:  # channels can nest tabs (Videos / Shorts / Live) as playlists
+    def walk(xs: list, depth: int) -> None:
         for e in xs:
             if not e or len(out) >= limit:
                 continue
             if e.get("_type") == "playlist" and e.get("entries"):
-                walk(list(e["entries"]))
+                walk(list(e["entries"]), depth)
+                continue
+            if raw is not None and _is_collection(e):
+                if depth < 2:  # e.g. one playlist listed on a channel's /playlists page
+                    link = e.get("url") or e.get("webpage_url")
+                    for sub in resolve(link, limit - len(out), depth + 1) if link else []:
+                        if sub.id not in seen and len(out) < limit:
+                            seen.add(sub.id)
+                            out.append(sub)
                 continue
             vid = e.get("id")
-            if not vid:
+            if not vid or vid in seen:
                 continue
+            seen.add(vid)
             link = e.get("webpage_url") or e.get("url") or url
             if link and not str(link).startswith("http"):
                 link = f"https://www.youtube.com/watch?v={vid}"
             out.append(Entry(vid, link, e.get("title"), e.get("channel") or e.get("uploader") or info.get("channel"),
                              e.get("duration")))
 
-    walk(items)
+    walk(items, _depth)
     return out[:limit]
 
 
@@ -117,10 +137,14 @@ def download(entry: Entry, out_dir: Path, max_height: int = 1080) -> tuple[Path,
 
     fmt = (f"bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*[height<={max_height}]+ba/"
            f"b[height<={max_height}]/b")
+    if "playlist?list=" in entry.url or "/playlists" in entry.url:
+        raise URLIngestError(f"refusing to download a playlist as a single video: {entry.url}")
     opts = {**_base_opts(), "format": fmt, "merge_output_format": "mp4",
-            "outtmpl": str(out_dir / "%(id)s.%(ext)s"), "noplaylist": True}
+            "outtmpl": str(out_dir / "%(id)s.%(ext)s"), "noplaylist": True, "playlist_items": "1"}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(entry.url, download=True)
+    if info.get("_type") == "playlist":
+        raise URLIngestError(f"URL resolved to a playlist, not a video: {entry.url}")
         path = Path(ydl.prepare_filename(info))
     if path.suffix.lower() not in (".mp4", ".mkv", ".webm", ".mov"):
         alt = path.with_suffix(".mp4")
