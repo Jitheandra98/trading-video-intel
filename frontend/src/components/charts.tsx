@@ -111,7 +111,7 @@ export function Funnel({ rows }: { rows: { stage: string; count: number }[] }) {
   return (
     <div>
       {rows.map((r, i) => (
-        <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(140px, 260px) 1fr 70px", gap: 8, alignItems: "center", margin: "4px 0" }}
+        <div key={i} style={{ display: "grid", gridTemplateColumns: "minmax(0, 42%) minmax(60px, 1fr) 70px", gap: 8, alignItems: "center", margin: "4px 0" }}
              onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} title={`${r.stage}: ${r.count}`}>
           <div className="secondary" style={{ fontSize: 12.5 }}>{r.stage}</div>
           <div style={{ background: "var(--surface-2)", borderRadius: 4, height: 14 }}>

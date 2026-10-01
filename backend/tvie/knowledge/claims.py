@@ -19,6 +19,7 @@ from tvie.ontology.normalizer import Mention, _cue_regex, parse_timeframes
 from tvie.ontology.registry import load_ontology
 
 EXTRACTOR = "rule_v1"
+MAX_CLAIM_WORDS = 60
 TRADE_MECHANICS = {"ENTRY", "STOP_LOSS", "TAKE_PROFIT", "RISK", "REWARD", "R_MULTIPLE", "LONG", "SHORT"}
 _PREFERENCE = re.compile(r"\b(i only|i always|i never|i prefer|i like to|my favorite|my favourite|i don'?t trade)\b", re.I)
 _FIRST_PERSON_EXPECT = re.compile(
@@ -78,8 +79,8 @@ def extract_claims(doc: TranscriptDoc, mentions: list[Mention]) -> list[ClaimCan
             continue
         prev_end = _next_start(doc, s1)
         concepts = {m.concept_key for m in ms if m.concept_key not in TRADE_MECHANICS}
-        if len(concepts) < 2:
-            continue
+        if len(concepts) < 2 or len(sent.split()) > MAX_CLAIM_WORDS:
+            continue  # very long spans are not a single stated rule (usually unpunctuated ASR)
         cond = cond_rx.search(sent)
         pref = _PREFERENCE.search(sent)
         expect = None

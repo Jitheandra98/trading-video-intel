@@ -169,6 +169,14 @@ def delete_video(video_id: str, db: Session = Depends(get_db)):
     if not v:
         raise HTTPException(404)
     d = get_settings().videos_dir / video_id
+    from sqlalchemy import delete as sa_delete
+
+    from tvie.db.models import EvidenceLink
+
+    owners = [e.id for e in db.scalars(select(Event).where(Event.video_id == video_id))] + \
+             [c.id for c in db.scalars(select(Claim).where(Claim.video_id == video_id))]
+    if owners:  # evidence links are generic (no FK), so clean them explicitly
+        db.execute(sa_delete(EvidenceLink).where(EvidenceLink.owner_id.in_(owners)))
     db.delete(v)
     db.commit()
     shutil.rmtree(d, ignore_errors=True)

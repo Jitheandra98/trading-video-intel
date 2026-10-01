@@ -106,3 +106,11 @@ def test_unoperationalisable_setup_is_discovered_not_testable():
     s = setup_from_parts([{"concept": "PREMIUM", "direction": None}, {"concept": "ORDER_BLOCK", "direction": "BEARISH"}], [])
     spec, unop, notes = operationalize(s)
     assert spec is None or "ORDER_BLOCK" in unop
+
+
+def test_unpunctuated_monologue_is_not_one_giant_rule():
+    words = ("i am just checking how the market moved from yesterday you can see the zones if you look at the "
+             "four hour window everything reacts to zones and the asia session opens and price moves long").split()
+    segs = [" ".join(words[i:i + 8]) for i in range(0, len(words), 8)] * 4
+    d = _doc(*segs)
+    assert all(len(c.quote.split()) <= 60 for c in extract_claims(d, extract_mentions(d.text)))

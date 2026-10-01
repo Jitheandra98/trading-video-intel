@@ -109,7 +109,7 @@ human can set SUPPORTED / REJECTED / FORWARD_TEST.
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -m "not slow"     # 58 fast tests (detectors, engine, stats, ontology, vision, API)
+.venv/bin/python -m pytest -m "not slow"     # 59 fast tests (detectors, engine, stats, ontology, vision, API)
 .venv/bin/python -m pytest -m slow           # end-to-end on the synthetic narrated video (real Whisper)
 ```
 

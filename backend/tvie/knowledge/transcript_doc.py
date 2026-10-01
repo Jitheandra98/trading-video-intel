@@ -80,11 +80,26 @@ class TranscriptDoc:
     def segments_between(self, c0: int, c1: int) -> list[SegRef]:
         return [g for g in self.segs if g.end_char > c0 and g.start_char < c1]
 
-    def sentences(self) -> list[tuple[int, int]]:
+    def sentences(self, max_words: int = 45) -> list[tuple[int, int]]:
+        """Punctuation-based sentences. ASR output is sometimes unpunctuated (one 'sentence' for minutes of
+        speech), so over-long spans are additionally split at ASR segment boundaries."""
         out, start = [], 0
         for m in _SENT.finditer(self.text):
             out.append((start, m.start()))
             start = m.end()
         if start < len(self.text):
             out.append((start, len(self.text)))
-        return [(a, b) for a, b in out if b > a]
+        final: list[tuple[int, int]] = []
+        for a, b in out:
+            if b <= a:
+                continue
+            if len(self.text[a:b].split()) <= max_words:
+                final.append((a, b))
+                continue
+            cuts = [g.start_char for g in self.segs if a < g.start_char < b]
+            prev = a
+            for cpos in cuts + [b]:
+                if self.text[prev:cpos].strip():
+                    final.append((prev, cpos))
+                prev = cpos
+        return final
