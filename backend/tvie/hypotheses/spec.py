@@ -64,6 +64,7 @@ class HypothesisSpec(BaseModel):
     horizon_bars: int = 48
     atr_period: int = 14
     allow_overlap: bool = False   # False: one open trade at a time (independence of samples)
+    cost_points: float = 0.0      # round-trip spread + commission + slippage in PRICE units, charged on every trade
 
     def describe(self) -> str:
         def st(s: Step) -> str:
@@ -74,8 +75,9 @@ class HypothesisSpec(BaseModel):
         parts += [f"-> within {s.within_bars} bars: {st(s)}" for s in self.steps]
         flt = "; ".join(f"{f.feature} {f.op} {f.value}" for f in self.filters) or "none"
         tgt = f"{self.target.r}R" if self.target.type == "r_multiple" else f"prior swing (min {self.target.min_r}R)"
+        cost = f" | cost: {self.cost_points}" if self.cost_points else ""
         return (f"{' '.join(parts)} | filters: {flt} | entry: {self.entry.type} | stop: {self.stop.type} | "
-                f"target: {tgt} | horizon: {self.horizon_bars} bars")
+                f"target: {tgt} | horizon: {self.horizon_bars} bars{cost}")
 
 
 def set_param(spec: HypothesisSpec, path: str, value: Any) -> HypothesisSpec:

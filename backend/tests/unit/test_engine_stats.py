@@ -96,3 +96,12 @@ def test_verdict_refuses_small_samples():
     s = summarize(run_spec(df, SPEC).occurrences)
     v, reasons = verdict(s, {}, {}, [], min_n=30)
     assert v == "INSUFFICIENT_SAMPLE"
+
+
+
+def test_costs_are_charged_in_r():
+    spec = HypothesisSpec.model_validate({**SPEC.model_dump(), "cost_points": 0.35})
+    df = planted([(101.2, 104, 101.0, 103.9), (103.9, 108.5, 103.5, 108.2)] + flat(5, 108))
+    o = [x for x in run_spec(df, spec).occurrences if x.status == "QUALIFIED"][0]
+    assert o.features["gross_r"] == pytest.approx(2.0)
+    assert o.r == pytest.approx(2.0 - 0.35 / 3.5)   # risk = 3.5 points

@@ -259,7 +259,10 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         outcome, exit_bar, r, mae, mfe = _simulate(df, spec, spec.direction, sim_start, entry, stop, target, limit_fill)
         oc.entry_bar, oc.exit_bar = entry_bar, exit_bar
         oc.entry, oc.stop, oc.target = float(entry), float(stop), float(target)
-        oc.outcome, oc.r, oc.mae_r, oc.mfe_r = outcome, round(float(r), 4), round(float(mae), 4), round(float(mfe), 4)
+        cost_r = spec.cost_points / risk if spec.cost_points else 0.0
+        oc.outcome, oc.r, oc.mae_r, oc.mfe_r = outcome, round(float(r - cost_r), 4), round(float(mae), 4), round(float(mfe), 4)
+        oc.features["gross_r"] = round(float(r), 4)
+        oc.features["cost_r"] = round(float(cost_r), 4)
         oc.bars_to_outcome = exit_bar - entry_bar
         oc.features.update(stop_atr=round(risk / a_now, 3), target_r=round(abs(target - entry) / risk, 3),
                            session=str(fs.session[ab]), matched=[{"kind": e.kind, "bar": e.bar, **{k: v for k, v in e.attrs.items() if k != "pools"}} for e in matched])
@@ -303,7 +306,7 @@ def baseline(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet, stop_atr: f
         stop = entry - risk if long else entry + risk
         target = entry + target_r * risk if long else entry - target_r * risk
         outcome, _, r, _, _ = _simulate(df, spec, spec.direction, i + 1, entry, stop, target, False)
-        rs.append(r)
+        rs.append(r - (spec.cost_points / risk if spec.cost_points else 0.0))
         outs.append(outcome)
     rs_arr = np.array(rs)
     resolved = [x for x in outs if x != "NEITHER"]
