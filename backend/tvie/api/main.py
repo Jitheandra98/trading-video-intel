@@ -21,6 +21,16 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Trading Video Intelligence Engine", version=__version__)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
+    from fastapi import Request
+    from fastapi.responses import JSONResponse
+    from sqlalchemy.exc import OperationalError
+
+    @app.exception_handler(OperationalError)
+    async def db_busy(request: Request, exc: OperationalError):
+        if "locked" in str(exc).lower():
+            return JSONResponse({"detail": "Database busy (a pipeline stage is writing). Retry in a few seconds."}, status_code=503)
+        return JSONResponse({"detail": f"database error: {exc.orig!r}"}, status_code=500)
+
     app.include_router(videos.router)
     app.include_router(knowledge.router)
     app.include_router(market.router)

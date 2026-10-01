@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tvie",
+      "runtimeExecutable": "/Users/jitheandrasubramaniam/Desktop/hey hey/trading-video-intel/.venv/bin/tvie",
+      "runtimeArgs": ["serve", "--port", "8000"],
+      "port": 8000
+    }
+  ]
+}

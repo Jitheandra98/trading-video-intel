@@ -222,9 +222,11 @@ class VideoPipeline:
             db.execute(delete(FrameClassification).where(FrameClassification.frame_id.in_(fids)))
             db.execute(delete(OCRResult).where(OCRResult.frame_id.in_(fids)))
             db.execute(delete(Detection).where(Detection.frame_id.in_(fids)))
+        db.commit()
         n_fail, n_chart, labels, cached = 0, 0, Counter(), 0
         for f in frames:
-            sp = db.begin_nested()  # savepoint: a failed frame rolls back only its own rows
+            # one short transaction per frame: a failed frame rolls back only its own rows, and the
+            # SQLite write lock is never held across slow OCR (other writers, e.g. the API, stay responsive)
             try:
                 img = cv2.imread(f.path)
                 if img is None:
@@ -267,9 +269,9 @@ class VideoPipeline:
                     for d in det.detect(img, ctx):
                         db.add(Detection(frame_id=f.id, kind=d.kind, bbox=list(map(int, d.bbox)), confidence=d.confidence,
                                          attributes=d.attributes, provider=det.name))
-                sp.commit()
+                db.commit()
             except Exception as exc:  # noqa: BLE001 - per-frame isolation
-                sp.rollback()
+                db.rollback()
                 n_fail += 1
                 self.log.warning("frame.failed", frame_id=f.id, error=repr(exc))
         info.update(frames=len(frames), chart_frames=n_chart, failed_frames=n_fail, labels=dict(labels), ocr_cache_hits=cached)
