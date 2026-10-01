@@ -111,7 +111,7 @@ def import_ohlcv(db: Session, path: str | Path, *, symbol: str, timeframe: str, 
         raise ValueError("no valid bars after validation")
     ds = MarketDataset(symbol=symbol.upper(), timeframe=timeframe, source=str(path.name), source_tz=source_tz,
                        sha256=digest, rows=len(df), start=df.index[0].to_pydatetime(), end=df.index[-1].to_pydatetime(),
-                       has_volume="volume" in df.columns and df["volume"].notna().any(), quality=quality)
+                       has_volume=bool("volume" in df.columns and df["volume"].notna().any()), quality=quality)
     db.add(ds)
     db.flush()
     vol = df["volume"] if "volume" in df.columns else pd.Series(np.nan, index=df.index)

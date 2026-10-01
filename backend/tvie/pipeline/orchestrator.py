@@ -466,10 +466,13 @@ class VideoPipeline:
     def stage_setups(self, db: Session, info: dict) -> None:
         db.execute(delete(Setup).where(Setup.video_id == self.video_id))
         n_claim = n_seq = 0
+        from tvie.review.service import effective
+
         for c in db.scalars(select(Claim).where(Claim.video_id == self.video_id)):
             if c.review_status == "HUMAN_REJECTED":
                 continue
-            s = setup_from_parts(c.conditions, c.expectation)
+            ce = effective(db, "claim", c)  # human corrections (if any) override AI conditions/expectation
+            s = setup_from_parts(ce["conditions"], ce["expectation"])
             if setup_is_meaningful(s):
                 db.add(Setup(video_id=self.video_id, claim_id=c.id, direction=s["direction"], setup=s,
                              confidence=round(c.confidence * (0.9 if s["direction"] else 0.6), 3)))
