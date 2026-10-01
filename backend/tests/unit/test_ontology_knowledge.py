@@ -114,3 +114,48 @@ def test_unpunctuated_monologue_is_not_one_giant_rule():
     segs = [" ".join(words[i:i + 8]) for i in range(0, len(words), 8)] * 4
     d = _doc(*segs)
     assert all(len(c.quote.split()) <= 60 for c in extract_claims(d, extract_mentions(d.text)))
+
+
+# ---- audit F1: no silent substitutions --------------------------------------------------------------
+from tvie.hypotheses.generator import operationalize_full  # noqa: E402
+
+
+def _s(conds, exps=()):
+    return setup_from_parts([{"concept": c, "direction": d, "negated": n} for c, d, n in conds],
+                            [{"concept": c, "direction": d, "negated": n} for c, d, n in exps])
+
+
+def test_cisd_blocks_faithful_and_is_named_in_variant():
+    r = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("CISD", "BULLISH", False)]))
+    assert r.faithful is None and "CISD" in r.unsupported
+    assert r.approx is not None and any("CISD approximated" in a for a in r.approximations)
+
+
+def test_ote_blocks_but_consequent_encroachment_is_faithful():
+    ote = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False)],
+                                 [("OTE", None, False)]))
+    assert ote.faithful is None and "OTE" in ote.unsupported
+    ce = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False)],
+                                [("CONSEQUENT_ENCROACHMENT", None, False)]))
+    assert ce.faithful is not None and ce.faithful.entry.type == "fvg_ce"
+
+
+def test_retracement_without_zone_blocks_instead_of_next_open():
+    r = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("CHOCH", "BULLISH", False)],
+                               [("RETRACEMENT", None, False)]))
+    assert r.faithful is None and "RETRACEMENT_ENTRY" in r.unsupported
+    assert r.approx.entry.type == "next_open"
+
+
+def test_order_block_and_negation_block():
+    ob = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("ORDER_BLOCK", "BULLISH", False)]))
+    assert ob.faithful is None and "ORDER_BLOCK" in ob.unsupported
+    neg = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False),
+                                  ("ORDER_BLOCK", None, True)]))
+    assert neg.faithful is None and "NOT ORDER_BLOCK" in neg.unsupported
+
+
+def test_unstated_defaults_are_recorded_as_assumptions():
+    r = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False)]))
+    assert r.faithful is not None
+    assert any("2R" in a for a in r.assumptions) and any("displacement threshold" in a for a in r.assumptions)

@@ -317,7 +317,11 @@ class Hypothesis(Base):
     statement: Mapped[str] = mapped_column(Text)            # human-readable, hedged
     conditions: Mapped[list[Any]] = mapped_column(JSON)      # ontology-level conditions
     outcome: Mapped[dict[str, Any]] = mapped_column(JSON)
-    test_spec: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # operationalized HypothesisSpec (None if not testable yet)
+    test_spec: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # FAITHFUL HypothesisSpec only (None if blocked)
+    operationalization: Mapped[str] = mapped_column(String(16), default="blocked")  # faithful|blocked
+    approx_spec: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # separately named approximate variant (never silent)
+    approximations: Mapped[list[Any]] = mapped_column(JSON, default=list)  # what the variant substitutes / drops
+    assumptions: Mapped[list[Any]] = mapped_column(JSON, default=list)     # defaults not stated by the source
     unoperationalized: Mapped[list[Any]] = mapped_column(JSON, default=list)  # concepts with no quantitative definition yet
     status: Mapped[str] = mapped_column(String(16), default="DISCOVERED", index=True)
     confidence: Mapped[float] = mapped_column(Float)         # confidence that the hypothesis faithfully reflects the sources (NOT that it works)

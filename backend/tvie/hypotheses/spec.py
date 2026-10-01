@@ -36,7 +36,7 @@ class Filter(BaseModel):
 
 
 class EntrySpec(BaseModel):
-    type: Literal["next_open", "fvg_first_touch", "close"] = "next_open"
+    type: Literal["next_open", "fvg_first_touch", "fvg_ce", "close"] = "next_open"   # fvg_ce: limit at FVG 50%
     within_bars: int = 6      # for fvg_first_touch: bars after FVG creation allowed for the retrace
 
 
@@ -44,6 +44,7 @@ class StopSpec(BaseModel):
     type: Literal["sweep_extreme", "atr", "fvg_far_edge"] = "sweep_extreme"
     atr_mult: float = 1.0
     buffer_atr: float = 0.1
+    min_atr: float | None = None  # minimum stop distance in ATR; a closer structural stop is widened to it
 
 
 class TargetSpec(BaseModel):

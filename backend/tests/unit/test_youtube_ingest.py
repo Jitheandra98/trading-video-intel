@@ -129,3 +129,19 @@ def test_bot_check_backs_off_then_stops_cleanly(monkeypatch):
     assert st == ["blocked", "not_attempted", "not_attempted", "not_attempted", "not_attempted"]
     assert calls == ["b0", "b0", "b0"]          # retried the same video, never hammered the others
     assert slept == [60, 120]                   # backed off before giving up
+
+
+
+def test_media_is_never_deleted_after_partial_processing(tmp_path):
+    from tvie.pipeline.orchestrator import delete_media
+    from tvie.video.ffmpeg import run_ffmpeg
+    from tvie.video.ingest import ingest_video
+
+    a = tmp_path / "x.m4a"
+    run_ffmpeg(["-y", "-f", "lavfi", "-i", "sine=frequency=200", "-t", "1", "-c:a", "aac", str(a)])
+    with SessionLocal() as db:
+        v = ingest_video(db, a, allow_audio_only=True).video
+        v.status = "PARTIAL"
+        db.commit()
+        path = Path(v.stored_path)
+    assert delete_media(v.id) == 0 and path.exists()

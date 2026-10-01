@@ -196,7 +196,26 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         sweep = next((e for e in matched if e.kind == "sweep"), None)
         # ---- entry
         limit_fill = False
-        if spec.entry.type == "fvg_first_touch":
+        if spec.entry.type == "fvg_ce":
+            if fvg is None:
+                oc.status = "INVALID"
+                oc.features["reason"] = "fvg_ce entry requires an fvg_created step"
+                occ.append(oc)
+                continue
+            mid = (fvg.attrs["top"] + fvg.attrs["bottom"]) / 2.0
+            tb = None
+            for jj in range(last + 1, min(fvg.known_bar + spec.entry.within_bars, n - 1) + 1):
+                if (long and l[jj] <= mid) or (not long and h[jj] >= mid):
+                    tb = jj
+                    break
+            if tb is None:
+                oc.status = "NO_ENTRY"
+                occ.append(oc)
+                continue
+            entry_bar = tb
+            entry = min(o[tb], mid) if long else max(o[tb], mid)  # limit at consequent encroachment
+            limit_fill = True
+        elif spec.entry.type == "fvg_first_touch":
             if fvg is None:
                 oc.status = "INVALID"
                 oc.features["reason"] = "fvg_first_touch entry requires an fvg_created step"
@@ -225,12 +244,16 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         if spec.stop.type == "sweep_extreme" and sweep is not None:
             ext = sweep.attrs["extreme"]
             stop = ext - spec.stop.buffer_atr * a_now if long else ext + spec.stop.buffer_atr * a_now
-        elif spec.stop.type == "fvg_far_edge" and fvg is not None:
+        elif spec.stop.type == "fvg_far_edge" and fvg is not None:  # also used by fvg_ce entries
             edge = fvg.attrs["bottom"] if long else fvg.attrs["top"]
             stop = edge - spec.stop.buffer_atr * a_now if long else edge + spec.stop.buffer_atr * a_now
         else:
             stop = entry - spec.stop.atr_mult * a_now if long else entry + spec.stop.atr_mult * a_now
         risk = (entry - stop) if long else (stop - entry)
+        if spec.stop.min_atr and np.isfinite(a_now) and np.isfinite(risk) and risk > 0 and risk < spec.stop.min_atr * a_now:
+            stop = entry - spec.stop.min_atr * a_now if long else entry + spec.stop.min_atr * a_now
+            risk = spec.stop.min_atr * a_now
+            oc.features["stop_widened"] = True
         if not np.isfinite(risk) or risk <= 0:
             oc.status = "INVALID"
             oc.features["reason"] = "stop on wrong side of entry"

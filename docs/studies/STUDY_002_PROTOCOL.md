@@ -50,4 +50,12 @@ Every candidate's DEVELOP one-sided p-value enters one Benjamini–Hochberg pass
 reported. B and D are confirmatory tests of pre-specified rules and are reported separately.
 
 ## Amendments
-(none)
+**A1 (2026-10-01, before any Study 002 evaluation was run)** — correctness fixes from the owner's audit charter
+(docs/CHARTER.md), no results seen:
+1. *Purging*: a trade belongs to DEVELOP / VALIDATE only if its exit (not just its signal) falls inside the period;
+   the 4H-zone independent window uses exit < 2023-07-01.
+2. *Component A* uses only hypotheses whose rule compiles **faithfully** (operationalizer v2). Rules containing
+   unsupported concepts (CISD, OTE, order blocks, negations, retracement without a detectable zone…) are blocked
+   rather than silently approximated; consequent encroachment is implemented faithfully as a limit at the FVG 50%.
+Study 001's results were computed without purging; its conclusions are unaffected in direction (no candidate came
+close to the gates) but its numbers are not exactly reproducible under A1.

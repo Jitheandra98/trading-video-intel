@@ -52,7 +52,7 @@ def cmd_ingest_url(a) -> None:
         if not a.process:
             return None
         st = process_video(video_id)
-        freed = delete_media(video_id) if a.delete_media else 0
+        freed = delete_media(video_id) if a.delete_media else 0  # delete_media refuses unless COMPLETED
         print(f"    processed {video_id}: {st}" + (f" (freed {freed / 1e6:.0f} MB)" if freed else ""), flush=True)
         return st
 

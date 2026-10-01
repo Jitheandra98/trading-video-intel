@@ -215,7 +215,7 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
             if known:
                 rec.update(status="duplicate", video_id=known.id)
                 # resume: a run interrupted after download but before processing finishes that video now
-                if after_ingest and known.status not in ("COMPLETED", "PARTIAL") and Path(known.stored_path).exists():
+                if after_ingest and known.status != "COMPLETED" and Path(known.stored_path).exists():
                     progress("processing", {"index": i + 1, "of": len(entries), "title": e.title, "resumed": True})
                     rec.update(status="resumed", processed=after_ingest(known.id))
                 results.append(rec)

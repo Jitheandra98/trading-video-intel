@@ -105,3 +105,20 @@ def test_costs_are_charged_in_r():
     o = [x for x in run_spec(df, spec).occurrences if x.status == "QUALIFIED"][0]
     assert o.features["gross_r"] == pytest.approx(2.0)
     assert o.r == pytest.approx(2.0 - 0.35 / 3.5)   # risk = 3.5 points
+
+
+
+def test_min_stop_widens_close_structural_stop():
+    spec = HypothesisSpec.model_validate({**SPEC.model_dump(), "stop": {"type": "sweep_extreme", "buffer_atr": 0.0, "min_atr": 50.0}})
+    df = planted(flat(10, 101))
+    o = [x for x in run_spec(df, spec).occurrences if x.status == "QUALIFIED"][0]
+    assert o.features.get("stop_widened") and o.entry - o.stop > 3.5
+
+
+def test_consequent_encroachment_entry_fills_at_fvg_midpoint():
+    spec = HypothesisSpec.model_validate({**SPEC.model_dump(), "entry": {"type": "fvg_ce", "within_bars": 6},
+                                          "stop": {"type": "fvg_far_edge", "buffer_atr": 0.0}})
+    # FVG [99.6, 101] -> CE = 100.3 ; bar 24 low 100.8 does not reach CE, next bar does
+    df = planted([(101.2, 101.4, 100.2, 100.5)] + flat(6, 100.5))
+    o = [x for x in run_spec(df, spec).occurrences if x.status == "QUALIFIED"][0]
+    assert o.entry == pytest.approx(100.3) and o.stop == pytest.approx(99.6) and o.entry_bar == 25

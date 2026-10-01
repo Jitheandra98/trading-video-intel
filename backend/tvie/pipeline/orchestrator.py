@@ -530,6 +530,11 @@ def delete_media(video_id: str) -> int:
         v = db.get(Video, video_id)
         if v is None:
             return 0
+        if v.status != "COMPLETED":
+            # never delete evidence after failed or partial processing (it must stay re-processable)
+            log = get_logger("tvie.pipeline", video_id=video_id)
+            log.warning("media.kept", status=v.status, reason="processing not COMPLETED")
+            return 0
         for p in [Path(v.stored_path), get_settings().videos_dir / video_id / "audio.wav"]:
             if p.exists():
                 freed += p.stat().st_size
