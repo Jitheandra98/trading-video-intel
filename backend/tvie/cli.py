@@ -240,6 +240,40 @@ def cmd_study004(a) -> None:
                   f"n={s['n']} exp={s['exp']} CI=[{s['ci_low']},{s['ci_high']}] @0.40={r['sig_cost_0.4']['exp']} random={r['random_cost_0.25']['exp']}")
 
 
+def cmd_ingest_web(a) -> None:
+    from tvie.web import ingest as W
+
+    stored: list[str] = []
+
+    def prog(u, res):
+        print(f"{res.status:16s} {res.mentions:4d}  {u}", flush=True)
+        if res.status == "stored":
+            stored.append(res.video_id)
+
+    if a.what == "sites":
+        sites = [s for s in W.SITES if not a.site or s.host == a.site]
+        _p(W.crawl_sites(sites, a.max_pages, a.min_mentions, prog))
+    elif a.what == "arxiv":
+        _p(W.arxiv(a.max_pages or 100, progress=prog))
+    else:
+        with W.client() as c:
+            pol = W.Polite(c)
+            for u in a.urls:
+                prog(u, W.fetch_page(pol, u, min_mentions=a.min_mentions))
+    if not a.no_process:
+        from sqlalchemy import select as _sel
+
+        from tvie.db.models import Video
+        from tvie.db.session import SessionLocal
+
+        with SessionLocal() as db:   # every unprocessed web/paper document, including earlier --no-process runs
+            todo = [v.id for v in db.scalars(_sel(Video).where(Video.status == "QUEUED", Video.has_audio.is_(False)))
+                    if (v.meta or {}).get("kind") in ("web", "paper")]
+        print(f"processing {len(todo)} documents ...", flush=True)
+        res = W.process_documents(todo)
+        print({k: sum(1 for v in res.values() if v == k) for k in set(res.values())})
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -323,6 +357,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stage", choices=["screen", "confirm", "holdout"])
     p = sub.add_parser("study003", help="pre-registered Study 003 scalper (docs/studies/STUDY_003_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout"])
+    p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
+    p.add_argument("what", choices=["sites", "arxiv", "urls"]); p.add_argument("urls", nargs="*")
+    p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)
+    p.add_argument("--no-process", action="store_true")
     p = sub.add_parser("study004", help="pre-registered Study 004 trade-through zones (docs/studies/STUDY_004_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout"])
     sub.add_parser("datasets")
@@ -338,7 +376,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 

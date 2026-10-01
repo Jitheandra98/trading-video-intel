@@ -27,6 +27,8 @@ dependencies = [
   "imageio-ffmpeg>=0.5",
   "structlog>=24",
   "tenacity>=8",
+  "httpx>=0.27",
+  "trafilatura>=2.0",
 ]
 
 [project.optional-dependencies]
