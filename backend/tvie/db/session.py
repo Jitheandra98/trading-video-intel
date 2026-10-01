@@ -65,6 +65,9 @@ def get_db() -> Iterator[Session]:
 
 def migrate(url: str | None = None) -> None:
     """Apply Alembic migrations programmatically (``alembic upgrade head``)."""
+    import logging
+
+    logging.getLogger("alembic").setLevel(logging.WARNING)
     from alembic import command
     from alembic.config import Config
 

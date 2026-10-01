@@ -1,0 +1,313 @@
+"""Hypothesis-testing engine: find every historical occurrence of a HypothesisSpec and measure outcomes.
+
+Matching (all on detector events, using ``known_bar`` so nothing is used before it is knowable):
+  anchor event (+ filters at the anchor bar)
+    -> each step: first matching event with known_bar in [prev + min_bars, prev + within_bars]
+  entry -> stop -> target -> walk forward bar by bar up to ``horizon_bars``
+
+Outcome conventions (conservative):
+* If stop and target are both inside the same bar's range we cannot know the order from OHLC:
+  outcome AMBIGUOUS, scored as a STOP (-1R).
+* Limit-style FVG entries: on the fill bar, a stop hit is assumed to happen after the fill
+  (counts as STOP); a target hit on the fill bar is NOT credited (unknown order).
+* NEITHER (horizon reached): marked-to-market R at the horizon close.
+* allow_overlap=False: while a trade is open, new anchors are recorded as OVERLAP and excluded.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
+from tvie.hypotheses.spec import HypothesisSpec, Step
+
+ENGINE_VERSION = "1.0.0"
+
+
+@dataclass
+class Occurrence:
+    anchor_bar: int
+    direction: str
+    status: str                      # QUALIFIED|FILTERED|INCOMPLETE|NO_ENTRY|INVALID|OVERLAP
+    outcome: str | None = None       # TARGET|STOP|AMBIGUOUS|NEITHER
+    entry_bar: int | None = None
+    exit_bar: int | None = None
+    entry: float | None = None
+    stop: float | None = None
+    target: float | None = None
+    r: float | None = None
+    mae_r: float | None = None
+    mfe_r: float | None = None
+    bars_to_outcome: int | None = None
+    steps: list[int] = field(default_factory=list)
+    features: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
+class RunResult:
+    occurrences: list[Occurrence]
+    counts: dict[str, int]
+    spec: HypothesisSpec
+
+
+def _dir_ok(ev: MEvent, step: Step, spec: HypothesisSpec) -> bool:
+    want = step.params.get("direction")
+    if ev.kind == "sweep":
+        side = step.params.get("side") or ("SELL_SIDE" if spec.direction == "long" else "BUY_SIDE")
+        return ev.direction == side
+    if want is None:
+        want = "bullish" if spec.direction == "long" else "bearish"
+    return ev.direction == want
+
+
+def _passes(ev: MEvent, step: Step) -> bool:
+    p = step.params
+    if ev.kind == "sweep":
+        pool = p.get("pool")
+        if pool and pool not in ev.attrs.get("pools", []):
+            return False
+    elif ev.kind == "displacement":
+        if ev.attrs["body_atr"] < p.get("min_atr", 1.2):
+            return False
+        if ev.attrs.get("body_frac", 1.0) < p.get("min_body_frac", 0.6):
+            return False
+    elif ev.kind == "fvg_created":
+        sz = ev.attrs.get("size_atr")
+        if p.get("min_atr") and (sz is None or sz < p["min_atr"]):
+            return False
+    return True
+
+
+def _events_for(fs: FeatureSet, step: Step) -> list[MEvent]:
+    return {"sweep": fs.sweeps, "displacement": fs.displacements, "fvg_created": fs.fvgs,
+            "bos": [e for e in fs.structure if e.kind == "bos"],
+            "choch": [e for e in fs.structure if e.kind == "choch"]}[step.event]
+
+
+def _index(events: list[MEvent]) -> tuple[np.ndarray, list[MEvent]]:
+    evs = sorted(events, key=lambda e: e.known_bar)
+    return np.array([e.known_bar for e in evs], dtype=int), evs
+
+
+def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) -> bool:
+    for f in spec.filters:
+        if f.feature == "session":
+            val = fs.session[i]
+        elif f.feature == "htf_trend":
+            val = fs.htf(df, f.params.get("tf_mult", 12), f.params.get("ema", 50))[i]
+        elif f.feature == "weekday":
+            val = int(fs.weekday[i])
+        else:
+            return False
+        if f.op == "eq" and val != f.value:
+            return False
+        if f.op == "neq" and val == f.value:
+            return False
+        if f.op == "in" and val not in f.value:
+            return False
+    return True
+
+
+def _simulate(df: pd.DataFrame, spec: HypothesisSpec, direction: str, entry_bar: int, entry: float, stop: float,
+              target: float, limit_fill: bool) -> tuple[str, int, float, float, float]:
+    """Return (outcome, exit_bar, r, mae_r, mfe_r)."""
+    h, l, c = (df[k].to_numpy() for k in ("high", "low", "close"))
+    n = len(df)
+    long = direction == "long"
+    risk = (entry - stop) if long else (stop - entry)
+    mae = mfe = 0.0
+    last = min(n - 1, entry_bar + spec.horizon_bars)
+    for j in range(entry_bar, last + 1):
+        adverse = (entry - l[j]) / risk if long else (h[j] - entry) / risk
+        favour = (h[j] - entry) / risk if long else (entry - l[j]) / risk
+        hit_stop = l[j] <= stop if long else h[j] >= stop
+        hit_tgt = h[j] >= target if long else l[j] <= target
+        if j == entry_bar and limit_fill:
+            hit_tgt = False  # order of fill vs. target within the fill bar is unknown -> not credited
+        mae = max(mae, min(adverse, 1.0) if hit_stop else adverse)
+        if hit_stop and hit_tgt:
+            return "AMBIGUOUS", j, -1.0, max(mae, 1.0), max(mfe, favour)
+        if hit_stop:
+            return "STOP", j, -1.0, max(mae, 1.0), mfe
+        mfe = max(mfe, favour)
+        if hit_tgt:
+            r = (target - entry) / risk if long else (entry - target) / risk
+            return "TARGET", j, r, mae, mfe
+    r = ((c[last] - entry) / risk) if long else ((entry - c[last]) / risk)
+    return "NEITHER", last, float(r), mae, mfe
+
+
+def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = None) -> RunResult:
+    fs = fs or compute_features(df, atr_period=spec.atr_period)
+    o = df["open"].to_numpy()
+    c = df["close"].to_numpy()
+    h, l = df["high"].to_numpy(), df["low"].to_numpy()
+    n = len(df)
+    long = spec.direction == "long"
+    step_idx = [_index(_events_for(fs, s)) for s in spec.steps]
+    swings_sorted = sorted(fs.swings, key=lambda e: e.known_bar)
+    occ: list[Occurrence] = []
+    busy_until = -1
+    for a_ev in sorted(_events_for(fs, spec.anchor), key=lambda e: e.known_bar):
+        if not (_dir_ok(a_ev, spec.anchor, spec) and _passes(a_ev, spec.anchor)):
+            continue
+        ab = a_ev.known_bar
+        oc = Occurrence(anchor_bar=ab, direction=spec.direction, status="QUALIFIED", steps=[ab],
+                        features={"anchor": a_ev.attrs})
+        if not np.isfinite(fs.atr[ab]):
+            continue  # ATR warm-up
+        if not _filters_ok(spec, fs, df, ab):
+            oc.status = "FILTERED"
+            occ.append(oc)
+            continue
+        if not spec.allow_overlap and ab <= busy_until:
+            oc.status = "OVERLAP"
+            occ.append(oc)
+            continue
+        prev = ab
+        matched: list[MEvent] = [a_ev]
+        ok = True
+        for si, (s, (kb, evs)) in enumerate(zip(spec.steps, step_idx)):
+            lo_b, hi_b = prev + s.min_bars, prev + s.within_bars
+            k = int(np.searchsorted(kb, lo_b, side="left"))
+            found = None
+            while k < len(evs) and kb[k] <= hi_b:
+                e = evs[k]
+                if _dir_ok(e, s, spec) and _passes(e, s):
+                    found = e
+                    break
+                k += 1
+            if found is None:
+                ok = False
+                oc.features["failed_step"] = si
+                break
+            matched.append(found)
+            prev = found.known_bar
+            oc.steps.append(prev)
+        if not ok:
+            oc.status = "INCOMPLETE"
+            occ.append(oc)
+            continue
+        last = prev
+        fvg = next((e for e in reversed(matched) if e.kind == "fvg_created"), None)
+        sweep = next((e for e in matched if e.kind == "sweep"), None)
+        # ---- entry
+        limit_fill = False
+        if spec.entry.type == "fvg_first_touch":
+            if fvg is None:
+                oc.status = "INVALID"
+                oc.features["reason"] = "fvg_first_touch entry requires an fvg_created step"
+                occ.append(oc)
+                continue
+            tb = first_touch(df, fvg, last + 1, fvg.known_bar + spec.entry.within_bars)
+            if tb is None:
+                oc.status = "NO_ENTRY"
+                occ.append(oc)
+                continue
+            edge = fvg.attrs["top"] if long else fvg.attrs["bottom"]
+            entry_bar = tb
+            entry = min(o[tb], edge) if long else max(o[tb], edge)  # gap through the edge fills at the open
+            limit_fill = True
+        elif spec.entry.type == "close":
+            entry_bar, entry = last, float(c[last])
+            entry_bar_sim = last + 1
+        else:  # next_open
+            if last + 1 >= n:
+                oc.status = "NO_ENTRY"
+                occ.append(oc)
+                continue
+            entry_bar, entry = last + 1, float(o[last + 1])
+        # ---- stop
+        a_now = fs.atr[last]
+        if spec.stop.type == "sweep_extreme" and sweep is not None:
+            ext = sweep.attrs["extreme"]
+            stop = ext - spec.stop.buffer_atr * a_now if long else ext + spec.stop.buffer_atr * a_now
+        elif spec.stop.type == "fvg_far_edge" and fvg is not None:
+            edge = fvg.attrs["bottom"] if long else fvg.attrs["top"]
+            stop = edge - spec.stop.buffer_atr * a_now if long else edge + spec.stop.buffer_atr * a_now
+        else:
+            stop = entry - spec.stop.atr_mult * a_now if long else entry + spec.stop.atr_mult * a_now
+        risk = (entry - stop) if long else (stop - entry)
+        if not np.isfinite(risk) or risk <= 0:
+            oc.status = "INVALID"
+            oc.features["reason"] = "stop on wrong side of entry"
+            occ.append(oc)
+            continue
+        # ---- target
+        if spec.target.type == "prior_swing":
+            kind = "swing_high" if long else "swing_low"
+            cands = [s.attrs["price"] for s in swings_sorted if s.kind == kind and s.known_bar <= entry_bar
+                     and ((s.attrs["price"] > entry) if long else (s.attrs["price"] < entry))]
+            # nearest qualifying prior swing that is at least min_r away
+            ok_t = [p for p in cands if ((p - entry) if long else (entry - p)) >= spec.target.min_r * risk]
+            if not ok_t:
+                oc.status = "NO_ENTRY"
+                oc.features["reason"] = f"no prior swing >= {spec.target.min_r}R away"
+                occ.append(oc)
+                continue
+            target = min(ok_t) if long else max(ok_t)
+        else:
+            target = entry + spec.target.r * risk if long else entry - spec.target.r * risk
+        sim_start = entry_bar if spec.entry.type != "close" else entry_bar_sim
+        if sim_start >= n:
+            oc.status = "NO_ENTRY"
+            occ.append(oc)
+            continue
+        outcome, exit_bar, r, mae, mfe = _simulate(df, spec, spec.direction, sim_start, entry, stop, target, limit_fill)
+        oc.entry_bar, oc.exit_bar = entry_bar, exit_bar
+        oc.entry, oc.stop, oc.target = float(entry), float(stop), float(target)
+        oc.outcome, oc.r, oc.mae_r, oc.mfe_r = outcome, round(float(r), 4), round(float(mae), 4), round(float(mfe), 4)
+        oc.bars_to_outcome = exit_bar - entry_bar
+        oc.features.update(stop_atr=round(risk / a_now, 3), target_r=round(abs(target - entry) / risk, 3),
+                           session=str(fs.session[ab]), matched=[{"kind": e.kind, "bar": e.bar, **{k: v for k, v in e.attrs.items() if k != "pools"}} for e in matched])
+        busy_until = exit_bar
+        occ.append(oc)
+    counts: dict[str, int] = {}
+    for x in occ:
+        counts[x.status] = counts.get(x.status, 0) + 1
+    return RunResult(occ, counts, spec)
+
+
+def funnel(occ: list[Occurrence], spec: HypothesisSpec) -> list[dict[str, Any]]:
+    """Step-by-step attrition: how many anchors survived each condition."""
+    considered = [o for o in occ if o.status not in ("FILTERED", "OVERLAP")]
+    rows = [{"stage": f"anchor: {spec.anchor.event}", "count": len(occ)},
+            {"stage": "passed filters & not overlapping", "count": len(considered)}]
+    alive = len(considered)
+    for si, s in enumerate(spec.steps):
+        alive -= sum(1 for o in considered if o.status == "INCOMPLETE" and o.features.get("failed_step") == si)
+        rows.append({"stage": f"step {si + 1}: {s.event} within {s.within_bars} bars", "count": alive})
+    entered = sum(1 for o in considered if o.status == "QUALIFIED")
+    rows.append({"stage": f"entry filled ({spec.entry.type}) & valid geometry", "count": entered})
+    return rows
+
+
+def baseline(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet, stop_atr: float, target_r: float,
+             every: int | None = None) -> dict[str, Any]:
+    """Unconditional comparison: same direction, same stop distance (in ATR) and same R target,
+    entered at the next open of every ``every``-th bar that passes only the spec's *filters*.
+    Answers: is the setup better than random entries with identical geometry and context?"""
+    n = len(df)
+    o = df["open"].to_numpy()
+    every = every or max(1, spec.horizon_bars // 4)
+    long = spec.direction == "long"
+    rs, outs = [], []
+    for i in range(spec.atr_period + 1, n - 1, every):
+        if not np.isfinite(fs.atr[i]) or not _filters_ok(spec, fs, df, i):
+            continue
+        entry = float(o[i + 1])
+        risk = stop_atr * fs.atr[i]
+        stop = entry - risk if long else entry + risk
+        target = entry + target_r * risk if long else entry - target_r * risk
+        outcome, _, r, _, _ = _simulate(df, spec, spec.direction, i + 1, entry, stop, target, False)
+        rs.append(r)
+        outs.append(outcome)
+    rs_arr = np.array(rs)
+    resolved = [x for x in outs if x != "NEITHER"]
+    wins = sum(1 for x in outs if x == "TARGET")
+    return {"n": len(rs), "target_first_rate": (wins / len(resolved)) if resolved else None,
+            "resolved": len(resolved), "mean_r": float(rs_arr.mean()) if len(rs_arr) else None,
+            "r_values": rs_arr, "stop_atr": stop_atr, "target_r": target_r, "every_bars": every}
