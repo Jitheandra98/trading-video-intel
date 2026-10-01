@@ -338,6 +338,15 @@ class FeatureSet:
     session: np.ndarray
     weekday: np.ndarray
     _htf_cache: dict = field(default_factory=dict)
+    _zone_cache: dict = field(default_factory=dict)
+
+    def zone(self, kind: str, df: pd.DataFrame):
+        """Lazily computed zone / state detectors (tvie.detectors.zones), cached per FeatureSet."""
+        if kind not in self._zone_cache:
+            from tvie.detectors import zones
+
+            self._zone_cache[kind] = zones.compute(kind, df, self)
+        return self._zone_cache[kind]
 
     def htf(self, df: pd.DataFrame, tf_mult: int, ema: int) -> np.ndarray:
         key = (tf_mult, ema)

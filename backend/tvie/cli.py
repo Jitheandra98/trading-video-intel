@@ -284,6 +284,25 @@ def cmd_ingest_web(a) -> None:
         print({k: sum(1 for v in res.values() if v == k) for k in set(res.values())})
 
 
+def cmd_study005(a) -> None:
+    from tvie.research import study005 as S
+
+    if a.stage == "screen":
+        res = S.screen()
+        dev_ok, val_ok, fin = S.select_finalists(res)
+        dev_ok.to_csv(S.OUT / "pass_develop.csv", index=False)
+        val_ok.to_csv(S.OUT / "pass_validate.csv", index=False)
+        print(f"tests: {len(res)}  by class/tf: {res.groupby(['cls', 'tf']).size().to_dict()}")
+        print(f"pass DEVELOP: {len(dev_ok)}  pass VALIDATE: {len(val_ok)}  DEVELOP FDR<10%: {int((res.dev_q < 0.10).sum())}")
+        print(fin[["tf", "cls", "desc", "dev_n", "dev_exp", "dev_ci_low", "val_n", "val_exp"]].to_string(index=False)
+              if len(fin) else "no rule passed DEVELOP and VALIDATE")
+    else:
+        for r in S.holdout():
+            c = r["cost_0.25"]
+            print(f"{'FORWARD-TEST CANDIDATE' if r['forward_test_candidate'] else 'not confirmed':22s} {r['tf']:4s} {r['desc'][:90]} "
+                  f"n={c['n']} exp={c['exp']} CI=[{c['ci_low']},{c['ci_high']}] q={r['bh_q']} @0.40={r['cost_0.4']['exp']}")
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -367,6 +386,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stage", choices=["screen", "confirm", "holdout"])
     p = sub.add_parser("study003", help="pre-registered Study 003 scalper (docs/studies/STUDY_003_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "holdout"])
+    p = sub.add_parser("study005", help="pre-registered Study 005: every extracted rule (docs/studies/STUDY_005_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "holdout"])
     p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
     p.add_argument("what", choices=["sites", "arxiv", "urls", "books", "local-books"]); p.add_argument("urls", nargs="*")
     p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)
@@ -386,7 +407,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "study005": cmd_study005, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 

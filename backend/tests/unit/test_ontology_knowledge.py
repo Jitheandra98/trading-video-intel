@@ -125,31 +125,33 @@ def _s(conds, exps=()):
                             [{"concept": c, "direction": d, "negated": n} for c, d, n in exps])
 
 
-def test_cisd_blocks_faithful_and_is_named_in_variant():
+def test_cisd_compiles_under_a_stated_definition():
     r = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("CISD", "BULLISH", False)]))
-    assert r.faithful is None and "CISD" in r.unsupported
-    assert r.approx is not None and any("CISD approximated" in a for a in r.approximations)
+    assert r.faithful is not None and r.faithful.steps[0].event == "cisd"
+    assert any(a.startswith("CISD:") for a in r.assumptions)          # definition is visible, not silent
 
 
-def test_ote_blocks_but_consequent_encroachment_is_faithful():
+def test_ote_and_consequent_encroachment_entries():
     ote = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False)],
                                  [("OTE", None, False)]))
-    assert ote.faithful is None and "OTE" in ote.unsupported
+    assert ote.faithful.entry.type == "ote" and ote.faithful.stop.type == "leg_origin"
+    assert any(a.startswith("OTE:") for a in ote.assumptions)
     ce = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False)],
                                 [("CONSEQUENT_ENCROACHMENT", None, False)]))
     assert ce.faithful is not None and ce.faithful.entry.type == "fvg_ce"
 
 
-def test_retracement_without_zone_blocks_instead_of_next_open():
+def test_retracement_without_zone_uses_leg_retrace_never_next_open():
     r = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("CHOCH", "BULLISH", False)],
                                [("RETRACEMENT", None, False)]))
-    assert r.faithful is None and "RETRACEMENT_ENTRY" in r.unsupported
-    assert r.approx.entry.type == "next_open"
+    assert r.faithful.entry.type == "leg_retrace" and r.faithful.entry.level == 0.5
+    assert any(a.startswith("RETRACEMENT:") for a in r.assumptions)
 
 
-def test_order_block_and_negation_block():
+def test_order_block_compiles_and_negation_still_blocks():
     ob = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("ORDER_BLOCK", "BULLISH", False)]))
-    assert ob.faithful is None and "ORDER_BLOCK" in ob.unsupported
+    assert ob.faithful is not None and ob.faithful.steps[0].event == "ob_created"
+    assert any(a.startswith("ORDER_BLOCK:") for a in ob.assumptions)
     neg = operationalize_full(_s([("LIQUIDITY_SWEEP", "SELL_SIDE", False), ("DISPLACEMENT", "BULLISH", False),
                                   ("ORDER_BLOCK", None, True)]))
     assert neg.faithful is None and "NOT ORDER_BLOCK" in neg.unsupported

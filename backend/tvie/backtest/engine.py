@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
-from tvie.hypotheses.spec import HypothesisSpec, Step
+from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
 ENGINE_VERSION = "1.0.0"
 
@@ -81,10 +81,13 @@ def _passes(ev: MEvent, step: Step) -> bool:
     return True
 
 
-def _events_for(fs: FeatureSet, step: Step) -> list[MEvent]:
-    return {"sweep": fs.sweeps, "displacement": fs.displacements, "fvg_created": fs.fvgs,
-            "bos": [e for e in fs.structure if e.kind == "bos"],
-            "choch": [e for e in fs.structure if e.kind == "choch"]}[step.event]
+def _events_for(fs: FeatureSet, step: Step, df: pd.DataFrame | None = None) -> list[MEvent]:
+    base = {"sweep": lambda: fs.sweeps, "displacement": lambda: fs.displacements, "fvg_created": lambda: fs.fvgs,
+            "bos": lambda: [e for e in fs.structure if e.kind == "bos"],
+            "choch": lambda: [e for e in fs.structure if e.kind == "choch"]}
+    if step.event in base:
+        return base[step.event]()
+    return fs.zone(step.event, df)
 
 
 def _index(events: list[MEvent]) -> tuple[np.ndarray, list[MEvent]]:
@@ -100,6 +103,8 @@ def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) 
             val = fs.htf(df, f.params.get("tf_mult", 12), f.params.get("ema", 50))[i]
         elif f.feature == "weekday":
             val = int(fs.weekday[i])
+        elif f.feature == "range_regime":
+            val = bool(fs.zone("range_regime", df)[i])
         else:
             return False
         if f.op == "eq" and val != f.value:
@@ -147,11 +152,11 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
     h, l = df["high"].to_numpy(), df["low"].to_numpy()
     n = len(df)
     long = spec.direction == "long"
-    step_idx = [_index(_events_for(fs, s)) for s in spec.steps]
+    step_idx = [_index(_events_for(fs, s, df)) for s in spec.steps]
     swings_sorted = sorted(fs.swings, key=lambda e: e.known_bar)
     occ: list[Occurrence] = []
     busy_until = -1
-    for a_ev in sorted(_events_for(fs, spec.anchor), key=lambda e: e.known_bar):
+    for a_ev in sorted(_events_for(fs, spec.anchor, df), key=lambda e: e.known_bar):
         if not (_dir_ok(a_ev, spec.anchor, spec) and _passes(a_ev, spec.anchor)):
             continue
         ab = a_ev.known_bar
@@ -192,7 +197,7 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
             occ.append(oc)
             continue
         last = prev
-        fvg = next((e for e in reversed(matched) if e.kind == "fvg_created"), None)
+        fvg = next((e for e in reversed(matched) if e.kind in ZONE_EVENTS), None)   # most recent zone step
         sweep = next((e for e in matched if e.kind == "sweep"), None)
         # ---- entry
         limit_fill = False
@@ -230,6 +235,24 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
             entry_bar = tb
             entry = min(o[tb], edge) if long else max(o[tb], edge)  # gap through the edge fills at the open
             limit_fill = True
+        elif spec.entry.type in ("ote", "leg_retrace"):
+            seg = slice(ab, last + 1)
+            origin = float(l[seg].min()) if long else float(h[seg].max())
+            ext = float(h[seg].max()) if long else float(l[seg].min())
+            price = ext - spec.entry.level * (ext - origin) if long else ext + spec.entry.level * (origin - ext)
+            tb = None
+            for jj in range(last + 1, min(last + spec.entry.within_bars, n - 1) + 1):
+                if (long and l[jj] <= price) or (not long and h[jj] >= price):
+                    tb = jj
+                    break
+            if tb is None or ext == origin:
+                oc.status = "NO_ENTRY"
+                occ.append(oc)
+                continue
+            entry_bar = tb
+            entry = min(o[tb], price) if long else max(o[tb], price)
+            limit_fill = True
+            oc.features["leg_origin"] = origin
         elif spec.entry.type == "close":
             entry_bar, entry = last, float(c[last])
             entry_bar_sim = last + 1
@@ -247,6 +270,9 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         elif spec.stop.type == "fvg_far_edge" and fvg is not None:  # also used by fvg_ce entries
             edge = fvg.attrs["bottom"] if long else fvg.attrs["top"]
             stop = edge - spec.stop.buffer_atr * a_now if long else edge + spec.stop.buffer_atr * a_now
+        elif spec.stop.type == "leg_origin" and "leg_origin" in oc.features:
+            org = oc.features["leg_origin"]
+            stop = org - spec.stop.buffer_atr * a_now if long else org + spec.stop.buffer_atr * a_now
         else:
             stop = entry - spec.stop.atr_mult * a_now if long else entry + spec.stop.atr_mult * a_now
         risk = (entry - stop) if long else (stop - entry)

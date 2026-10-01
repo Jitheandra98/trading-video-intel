@@ -18,7 +18,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-Primitive = Literal["sweep", "displacement", "fvg_created", "bos", "choch"]
+Primitive = Literal["sweep", "displacement", "fvg_created", "bos", "choch", "ob_created", "breaker_created",
+                    "ifvg_created", "cisd", "rejection", "breakaway_gap", "suspension_block"]
+ZONE_EVENTS = ("fvg_created", "ob_created", "breaker_created", "ifvg_created", "rejection", "breakaway_gap",
+               "suspension_block")
 
 
 class Step(BaseModel):
@@ -29,19 +32,22 @@ class Step(BaseModel):
 
 
 class Filter(BaseModel):
-    feature: Literal["session", "htf_trend", "weekday"]
+    feature: Literal["session", "htf_trend", "weekday", "range_regime"]
     op: Literal["eq", "in", "neq"] = "eq"
     value: Any
     params: dict[str, Any] = Field(default_factory=dict)  # e.g. htf_trend: {"tf_mult": 12, "ema": 50}
 
 
 class EntrySpec(BaseModel):
-    type: Literal["next_open", "fvg_first_touch", "fvg_ce", "close"] = "next_open"   # fvg_ce: limit at FVG 50%
-    within_bars: int = 6      # for fvg_first_touch: bars after FVG creation allowed for the retrace
+    # fvg_first_touch / fvg_ce: first touch / 50% of the most recent ZONE step (FVG, order block, breaker, ...)
+    # ote / leg_retrace: limit at `level` retracement of the leg from the anchor bar to the last step
+    type: Literal["next_open", "fvg_first_touch", "fvg_ce", "close", "ote", "leg_retrace"] = "next_open"
+    within_bars: int = 6      # bars after the zone creation / last step allowed for the retrace
+    level: float = 0.705      # ote / leg_retrace retracement fraction
 
 
 class StopSpec(BaseModel):
-    type: Literal["sweep_extreme", "atr", "fvg_far_edge"] = "sweep_extreme"
+    type: Literal["sweep_extreme", "atr", "fvg_far_edge", "leg_origin"] = "sweep_extreme"
     atr_mult: float = 1.0
     buffer_atr: float = 0.1
     min_atr: float | None = None  # minimum stop distance in ATR; a closer structural stop is widened to it

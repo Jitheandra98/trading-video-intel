@@ -16,10 +16,11 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any
 
-from tvie.hypotheses.spec import EntrySpec, Filter, HypothesisSpec, Step, StopSpec, TargetSpec
+from tvie.detectors.zones import DEFINITIONS
+from tvie.hypotheses.spec import ZONE_EVENTS, EntrySpec, Filter, HypothesisSpec, Step, StopSpec, TargetSpec
 from tvie.ontology.registry import load_ontology
 
-GENERATOR = "setup_operationalizer_v2"
+GENERATOR = "setup_operationalizer_v3"
 
 SESSION_CONCEPTS = {"ASIA": "asia", "LONDON": "london", "NY_AM": "ny_am", "NY_PM": "ny_pm"}
 # Liquidity pools with a deterministic detector. (Definitional mappings, recorded as assumptions where interpretive.)
@@ -30,13 +31,29 @@ POOL_FROM_CONCEPT = {"PDH": "pdh", "PDL": "pdl", "PWH": "pwh", "PWL": "pwl", "AS
                      "TURTLE_SOUP": "swing"}
 INTERPRETIVE_POOLS = {"TURTLE_SOUP": "turtle soup read as a swing-level sweep (wick through, close back)",
                       "STOP_HUNT": "stop hunt read as a swing-level sweep"}
-CONFIRM_ORDER = ["DISPLACEMENT", "IMPULSE", "FVG", "SIBI", "BISI", "CHOCH", "MSS", "BOS"]
-# Faithful detector mappings only. Anything not here BLOCKS the faithful rule.
-CONFIRM_PRIMITIVE = {"DISPLACEMENT": "displacement", "IMPULSE": "displacement", "FVG": "fvg_created",
-                     "SIBI": "fvg_created", "BISI": "fvg_created", "CHOCH": "choch", "MSS": "choch", "BOS": "bos"}
+# Narrative order used when the source does not give one (audit F7): leg -> zones it creates -> state change ->
+# later zone transformations.
+CONFIRM_ORDER = ["DISPLACEMENT", "IMPULSE", "EXPANSION", "ORDER_BLOCK", "FVG", "SIBI", "BISI", "LIQUIDITY_VOID",
+                 "SUSPENSION_BLOCK", "REJECTION", "REJECTION_BLOCK", "CISD", "REVERSAL", "CHOCH", "MSS", "BOS",
+                 "BREAKAWAY_GAP", "BREAKER", "IFVG"]
+# Detector mappings. Anything not here BLOCKS the faithful rule. Concepts the sources use loosely are compiled under
+# a stated definition (tvie.detectors.zones.DEFINITIONS), recorded as an assumption on the hypothesis.
+CONFIRM_PRIMITIVE = {"DISPLACEMENT": "displacement", "IMPULSE": "displacement", "EXPANSION": "displacement",
+                     "FVG": "fvg_created", "SIBI": "fvg_created", "BISI": "fvg_created", "LIQUIDITY_VOID": "fvg_created",
+                     "CHOCH": "choch", "MSS": "choch", "REVERSAL": "choch", "BOS": "bos",
+                     "ORDER_BLOCK": "ob_created", "BREAKER": "breaker_created", "IFVG": "ifvg_created", "CISD": "cisd",
+                     "REJECTION": "rejection", "REJECTION_BLOCK": "rejection", "BREAKAWAY_GAP": "breakaway_gap",
+                     "SUSPENSION_BLOCK": "suspension_block"}
+DEFINED_BY = {"ORDER_BLOCK": "ob_created", "BREAKER": "breaker_created", "IFVG": "ifvg_created", "CISD": "cisd",
+              "REJECTION": "rejection", "REJECTION_BLOCK": "rejection", "BREAKAWAY_GAP": "breakaway_gap",
+              "SUSPENSION_BLOCK": "suspension_block", "REVERSAL": "reversal"}
+EXTRA_PARAMS = {"LIQUIDITY_VOID": {"min_atr": 1.0}}
 # Named approximations, used ONLY in the separately labelled approximate variant.
-APPROX_CONFIRM = {"CISD": ("choch", "CISD approximated by a CHoCH close beyond the last swing (not ICT's CISD definition)")}
-DEFAULT_WITHIN = {"displacement": 3, "fvg_created": 2, "choch": 12, "bos": 12}
+APPROX_CONFIRM: dict[str, tuple[str, str]] = {}
+DEFAULT_WITHIN = {"displacement": 3, "fvg_created": 2, "choch": 12, "bos": 12, "ob_created": 3, "breaker_created": 30,
+                  "ifvg_created": 30, "cisd": 12, "rejection": 6, "breakaway_gap": 15, "suspension_block": 3}
+ZONE_ENTRY = {"ORDER_BLOCK": "ob_created", "BREAKER": "breaker_created", "IFVG": "ifvg_created",
+              "REJECTION_BLOCK": "rejection", "SUSPENSION_BLOCK": "suspension_block"}
 RETRACE_ENTRIES = {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION"}
 NEUTRAL = {"ENTRY", "TARGET", "TAKE_PROFIT", "STOP_LOSS", "INVALIDATION", "CONTINUATION", "LIQUIDITY_RUN",
            "EXTERNAL_LIQUIDITY", "LIQUIDITY", "RISK", "REWARD", "R_MULTIPLE", "LONG", "SHORT"}
@@ -121,10 +138,14 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
             unsupported.add(k)
             approximations.append(f"dropped {k} (no deterministic detector)")
             continue
+        if k in DEFINED_BY:
+            assumptions.append(f"{k}: {DEFINITIONS[DEFINED_BY[k]]}")
         if prim in seen:
             continue
         seen.add(prim)
-        params: dict[str, Any] = {"direction": mdir}
+        params: dict[str, Any] = {"direction": mdir, **EXTRA_PARAMS.get(k, {})}
+        if k in EXTRA_PARAMS:
+            assumptions.append(f"{k} read as an FVG >= {EXTRA_PARAMS[k]['min_atr']} ATR")
         op = onto.concept(k).operational
         if prim == "displacement":
             params["min_atr"] = op.params.get("min_atr", 1.2) if op else 1.2
@@ -145,19 +166,30 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         k = i["concept"]
         if k in SESSION_CONCEPTS:
             continue
-        if k in ("HTF_BIAS", "TREND") and i.get("direction") in ("BULLISH", "BEARISH"):
+        if k in ("HTF_BIAS", "TREND", "RANGE", "KILLZONE"):
             continue
         unsupported.add(k)
         approximations.append(f"dropped context {k} (no deterministic definition)")
     sessions = sorted({SESSION_CONCEPTS[i["concept"]] for i in setup.get("context", [])
                        if i["concept"] in SESSION_CONCEPTS and not i["negated"]})
+    ctx = [i for i in setup.get("context", []) if not i["negated"]]
+    if any(i["concept"] == "KILLZONE" for i in ctx) and not sessions:
+        sessions = ["london", "ny_am"]
+        assumptions.append("killzone without a named session read as London or NY AM")
     if sessions:
         filters.append(Filter(feature="session", op="in", value=sessions))
-    for i in setup.get("context", []):
-        if i["concept"] in ("HTF_BIAS", "TREND") and i.get("direction") in ("BULLISH", "BEARISH") and not i["negated"]:
-            filters.append(Filter(feature="htf_trend", op="eq", value=i["direction"].lower(), params={"tf_mult": 12, "ema": 50}))
+    for i in ctx:
+        if i["concept"] in ("HTF_BIAS", "TREND"):
+            d = i.get("direction")
+            want = d.lower() if d in ("BULLISH", "BEARISH") else mdir
+            filters.append(Filter(feature="htf_trend", op="eq", value=want, params={"tf_mult": 12, "ema": 50}))
             assumptions.append("higher-timeframe trend = close vs EMA50 of 1h bars (definition chosen, not stated)")
+            if d not in ("BULLISH", "BEARISH"):
+                assumptions.append(f"{i['concept']} without a direction read as trend in the trade direction")
             break
+    if any(i["concept"] == "RANGE" for i in ctx):
+        filters.append(Filter(feature="range_regime", op="eq", value=True))
+        assumptions.append(f"RANGE: {DEFINITIONS['range_regime']}")
 
     entry_concepts = {i["concept"] for i in setup.get("entry", []) if not i["negated"]}
     fvg_named = bool(entry_concepts & {"FVG", "SIBI", "BISI", "CONSEQUENT_ENCROACHMENT"})
@@ -165,21 +197,28 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         st = Step(event="fvg_created", params={"direction": mdir}, within_bars=3)
         faithful_steps.append(st); approx_steps.append(st); seen.add("fvg_created")
         notes.append("FVG named as entry zone -> FVG creation step required")
-    has_fvg = "fvg_created" in seen
+    for k in sorted(entry_concepts & set(ZONE_ENTRY)):
+        prim = ZONE_ENTRY[k]
+        if prim not in seen:
+            st = Step(event=prim, params={"direction": mdir}, within_bars=DEFAULT_WITHIN[prim])
+            faithful_steps.append(st); approx_steps.append(st); seen.add(prim)
+            notes.append(f"{k} named as entry zone -> {prim} step required")
+        if k in DEFINED_BY:
+            assumptions.append(f"{k}: {DEFINITIONS[DEFINED_BY[k]]}")
+    has_fvg = bool(seen & set(ZONE_EVENTS))
     faithful_entry = approx_entry = EntrySpec(type="next_open")
     if "CONSEQUENT_ENCROACHMENT" in entry_concepts and has_fvg:
         faithful_entry = approx_entry = EntrySpec(type="fvg_ce", within_bars=6)
     elif "OTE" in entry_concepts:
-        unsupported.add("OTE")
-        approximations.append("OTE (62-79% retracement) approximated by first touch of the FVG")
-        approx_entry = EntrySpec(type="fvg_first_touch", within_bars=6) if has_fvg else EntrySpec(type="next_open")
-    elif entry_concepts & (RETRACE_ENTRIES | {"FVG", "SIBI", "BISI"}):
+        faithful_entry = approx_entry = EntrySpec(type="ote", within_bars=12, level=0.705)
+        assumptions.append(f"OTE: {DEFINITIONS['ote']}")
+    elif entry_concepts & (RETRACE_ENTRIES | {"FVG", "SIBI", "BISI"} | set(ZONE_ENTRY)):
         if has_fvg:
             faithful_entry = approx_entry = EntrySpec(type="fvg_first_touch", within_bars=6)
         else:
-            unsupported.add("RETRACEMENT_ENTRY")
-            approximations.append("retracement entry without a detectable zone approximated by next-bar open")
-    for k in entry_concepts - RETRACE_ENTRIES - {"FVG", "SIBI", "BISI", "CONSEQUENT_ENCROACHMENT", "OTE", "ENTRY"}:
+            faithful_entry = approx_entry = EntrySpec(type="leg_retrace", within_bars=12, level=0.5)
+            assumptions.append(f"RETRACEMENT: {DEFINITIONS['leg_retrace']}")
+    for k in entry_concepts - RETRACE_ENTRIES - {"FVG", "SIBI", "BISI", "CONSEQUENT_ENCROACHMENT", "OTE", "ENTRY"} - set(ZONE_ENTRY):
         unsupported.add(k)
         approximations.append(f"dropped entry zone {k} (no deterministic detector)")
 
@@ -195,8 +234,14 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         a, rest = first_and_rest(steps)
         if a is None:
             return None
-        stop = StopSpec(type="sweep_extreme") if a.event == "sweep" else (
-            StopSpec(type="fvg_far_edge") if entry.type in ("fvg_first_touch", "fvg_ce") else StopSpec(type="atr", atr_mult=1.0))
+        if entry.type in ("ote", "leg_retrace"):
+            stop = StopSpec(type="leg_origin")
+        elif a.event == "sweep":
+            stop = StopSpec(type="sweep_extreme")
+        elif entry.type in ("fvg_first_touch", "fvg_ce"):
+            stop = StopSpec(type="fvg_far_edge")
+        else:
+            stop = StopSpec(type="atr", atr_mult=1.0)
         return HypothesisSpec(direction=direction, anchor=a, steps=rest, filters=filters, entry=entry, stop=stop,
                               target=target, horizon_bars=48)
 
