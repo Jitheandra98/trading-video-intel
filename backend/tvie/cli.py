@@ -147,6 +147,34 @@ def cmd_fetch_data(a) -> None:
                 print(f"{'imported' if created else 'exists  '} {ds.id} {ds.symbol} {tf} rows={ds.rows:,} {ds.start:%Y-%m-%d}..{ds.end:%Y-%m-%d}", flush=True)
 
 
+def cmd_study001(a) -> None:
+    import json as _json
+
+    from tvie.research import study001 as S
+
+    if a.stage == "screen":
+        df, fs = S.load()
+        res = S.screen(df, fs)
+        dev_ok, val_ok, fin = S.select(res)
+        print(f"candidates tested: {len(res)}  pass DEVELOP: {len(dev_ok)}  pass VALIDATE: {len(val_ok)}  "
+              f"FDR<10% on DEVELOP: {int((res.dev_q < 0.10).sum())}")
+        dev_ok.to_csv(S.OUT / "pass_develop.csv", index=False)
+        val_ok.to_csv(S.OUT / "pass_validate.csv", index=False)
+        if len(fin):
+            print("frozen finalists ->", S.freeze_finalists(fin))
+            print(fin[["key", "dev_n", "dev_exp", "dev_ci_low", "val_n", "val_exp"]].to_string(index=False))
+        else:
+            print("no candidate passed both DEVELOP and VALIDATE - nothing to take to HOLDOUT")
+    elif a.stage == "ml":
+        print(_json.dumps(S.ml_stage(), indent=2, default=str)[:6000])
+    elif a.stage == "holdout":
+        for r in S.holdout():
+            c = r["cost_0.35"]
+            print(f"{'CONFIRMED' if r['confirmed'] else 'not confirmed':14s} {r['key']:55s} n={c['n']} exp={c['exp']} "
+                  f"CI=[{c['ci_low']},{c['ci_high']}] baseline={c.get('baseline_exp')} cost0.2={r['cost_0.2']['exp']} "
+                  f"cost0.6={r['cost_0.6']['exp']}")
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -224,6 +252,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("source", choices=["histdata", "yahoo"]); p.add_argument("symbol")
     p.add_argument("--start-year", type=int, default=2015); p.add_argument("--end-year", type=int)
     p.add_argument("--timeframes", default="5m,15m,1h"); p.add_argument("--as-symbol")
+    p = sub.add_parser("study001", help="pre-registered ICT sweep model study (docs/studies/STUDY_001_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "holdout", "ml"])
     sub.add_parser("datasets")
     sub.add_parser("hypotheses")
     p = sub.add_parser("test"); p.add_argument("hypothesis_id"); p.add_argument("--dataset", required=True)
@@ -237,7 +267,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 
