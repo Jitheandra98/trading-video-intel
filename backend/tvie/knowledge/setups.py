@@ -9,11 +9,14 @@ from __future__ import annotations
 from typing import Any
 
 TRIGGER = {"LIQUIDITY_SWEEP", "STOP_HUNT", "SELL_SIDE_LIQUIDITY", "BUY_SIDE_LIQUIDITY", "PDH", "PDL", "PWH", "PWL",
-           "ASIA_HIGH", "ASIA_LOW", "SESSION_HIGH", "SESSION_LOW", "EQUAL_HIGHS", "EQUAL_LOWS", "SWING_HIGH", "SWING_LOW"}
+           "ASIA_HIGH", "ASIA_LOW", "SESSION_HIGH", "SESSION_LOW", "EQUAL_HIGHS", "EQUAL_LOWS", "SWING_HIGH", "SWING_LOW",
+           "TURTLE_SOUP"}
 CONFIRM = {"DISPLACEMENT", "IMPULSE", "FVG", "IFVG", "CHOCH", "BOS", "MSS", "REJECTION", "ORDER_BLOCK", "BREAKER",
-           "EXPANSION", "REVERSAL"}
-ENTRY = {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "ENTRY"}
-CONTEXT = {"HTF_BIAS", "TREND", "ASIA", "LONDON", "NY_AM", "NY_PM", "KILLZONE", "PREMIUM", "DISCOUNT", "RANGE"}
+           "EXPANSION", "REVERSAL", "CISD", "SIBI", "BISI", "BULLISH_OB_CANDLE", "BEARISH_OB_CANDLE", "SUSPENSION_BLOCK",
+           "REJECTION_BLOCK", "PROPULSION_BLOCK", "LIQUIDITY_VOID", "BREAKAWAY_GAP"}
+ENTRY = {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "ENTRY", "OTE", "CONSEQUENT_ENCROACHMENT"}
+CONTEXT = {"HTF_BIAS", "TREND", "ASIA", "LONDON", "NY_AM", "NY_PM", "KILLZONE", "PREMIUM", "DISCOUNT", "RANGE",
+           "PD_ARRAY", "MARKET_MAKER_MODEL"}
 TARGET = {"TARGET", "TAKE_PROFIT", "LIQUIDITY_RUN", "EXTERNAL_LIQUIDITY", "CONTINUATION"}
 INVALID = {"INVALIDATION", "STOP_LOSS"}
 SIDE_TO_DIR = {"SELL_SIDE": "long", "BUY_SIDE": "short"}   # sweeping sell-side -> bullish idea
@@ -44,7 +47,8 @@ def setup_from_parts(conditions: list[dict], expectation: list[dict]) -> dict[st
                 s["entry"].append(it)
             elif k in CONFIRM:
                 # an FVG/OB named in the expectation part ("retrace into the FVG") is the entry zone
-                (s["entry"] if part == "then" and k in ("FVG", "ORDER_BLOCK", "BREAKER", "IFVG") else s["confirmation"]).append(it)
+                (s["entry"] if part == "then" and k in ("FVG", "ORDER_BLOCK", "BREAKER", "IFVG", "SIBI", "BISI", "BULLISH_OB_CANDLE",
+                                                        "BEARISH_OB_CANDLE") else s["confirmation"]).append(it)
             elif k in TARGET:
                 s["target"].append(it)
             else:

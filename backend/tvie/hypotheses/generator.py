@@ -24,13 +24,16 @@ SESSION_CONCEPTS = {"ASIA": "asia", "LONDON": "london", "NY_AM": "ny_am", "NY_PM
 POOL_FROM_CONCEPT = {"PDH": "pdh", "PDL": "pdl", "PWH": "pwh", "PWL": "pwl", "ASIA_HIGH": "asia", "ASIA_LOW": "asia",
                      "SESSION_HIGH": "prev_session", "SESSION_LOW": "prev_session", "EQUAL_HIGHS": "equal",
                      "EQUAL_LOWS": "equal", "SELL_SIDE_LIQUIDITY": "swing", "BUY_SIDE_LIQUIDITY": "swing",
-                     "SWING_HIGH": "swing", "SWING_LOW": "swing", "LIQUIDITY_SWEEP": "swing", "STOP_HUNT": "swing"}
-CONFIRM_ORDER = ["DISPLACEMENT", "IMPULSE", "FVG", "CHOCH", "MSS", "BOS"]
-CONFIRM_PRIMITIVE = {"DISPLACEMENT": "displacement", "IMPULSE": "displacement", "FVG": "fvg_created",
-                     "CHOCH": "choch", "MSS": "choch", "BOS": "bos"}
+                     "SWING_HIGH": "swing", "SWING_LOW": "swing", "LIQUIDITY_SWEEP": "swing", "STOP_HUNT": "swing",
+                     "TURTLE_SOUP": "swing"}
+CONFIRM_ORDER = ["DISPLACEMENT", "IMPULSE", "FVG", "SIBI", "BISI", "CHOCH", "MSS", "CISD", "BOS"]
+CONFIRM_PRIMITIVE = {"DISPLACEMENT": "displacement", "IMPULSE": "displacement", "FVG": "fvg_created", "SIBI": "fvg_created",
+                     "BISI": "fvg_created", "CHOCH": "choch", "MSS": "choch", "BOS": "bos",
+                     "CISD": "choch"}  # CISD approximated by CHoCH (noted in docs/ONTOLOGY.md)
 DEFAULT_WITHIN = {"displacement": 3, "fvg_created": 2, "choch": 12, "bos": 12}
 # Concepts handled by slot logic even though they have no detector of their own
-HANDLED = set(SESSION_CONCEPTS) | {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "ENTRY", "TARGET",
+HANDLED = set(SESSION_CONCEPTS) | {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "ENTRY", "TARGET", "OTE",
+                                    "CONSEQUENT_ENCROACHMENT",
                                     "TAKE_PROFIT", "LIQUIDITY_RUN", "EXTERNAL_LIQUIDITY", "CONTINUATION",
                                     "INVALIDATION", "STOP_LOSS", "HTF_BIAS", "TREND"} | set(POOL_FROM_CONCEPT) | set(CONFIRM_PRIMITIVE)
 
@@ -90,8 +93,9 @@ def operationalize(setup: dict[str, Any]) -> tuple[HypothesisSpec | None, list[s
 
     entry_concepts = {i["concept"] for i in setup.get("entry", [])}
     has_fvg = "fvg_created" in seen
-    wants_retrace = bool(entry_concepts & {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "FVG"})
-    if wants_retrace and not has_fvg and "FVG" in entry_concepts:
+    wants_retrace = bool(entry_concepts & {"RETRACEMENT", "RETEST", "FIRST_TOUCH", "MITIGATION", "FVG", "SIBI", "BISI",
+                                           "CONSEQUENT_ENCROACHMENT", "OTE"})
+    if wants_retrace and not has_fvg and entry_concepts & {"FVG", "SIBI", "BISI", "CONSEQUENT_ENCROACHMENT"}:
         steps.append(Step(event="fvg_created", params={"direction": mdir}, within_bars=3))
         has_fvg = True
         notes.append("FVG named as entry zone -> added FVG creation step")

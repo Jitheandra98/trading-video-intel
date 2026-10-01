@@ -89,6 +89,8 @@ class URLRequest(BaseModel):
     symbol: str | None = None
     timeframe: str | None = None
     process: bool = True
+    audio_only: bool = False
+    delete_media: bool = False
 
 
 @router.post("/videos/url")
@@ -96,8 +98,8 @@ def ingest_from_url(req: URLRequest):
     """Download a video / playlist / channel (yt-dlp) and ingest each video. Runs as a background job."""
     if not re.match(r"^https?://", req.url.strip()):
         raise HTTPException(400, "URL must start with http(s)://")
-    if not 1 <= req.limit <= 200:
-        raise HTTPException(400, "limit must be 1..200")
+    if not 1 <= req.limit <= 2000:
+        raise HTTPException(400, "limit must be 1..2000")
     job_id = f"url_{uuid.uuid4().hex[:10]}"
     JOBS[job_id] = {"state": "queued", "url": req.url, "kind": "url"}
 
@@ -108,18 +110,25 @@ def ingest_from_url(req: URLRequest):
         def prog(stage: str, d: dict) -> None:
             JOBS[job_id] = {**JOBS[job_id], "state": "running", "stage": stage, **d}
 
+        def after(video_id: str) -> str | None:
+            if not req.process:
+                return None
+            JOBS[video_id] = {"state": "running", "stage": "audio"}
+            st = VideoPipeline(video_id, progress=lambda stage, status: JOBS.__setitem__(
+                video_id, {"state": "running", "stage": stage, "stage_status": status})).run()
+            JOBS[video_id] = {"state": "done", "status": st}
+            if req.delete_media:
+                from tvie.pipeline.orchestrator import delete_media
+
+                delete_media(video_id)
+            return st
+
         try:
             with SessionLocal() as db:
                 res = ingest_url(db, req.url, limit=req.limit, symbol=req.symbol, timeframe=req.timeframe,
-                                 max_height=get_settings().url_max_height, on_progress=prog)
+                                 max_height=get_settings().url_max_height, audio_only=req.audio_only,
+                                 after_ingest=after, on_progress=prog)
             JOBS[job_id] = {**JOBS[job_id], "state": "done", "results": res}
-            if req.process:
-                for r in res:
-                    if r["status"] == "ingested":
-                        JOBS[r["video_id"]] = {"state": "running", "stage": "audio"}
-                        st = VideoPipeline(r["video_id"], progress=lambda stage, status, vid=r["video_id"]: JOBS.__setitem__(
-                            vid, {"state": "running", "stage": stage, "stage_status": status})).run()
-                        JOBS[r["video_id"]] = {"state": "done", "status": st}
         except Exception as exc:  # noqa: BLE001
             JOBS[job_id] = {**JOBS[job_id], "state": "error", "error": str(exc)[:500]}
 

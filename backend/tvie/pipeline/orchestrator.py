@@ -50,7 +50,7 @@ from tvie.vision.screen import analyze_screen
 
 STAGES = ["audio", "transcribe", "concepts", "frames", "vision", "context", "events", "sequences", "claims",
           "setups", "hypotheses"]
-CRITICAL = {"frames"}  # if these fail the video is FAILED rather than PARTIAL
+CRITICAL = {"frames"}  # if these fail the video is FAILED rather than PARTIAL (SKIPPED does not count)
 SEQUENCE_GAP_SEC = 90.0
 
 
@@ -149,7 +149,7 @@ class VideoPipeline:
             raise StageSkipped("no audio extracted")
         provider = get_transcription_provider(self.settings)
         info["provider"], info["model"] = provider.name, provider.model
-        key = make_key("transcript", _file_sha(wav), provider.name, provider.model, "glossary_v1")
+        key = make_key("transcript", _file_sha(wav), provider.name, provider.model, "glossary_v2")
         cached = cache_get(db, key)
         if cached:
             result = TranscriptResult.from_json(dict(cached))
@@ -187,7 +187,13 @@ class VideoPipeline:
         info["mentions"] = len(mentions)
         info["top_concepts"] = dict(Counter(m.concept_key for m in mentions).most_common(10))
 
+    def _audio_only(self, db: Session) -> bool:
+        v = db.get(Video, self.video_id)
+        return (v.meta or {}).get("media") == "audio_only"
+
     def stage_frames(self, db: Session, info: dict) -> None:
+        if self._audio_only(db):
+            raise StageSkipped("audio-only ingest (transcript pass); re-ingest the video for chart analysis")
         v = db.get(Video, self.video_id)
         concept_times = [cm.time_sec for cm in db.scalars(select(ConceptMention).where(
             ConceptMention.video_id == self.video_id, ConceptMention.ocr_id.is_(None), ConceptMention.confidence >= 0.5))]
@@ -212,6 +218,8 @@ class VideoPipeline:
             raise RuntimeError("no frames could be extracted")
 
     def stage_vision(self, db: Session, info: dict) -> str | None:
+        if self._audio_only(db):
+            raise StageSkipped("audio-only ingest (transcript pass)")
         ocr = get_ocr_provider(self.settings)
         onto = load_ontology()
         info["provider"], info["model"] = f"{SCREEN_PROVIDER}+{ocr.name}", None
@@ -496,3 +504,22 @@ class VideoPipeline:
 
 def process_video(video_id: str, stages: list[str] | None = None) -> str:
     return VideoPipeline(video_id, stages=stages).run()
+
+
+def delete_media(video_id: str) -> int:
+    """Remove the downloaded source + extracted WAV after processing (transcript, frames and all derived
+    records are kept; the transcript is also cached). Returns bytes freed."""
+    from tvie.config import get_settings
+
+    freed = 0
+    with SessionLocal() as db:
+        v = db.get(Video, video_id)
+        if v is None:
+            return 0
+        for p in [Path(v.stored_path), get_settings().videos_dir / video_id / "audio.wav"]:
+            if p.exists():
+                freed += p.stat().st_size
+                p.unlink()
+        v.meta = {**(v.meta or {}), "media_deleted": True}
+        db.commit()
+    return freed

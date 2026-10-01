@@ -17,7 +17,9 @@ TRADING_GLOSSARY_PROMPT = (
     "Trading terms: fair value gap (FVG), inverse FVG, order block, breaker, liquidity sweep, buy-side liquidity, "
     "sell-side liquidity, equal highs, equal lows, break of structure (BOS), change of character (CHoCH), "
     "market structure shift (MSS), displacement, premium, discount, PDH, PDL, Asian session, London, New York, "
-    "killzone, XAUUSD, gold, ATR, risk to reward."
+    "killzone, XAUUSD, gold, ATR, risk to reward, consequent encroachment, change in the state of delivery (CISD), "
+    "PD array, optimal trade entry (OTE), SIBI, BISI, suspension block, rejection block, propulsion block, liquidity void, "
+    "silver bullet, turtle soup, NWOG, NDOG, last down-close candle, relative equal lows, NQ, ES."
 )
 
 

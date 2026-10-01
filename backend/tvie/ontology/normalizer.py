@@ -25,6 +25,8 @@ LOW_SPECIFICITY = {
     "consolidation", "sideways", "london", "tokyo", "frankfurt", "fresh zone", "untouched", "half of the range",
     "50%", "midpoint", "ema", "sma", "breaker", "breakers", "mitigate", "mitigated", "tapped into", "tap into",
     "turned around", "turn around", "keep going", "kept going", "first test", "fake out", "fakeout",
+    "the highs", "the lows", "relative high", "relative low", "state of delivery", "up close candle", "down close candle",
+    "busy", "bc", "ce", "midpoint of the gap",
 }
 
 CLAUSE_SPLIT = re.compile(r"[.!?;]+\s+|\n+")

@@ -28,7 +28,7 @@ def test_ingest_url_dedupes_skips_long_and_isolates_failures(monkeypatch, small_
                Entry("vidBad", "https://youtu.be/bad", "Bad", "chan", 60)]
     monkeypatch.setattr(youtube, "resolve", lambda url, limit: entries)
 
-    def fake_download(e, out_dir, max_height=1080):
+    def fake_download(e, out_dir, max_height=1080, audio_only=False):
         if e.id == "vidBad":
             raise RuntimeError("HTTP 403")
         dst = out_dir / f"{e.id}.mp4"
@@ -81,3 +81,30 @@ def test_real_download_of_tiny_public_video(tmp_path):
     e = resolve("https://www.youtube.com/watch?v=jNQXAC9IVRw", 1)[0]  # 19 s
     p, meta = download(e, tmp_path)
     assert p.exists() and probe(p).has_audio and meta["platform_id"] == "jNQXAC9IVRw"
+
+
+
+def test_audio_only_ingest_skips_visual_stages(tmp_path):
+    """Transcript pass: an audio file is accepted only with allow_audio_only, and frames/vision are SKIPPED."""
+    from tvie.pipeline.orchestrator import process_video
+    from tvie.video.ffmpeg import run_ffmpeg
+    from tvie.video.ingest import IngestError, ingest_video
+
+    a = tmp_path / "talk.m4a"
+    run_ffmpeg(["-y", "-f", "lavfi", "-i", "sine=frequency=300", "-t", "2", "-c:a", "aac", str(a)])
+    with SessionLocal() as db:
+        with pytest.raises(IngestError):
+            ingest_video(db, a)
+        v = ingest_video(db, a, allow_audio_only=True).video
+        assert v.meta["media"] == "audio_only" and v.width is None
+    status = process_video(v.id)
+    with SessionLocal() as db:
+        st = db.get(Video, v.id).stage_status
+    assert st["frames"] == "SKIPPED" and st["vision"] == "SKIPPED" and status in ("COMPLETED", "PARTIAL")
+
+
+def test_silent_videos_are_skipped(monkeypatch):
+    monkeypatch.setattr(youtube, "resolve", lambda url, limit: [Entry("s1", "https://youtu.be/s1", "Trade [Silent]", "c", 60)])
+    monkeypatch.setattr(youtube, "download", lambda *a, **k: (_ for _ in ()).throw(AssertionError("must not download")))
+    with SessionLocal() as db:
+        assert youtube.ingest_url(db, "https://x", limit=5)[0]["status"] == "skipped"

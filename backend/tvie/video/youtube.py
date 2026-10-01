@@ -132,21 +132,21 @@ def already_ingested(db: Session, platform_id: str) -> Video | None:
     return None
 
 
-def download(entry: Entry, out_dir: Path, max_height: int = 1080) -> tuple[Path, dict[str, Any]]:
+def download(entry: Entry, out_dir: Path, max_height: int = 1080, audio_only: bool = False) -> tuple[Path, dict[str, Any]]:
     import yt_dlp
 
-    fmt = (f"bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*[height<={max_height}]+ba/"
-           f"b[height<={max_height}]/b")
+    fmt = ("ba[ext=m4a]/ba" if audio_only else
+           f"bv*[height<={max_height}][ext=mp4]+ba[ext=m4a]/bv*[height<={max_height}]+ba/b[height<={max_height}]/b")
     if "playlist?list=" in entry.url or "/playlists" in entry.url:
         raise URLIngestError(f"refusing to download a playlist as a single video: {entry.url}")
-    opts = {**_base_opts(), "format": fmt, "merge_output_format": "mp4",
+    opts = {**_base_opts(), "format": fmt, **({} if audio_only else {"merge_output_format": "mp4"}),
             "outtmpl": str(out_dir / "%(id)s.%(ext)s"), "noplaylist": True, "playlist_items": "1"}
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(entry.url, download=True)
         if info.get("_type") == "playlist":
             raise URLIngestError(f"URL resolved to a playlist, not a video: {entry.url}")
         path = Path(ydl.prepare_filename(info))
-    if path.suffix.lower() not in (".mp4", ".mkv", ".webm", ".mov"):
+    if not audio_only and path.suffix.lower() not in (".mp4", ".mkv", ".webm", ".mov"):
         alt = path.with_suffix(".mp4")
         path = alt if alt.exists() else path
     if not path.exists():
@@ -165,9 +165,14 @@ def download(entry: Entry, out_dir: Path, max_height: int = 1080) -> tuple[Path,
 
 
 def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = None, timeframe: str | None = None,
-               max_height: int = 1080, max_minutes: float | None = None,
+               max_height: int = 1080, max_minutes: float | None = None, audio_only: bool = False,
+               skip_silent: bool = True, after_ingest: Callable[[str], Any] | None = None,
                on_progress: Callable[[str, dict], None] | None = None) -> list[dict[str, Any]]:
-    """Resolve, skip known videos, download, ingest. Returns one result dict per entry (never raises per entry)."""
+    """Resolve, skip known videos, download, ingest — one video at a time.
+
+    ``after_ingest(video_id)`` runs right after each download (e.g. process it, then delete media), so a
+    long channel never needs more disk than one video. Re-running the same URL resumes: videos already in
+    the database are skipped before downloading. Never raises per entry."""
     max_minutes = max_minutes if max_minutes is not None else get_settings().max_video_minutes
     progress = on_progress or (lambda stage, d: None)
     entries = resolve(url, limit)
@@ -179,6 +184,14 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
             known = already_ingested(db, e.id)
             if known:
                 rec.update(status="duplicate", video_id=known.id)
+                # resume: a run interrupted after download but before processing finishes that video now
+                if after_ingest and known.status not in ("COMPLETED", "PARTIAL") and Path(known.stored_path).exists():
+                    progress("processing", {"index": i + 1, "of": len(entries), "title": e.title, "resumed": True})
+                    rec.update(status="resumed", processed=after_ingest(known.id))
+                results.append(rec)
+                continue
+            if skip_silent and "silent" in (e.title or "").lower():
+                rec.update(status="skipped", reason="silent video (no narration)")
                 results.append(rec)
                 continue
             if e.duration and max_minutes and e.duration > max_minutes * 60:
@@ -188,19 +201,51 @@ def ingest_url(db: Session, url: str, *, limit: int = 25, symbol: str | None = N
             progress("downloading", {"index": i + 1, "of": len(entries), "title": e.title})
             tmp = Path(tempfile.mkdtemp(dir=get_settings().path("uploads")))
             try:
-                path, meta = download(e, tmp, max_height)
+                path, meta = download(e, tmp, max_height, audio_only=audio_only)
                 r: IngestResult = ingest_video(db, path, original_name=f"{e.id}{path.suffix}", source=meta["url"],
                                                creator=meta["channel"], title=meta["title"], symbol=symbol,
-                                               timeframe=timeframe, move=True)
+                                               timeframe=timeframe, move=True, allow_audio_only=audio_only)
                 if not r.duplicate:
                     r.video.meta = {**(r.video.meta or {}), **{k: v for k, v in meta.items() if v is not None}}
                     db.commit()
                 rec.update(status="duplicate" if r.duplicate else "ingested", video_id=r.video.id)
             finally:
                 shutil.rmtree(tmp, ignore_errors=True)
+            if after_ingest and rec["status"] == "ingested":
+                progress("processing", {"index": i + 1, "of": len(entries), "title": e.title})
+                rec["processed"] = after_ingest(rec["video_id"])
         except Exception as exc:  # noqa: BLE001 - one bad video must not stop a playlist
             db.rollback()
             rec.update(status="failed", error=str(exc)[:500])
             log.warning("url.failed", url=e.url, error=str(exc)[:300])
         results.append(rec)
     return results
+
+
+def upgrade_to_video(db: Session, video_id: str, max_height: int = 1080) -> Video:
+    """Pass 2: download the full video for an audio-only (transcript-pass) record, keeping its ID, transcript
+    and history; the caller then runs the visual stages (frames, vision, events, ...)."""
+    from tvie.video.ffmpeg import probe
+
+    v = db.get(Video, video_id)
+    if v is None or not v.source:
+        raise URLIngestError(f"{video_id}: unknown video or no source URL")
+    meta = v.meta or {}
+    if meta.get("media") != "audio_only" and not meta.get("media_deleted"):
+        return v  # already has video
+    tmp = Path(tempfile.mkdtemp(dir=get_settings().path("uploads")))
+    try:
+        path, _ = download(Entry(meta.get("platform_id") or video_id, v.source, v.title, v.creator, None), tmp, max_height)
+        info = probe(path)
+        dest = get_settings().videos_dir / video_id / f"source{path.suffix.lower()}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        old = Path(v.stored_path)
+        shutil.move(str(path), dest)
+        if old.exists() and old != dest:
+            old.unlink()
+        v.stored_path, v.width, v.height, v.fps = str(dest), info.width, info.height, info.fps
+        v.meta = {**meta, "media": "video", "media_deleted": False, "upgraded_from_audio": True}
+        db.commit()
+        return v
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)

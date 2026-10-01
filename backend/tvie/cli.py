@@ -2,7 +2,8 @@
 
   tvie migrate
   tvie ingest PATH [--symbol XAUUSD --timeframe 5m --creator X --title T --source S] [--process]
-  tvie ingest-url URL [--limit 25 --symbol XAUUSD --timeframe 5m --max-height 1080] [--process]
+  tvie ingest-url URL [--limit 25 --symbol XAUUSD --timeframe 5m --max-height 1080] [--audio-only] [--delete-media] [--process]
+  tvie upgrade-video VIDEO_ID       # pass 2: full chart analysis for a transcript-only video
   tvie process VIDEO_ID [--stages a,b,c]
   tvie videos
   tvie load-ohlcv CSV --symbol XAUUSD --timeframe 5m [--tz UTC] [--time-col ...]
@@ -44,20 +45,52 @@ def cmd_ingest(a) -> None:
 
 def cmd_ingest_url(a) -> None:
     from tvie.config import get_settings
+    from tvie.pipeline.orchestrator import delete_media, process_video
     from tvie.video.youtube import ingest_url
+
+    def after(video_id: str) -> str | None:
+        if not a.process:
+            return None
+        st = process_video(video_id)
+        freed = delete_media(video_id) if a.delete_media else 0
+        print(f"    processed {video_id}: {st}" + (f" (freed {freed / 1e6:.0f} MB)" if freed else ""), flush=True)
+        return st
 
     with SessionLocal() as db:
         res = ingest_url(db, a.url, limit=a.limit, symbol=a.symbol, timeframe=a.timeframe,
-                         max_height=a.max_height or get_settings().url_max_height,
-                         on_progress=lambda st, d: print(f"  {st}: {d}"))
+                         max_height=a.max_height or get_settings().url_max_height, max_minutes=a.max_minutes,
+                         audio_only=a.audio_only, skip_silent=not a.include_silent, after_ingest=after,
+                         on_progress=lambda st, d: print(f"  {st}: {d}", flush=True))
+    counts: dict[str, int] = {}
     for r in res:
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
         print(f"{r['status']:10s} {r.get('video_id', ''):22s} {r.get('title') or r['url']}  {r.get('error') or r.get('reason') or ''}")
-    if a.process:
-        from tvie.pipeline.orchestrator import process_video
+    print("summary:", counts)
 
-        for r in res:
-            if r["status"] == "ingested":
-                print(r["video_id"], "->", process_video(r["video_id"]))
+
+def cmd_upgrade(a) -> None:
+    from tvie.pipeline.orchestrator import process_video
+    from tvie.video.youtube import upgrade_to_video
+
+    with SessionLocal() as db:
+        v = upgrade_to_video(db, a.video_id)
+    print("upgraded", v.id, v.width, "x", v.height)
+    print("status:", process_video(v.id, ["frames", "vision", "context", "events", "sequences", "claims", "setups", "hypotheses"]))
+
+
+def cmd_reextract(a) -> None:
+    """Re-run the cheap knowledge stages over every stored transcript (after ontology / extractor changes)."""
+    from tvie.db.models import Video
+    from tvie.pipeline.orchestrator import VideoPipeline
+
+    stages = ["concepts", "context", "events", "sequences", "claims", "setups"]
+    with SessionLocal() as db:
+        ids = [v.id for v in db.scalars(select(Video).where(Video.status.in_(["COMPLETED", "PARTIAL"])))]
+    for i, vid in enumerate(ids, 1):
+        VideoPipeline(vid, stages=stages).run()
+        print(f"[{i}/{len(ids)}] {vid}", flush=True)
+    VideoPipeline(ids[-1], stages=["hypotheses"]).run() if ids else None
+    print("re-extracted", len(ids), "videos")
 
 
 def cmd_process(a) -> None:
@@ -144,7 +177,14 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--creator"); p.add_argument("--title"); p.add_argument("--source"); p.add_argument("--process", action="store_true")
     p = sub.add_parser("ingest-url"); p.add_argument("url"); p.add_argument("--limit", type=int, default=25)
     p.add_argument("--symbol"); p.add_argument("--timeframe"); p.add_argument("--max-height", type=int)
+    p.add_argument("--max-minutes", type=float, default=None)
+    p.add_argument("--audio-only", action="store_true", help="transcript pass: download audio only, skip chart analysis")
+    p.add_argument("--delete-media", action="store_true", help="delete downloaded media after processing")
+    p.add_argument("--include-silent", action="store_true", help="also ingest videos titled 'silent'")
     p.add_argument("--process", action="store_true")
+    p = sub.add_parser("upgrade-video", help="download full video for an audio-only record and run chart analysis")
+    p.add_argument("video_id")
+    sub.add_parser("reextract", help="re-run concepts/events/claims/setups/hypotheses over stored transcripts")
     p = sub.add_parser("process"); p.add_argument("video_id"); p.add_argument("--stages")
     sub.add_parser("videos")
     p = sub.add_parser("load-ohlcv"); p.add_argument("path"); p.add_argument("--symbol", required=True)
@@ -162,7 +202,7 @@ def main(argv: list[str] | None = None) -> None:
         print("database at head")
         return
     migrate()
-    {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
+    {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
      "datasets": cmd_datasets, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 

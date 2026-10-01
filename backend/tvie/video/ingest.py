@@ -17,6 +17,7 @@ from tvie.log import get_logger
 from tvie.video.ffmpeg import FFmpegError, probe
 
 ALLOWED_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm"}
+AUDIO_EXTENSIONS = {".m4a", ".mp3", ".opus", ".ogg", ".webm"}  # transcript-only (audio) ingest
 log = get_logger("tvie.ingest")
 
 
@@ -58,6 +59,7 @@ def ingest_video(
     symbol: str | None = None,
     timeframe: str | None = None,
     move: bool = False,
+    allow_audio_only: bool = False,
 ) -> IngestResult:
     settings = get_settings()
     src = Path(src_path)
@@ -65,8 +67,9 @@ def ingest_video(
         raise IngestError(f"file not found: {src}")
     filename = sanitize_filename(original_name or src.name)
     ext = Path(filename).suffix.lower()
-    if ext not in ALLOWED_EXTENSIONS:
-        raise IngestError(f"unsupported extension {ext!r}; allowed: {sorted(ALLOWED_EXTENSIONS)}")
+    allowed = ALLOWED_EXTENSIONS | (AUDIO_EXTENSIONS if allow_audio_only else set())
+    if ext not in allowed:
+        raise IngestError(f"unsupported extension {ext!r}; allowed: {sorted(allowed)}")
     size = src.stat().st_size
     if size > settings.max_upload_mb * 1024 * 1024:
         raise IngestError(f"file too large ({size / 1e6:.0f} MB > {settings.max_upload_mb} MB)")
@@ -74,7 +77,8 @@ def ingest_video(
         info = probe(src)
     except FFmpegError as exc:
         raise IngestError(f"could not read media: {exc}") from exc
-    if not info.width or not info.height:
+    audio_only = not info.width or not info.height
+    if audio_only and not (allow_audio_only and info.has_audio):
         raise IngestError("file has no video stream")
 
     digest = sha256_file(src)
@@ -110,7 +114,8 @@ def ingest_video(
         timeframe=timeframe,
         status="QUEUED",
         stage_status={},
-        meta={"video_codec": info.video_codec, "audio_codec": info.audio_codec, "container": info.container},
+        meta={"video_codec": info.video_codec, "audio_codec": info.audio_codec, "container": info.container,
+              "media": "audio_only" if audio_only else "video"},
     )
     db.add(video)
     db.commit()
