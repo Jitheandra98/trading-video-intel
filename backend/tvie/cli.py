@@ -1,0 +1,149 @@
+"""Command-line interface.
+
+  tvie migrate
+  tvie ingest PATH [--symbol XAUUSD --timeframe 5m --creator X --title T --source S] [--process]
+  tvie process VIDEO_ID [--stages a,b,c]
+  tvie videos
+  tvie load-ohlcv CSV --symbol XAUUSD --timeframe 5m [--tz UTC] [--time-col ...]
+  tvie datasets
+  tvie hypotheses
+  tvie test HYPOTHESIS_ID --dataset DATASET_ID [--sensitivity PATH=v1,v2,...] [--walk-forward PATH=v1,v2 --folds 4]
+  tvie test-spec SPEC.json --dataset DATASET_ID
+  tvie serve [--port 8000]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from sqlalchemy import select
+
+from tvie.db.session import SessionLocal, migrate
+from tvie.log import configure_logging
+
+
+def _p(obj) -> None:
+    print(json.dumps(obj, indent=2, default=str))
+
+
+def cmd_ingest(a) -> None:
+    from tvie.video.ingest import ingest_video
+
+    with SessionLocal() as db:
+        r = ingest_video(db, a.path, source=a.source or a.path, creator=a.creator, title=a.title, symbol=a.symbol,
+                         timeframe=a.timeframe)
+        print(f"{'duplicate of' if r.duplicate else 'ingested'} {r.video.id}  {r.video.filename}  {r.video.duration_sec:.1f}s")
+        vid = r.video.id
+    if a.process:
+        from tvie.pipeline.orchestrator import process_video
+
+        print("status:", process_video(vid))
+
+
+def cmd_process(a) -> None:
+    from tvie.pipeline.orchestrator import process_video
+
+    print("status:", process_video(a.video_id, a.stages.split(",") if a.stages else None))
+
+
+def cmd_videos(a) -> None:
+    from tvie.db.models import Video
+
+    with SessionLocal() as db:
+        for v in db.scalars(select(Video).order_by(Video.imported_at)):
+            print(f"{v.id}  {v.status:10s} {v.filename:40s} {v.duration_sec or 0:7.1f}s  {v.symbol or (v.meta or {}).get('inferred', {}).get('symbol') or '-'}")
+
+
+def cmd_load_ohlcv(a) -> None:
+    from tvie.market.store import import_ohlcv
+
+    with SessionLocal() as db:
+        ds, created = import_ohlcv(db, a.path, symbol=a.symbol, timeframe=a.timeframe, source_tz=a.tz,
+                                   time_col=a.time_col, fmt=a.format)
+        print(f"{'imported' if created else 'already present'} {ds.id}: {ds.symbol} {ds.timeframe} rows={ds.rows} "
+              f"{ds.start} -> {ds.end} quality={ds.quality}")
+
+
+def cmd_datasets(a) -> None:
+    from tvie.db.models import MarketDataset
+
+    with SessionLocal() as db:
+        for d in db.scalars(select(MarketDataset)):
+            print(f"{d.id}  {d.symbol:8s} {d.timeframe:4s} rows={d.rows:7d}  {d.start} -> {d.end}  {d.source}")
+
+
+def cmd_hypotheses(a) -> None:
+    from tvie.db.models import Hypothesis
+
+    with SessionLocal() as db:
+        for h in db.scalars(select(Hypothesis).order_by(Hypothesis.created_at)):
+            print(f"{h.id}  {h.status:15s} n_videos={h.video_sample_count}  {h.title}")
+
+
+def _parse_grid(s: str | None):
+    if not s:
+        return None, None
+    path, vals = s.split("=", 1)
+    return path, [json.loads(v) for v in vals.split(",")]
+
+
+def cmd_test(a) -> None:
+    from tvie.backtest.service import run_hypothesis_test
+
+    sens = _parse_grid(a.sensitivity)
+    wf = _parse_grid(a.walk_forward)
+    with SessionLocal() as db:
+        bt = run_hypothesis_test(db, a.hypothesis_id, a.dataset, sensitivity=sens if sens[0] else None,
+                                 walk_forward=wf if wf[0] else None, folds=a.folds, spec_overrides=None)
+        _p({"backtest_id": bt.id, "verdict": bt.verdict, "summary": bt.results.get("summary"),
+            "flags": bt.robustness.get("flags")})
+
+
+def cmd_test_spec(a) -> None:
+    from tvie.backtest.service import run_spec_test
+    from tvie.hypotheses.spec import HypothesisSpec
+
+    spec = HypothesisSpec.model_validate(json.load(open(a.spec)))
+    with SessionLocal() as db:
+        bt = run_spec_test(db, spec, a.dataset)
+        _p({"backtest_id": bt.id, "verdict": bt.verdict, "summary": bt.results.get("summary")})
+
+
+def cmd_serve(a) -> None:
+    import uvicorn
+
+    uvicorn.run("tvie.api.main:app", host=a.host, port=a.port, reload=False)
+
+
+def main(argv: list[str] | None = None) -> None:
+    configure_logging()
+    ap = argparse.ArgumentParser(prog="tvie")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("migrate")
+    p = sub.add_parser("ingest"); p.add_argument("path"); p.add_argument("--symbol"); p.add_argument("--timeframe")
+    p.add_argument("--creator"); p.add_argument("--title"); p.add_argument("--source"); p.add_argument("--process", action="store_true")
+    p = sub.add_parser("process"); p.add_argument("video_id"); p.add_argument("--stages")
+    sub.add_parser("videos")
+    p = sub.add_parser("load-ohlcv"); p.add_argument("path"); p.add_argument("--symbol", required=True)
+    p.add_argument("--timeframe", required=True); p.add_argument("--tz", default="UTC"); p.add_argument("--time-col")
+    p.add_argument("--format", choices=["auto", "csv", "json"], default="auto")
+    sub.add_parser("datasets")
+    sub.add_parser("hypotheses")
+    p = sub.add_parser("test"); p.add_argument("hypothesis_id"); p.add_argument("--dataset", required=True)
+    p.add_argument("--sensitivity"); p.add_argument("--walk-forward"); p.add_argument("--folds", type=int, default=4)
+    p = sub.add_parser("test-spec"); p.add_argument("spec"); p.add_argument("--dataset", required=True)
+    p = sub.add_parser("serve"); p.add_argument("--port", type=int, default=8000); p.add_argument("--host", default="127.0.0.1")
+    a = ap.parse_args(argv)
+    if a.cmd == "migrate":
+        migrate()
+        print("database at head")
+        return
+    migrate()
+    {"ingest": cmd_ingest, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
+     "datasets": cmd_datasets, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "serve": cmd_serve}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

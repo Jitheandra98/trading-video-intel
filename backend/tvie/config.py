@@ -36,7 +36,8 @@ class Settings(BaseSettings):
     ocr_provider: Literal["rapidocr", "none"] = "rapidocr"
     vision_provider: Literal["heuristic", "anthropic"] = "heuristic"
     llm_provider: Literal["none", "anthropic"] = "none"
-    anthropic_model: str = "claude-sonnet-5-5"
+    anthropic_model: str = "claude-opus-5-5"
+    anthropic_effort: str = "medium"
 
     # API keys use their conventional (unprefixed) names.
     anthropic_api_key: SecretStr | None = Field(default=None, validation_alias="ANTHROPIC_API_KEY")
