@@ -1,0 +1,188 @@
+// This Pine Script® code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// TVIE research strategy — two rule sets from the Trading Video Intelligence Engine studies, for PAPER testing.
+//
+// What our own tests found (XAUUSD 2012-2023, costs included) — read before trusting any TradingView result:
+//   * Inversion retest (Study 004): direction beat random in ~72% of variants, but best settings were only
+//     break-even after costs (1h chart, 4H zones, confirm entry, 2-3R: about -0.03 .. +0.03 R per trade).
+//   * Displacement -> CHoCH (Study 005): 1h LONG with 4H trend made +0.20 R/trade 2012-2020 (213 trades) but
+//     -0.18 R/trade in 2021-2023 (51 trades). It did NOT hold up.
+// Neither is a proven edge. Use the Strategy Tester's date range to look at different years, and do not change
+// settings until the curve looks good — that is curve-fitting. Not financial advice. No live trading.
+//
+// Defaults: 1 MGC contract ($10 per $1), $2,000 capital, $1/contract/side commission + 1 tick slippage per side.
+//@version=6
+strategy("TVIE research: inversion retest / displacement-CHoCH", overlay = true, initial_capital = 2000,
+     default_qty_type = strategy.fixed, default_qty_value = 1, pyramiding = 0,
+     commission_type = strategy.commission.cash_per_contract, commission_value = 1.0, slippage = 1,
+     process_orders_on_close = false, calc_on_every_tick = false, max_boxes_count = 200)
+
+// ---------------------------------------------------------------- inputs
+grpM = "Model"
+model     = input.string("Inversion retest", "Rule set", options = ["Inversion retest", "Displacement -> CHoCH"], group = grpM)
+dirMode   = input.string("Both", "Direction", options = ["Both", "Long only", "Short only"], group = grpM)
+rr        = input.float(2.0, "Target (R multiple)", minval = 0.5, step = 0.5, group = grpM)
+timeStop  = input.int(48, "Time stop (bars)", minval = 1, group = grpM)
+useTrend  = input.bool(false, "Only trade with the 4H trend", group = grpM,
+     tooltip = "Inversion model: sign of the 4H EMA100 slope over 10 bars. CHoCH model: 4H close vs 4H EMA50.")
+useSess   = input.bool(false, "Only take signals inside session", group = grpM)
+sess      = input.session("0830-1130", "Session (exchange time zone)", group = grpM)
+
+grpI = "Inversion retest"
+zoneTf    = input.timeframe("240", "Zone timeframe (FVGs)", group = grpI)
+zoneLifeH = input.int(120, "Zone / inversion life (hours)", minval = 1, group = grpI)
+entryMode = input.string("Confirm (E2)", "Entry", options = ["Confirm (E2)", "Limit at edge (E1)"], group = grpI,
+     tooltip = "E2: retest bar must close back outside the zone; enter next open (tested better). E1: limit order at the zone edge.")
+stopBuf   = input.float(0.25, "Stop buffer beyond zone (ATR)", step = 0.05, group = grpI)
+showZones = input.bool(true, "Draw inverted zones", group = grpI)
+
+grpC = "Displacement -> CHoCH"
+dispAtr   = input.float(1.2, "Displacement body >= x ATR", step = 0.1, group = grpC)
+dispFrac  = input.float(0.6, "Displacement body >= fraction of range", step = 0.05, group = grpC)
+pivLen    = input.int(3, "Swing pivot length (left = right)", minval = 1, group = grpC)
+within    = input.int(12, "CHoCH within N bars of displacement", minval = 0, group = grpC)
+stopAtr   = input.float(1.0, "Stop (ATR)", step = 0.1, group = grpC)
+
+// ---------------------------------------------------------------- common
+atr = ta.atr(14)
+allowLong  = dirMode != "Short only"
+allowShort = dirMode != "Long only"
+inSess = not useSess or not na(time(timeframe.period, sess))
+flat = strategy.position_size == 0 and strategy.opentrades == 0
+
+// 4H trend on COMPLETED 4H bars only (no repainting: [1] + lookahead_on)
+[h4c, e100, e100ago, e50] = request.security(syminfo.tickerid, "240",
+     [close[1], ta.ema(close, 100)[1], ta.ema(close, 100)[11], ta.ema(close, 50)[1]], lookahead = barmerge.lookahead_on)
+trendSlope = math.sign(e100 - e100ago)            // inversion model
+trendClose = h4c > e50 ? 1 : -1                     // CHoCH model
+
+var int sigDir = 0
+var float sigStop = na
+var float sigLimit = na                             // E1 limit price
+var int limitBar = na
+sigDir := 0
+
+// ---------------------------------------------------------------- model 1: inversion retest of HTF FVGs
+[zH0, zL0, zH2, zL2] = request.security(syminfo.tickerid, zoneTf, [high[1], low[1], high[3], low[3]], lookahead = barmerge.lookahead_on)
+newZ = timeframe.change(zoneTf)
+
+var zTop = array.new_float()
+var zBot = array.new_float()
+var zDir = array.new_int()      // live: direction of the FVG; inverted: direction to TRADE
+var zExp = array.new_int()
+var zInv = array.new_bool()
+lifeMs = zoneLifeH * 3600000
+
+removeZone(int i) =>
+    array.remove(zTop, i)
+    array.remove(zBot, i)
+    array.remove(zDir, i)
+    array.remove(zExp, i)
+    array.remove(zInv, i)
+
+if model == "Inversion retest"
+    // 1) retests of zones inverted on EARLIER bars, 2) new breaks (a zone broken this bar is retestable from next bar)
+    if array.size(zTop) > 0
+        for i = array.size(zTop) - 1 to 0
+            t = array.get(zTop, i)
+            b = array.get(zBot, i)
+            d = array.get(zDir, i)
+            if time > array.get(zExp, i)
+                removeZone(i)
+            else if array.get(zInv, i)
+                touched = d == -1 ? high >= b : low <= t
+                if touched
+                    trendOk = not useTrend or trendSlope == d
+                    ok = entryMode == "Limit at edge (E1)" or (d == -1 ? close < b : close > t)
+                    if ok and trendOk and sigDir == 0
+                        sigDir := d
+                        sigStop := d == -1 ? t + stopBuf * atr : b - stopBuf * atr
+                        sigLimit := d == -1 ? b : t
+                    removeZone(i)
+            else
+                broken = d == 1 ? close < b : close > t
+                if broken
+                    array.set(zInv, i, true)
+                    array.set(zDir, i, -d)
+                    array.set(zExp, i, time + lifeMs)
+                    if showZones
+                        box.new(bar_index, t, bar_index + 20, b, border_color = color.new(-d == 1 ? color.teal : color.maroon, 30),
+                             bgcolor = color.new(-d == 1 ? color.teal : color.maroon, 85))
+    if newZ
+        if zL0 > zH2                                   // bullish FVG on the completed zone-timeframe bar
+            array.push(zTop, zL0), array.push(zBot, zH2), array.push(zDir, 1), array.push(zExp, time + lifeMs), array.push(zInv, false)
+        else if zH0 < zL2                              // bearish FVG
+            array.push(zTop, zL2), array.push(zBot, zH0), array.push(zDir, -1), array.push(zExp, time + lifeMs), array.push(zInv, false)
+
+// ---------------------------------------------------------------- model 2: displacement -> CHoCH
+var float lastHi = na
+var float lastLo = na
+var bool hiBroken = true
+var bool loBroken = true
+var int structTrend = 0
+var int lastBullDisp = na
+var int lastBearDisp = na
+
+ph = ta.pivothigh(high, pivLen, pivLen)           // known pivLen bars after the swing (no lookahead)
+pl = ta.pivotlow(low, pivLen, pivLen)
+if not na(ph)
+    lastHi := ph
+    hiBroken := false
+if not na(pl)
+    lastLo := pl
+    loBroken := false
+
+body = close - open
+rng = high - low
+isDisp = rng > 0 and math.abs(body) >= dispAtr * nz(atr[1]) and math.abs(body) / rng >= dispFrac
+if isDisp and body > 0
+    lastBullDisp := bar_index
+if isDisp and body < 0
+    lastBearDisp := bar_index
+
+bullChoch = false
+bearChoch = false
+if not na(lastHi) and not hiBroken and close > lastHi
+    bullChoch := structTrend == -1
+    structTrend := 1
+    hiBroken := true
+if not na(lastLo) and not loBroken and close < lastLo
+    bearChoch := structTrend == 1
+    structTrend := -1
+    loBroken := true
+
+if model == "Displacement -> CHoCH" and sigDir == 0
+    if bullChoch and not na(lastBullDisp) and bar_index - lastBullDisp <= within and (not useTrend or trendClose == 1)
+        sigDir := 1
+        sigStop := close - stopAtr * atr
+    else if bearChoch and not na(lastBearDisp) and bar_index - lastBearDisp <= within and (not useTrend or trendClose == -1)
+        sigDir := -1
+        sigStop := close + stopAtr * atr
+
+// ---------------------------------------------------------------- orders
+dirOk = (sigDir == 1 and allowLong) or (sigDir == -1 and allowShort)
+if sigDir != 0 and dirOk and inSess and flat and not na(atr)
+    useLimit = model == "Inversion retest" and entryMode == "Limit at edge (E1)"
+    ref = useLimit ? sigLimit : close               // next-open entry is estimated from this close
+    risk = sigDir == 1 ? ref - sigStop : sigStop - ref
+    if risk > 0.2 * atr
+        tgt = sigDir == 1 ? ref + rr * risk : ref - rr * risk
+        id = sigDir == 1 ? "L" : "S"
+        if useLimit
+            strategy.entry(id, sigDir == 1 ? strategy.long : strategy.short, limit = sigLimit)
+            limitBar := bar_index
+        else
+            strategy.entry(id, sigDir == 1 ? strategy.long : strategy.short)
+        strategy.exit(id + " exit", id, stop = sigStop, limit = tgt)
+
+// unfilled E1 limits expire after one bar (market entries are never cancelled)
+if strategy.position_size == 0 and not na(limitBar) and bar_index > limitBar
+    strategy.cancel("L")
+    strategy.cancel("S")
+    limitBar := na
+
+// time stop
+if strategy.opentrades > 0 and bar_index - strategy.opentrades.entry_bar_index(0) >= timeStop
+    strategy.close_all(comment = "time stop")
+
+plotshape(sigDir == 1 and dirOk and inSess, "Long signal", shape.triangleup, location.belowbar, color.teal, size = size.tiny)
+plotshape(sigDir == -1 and dirOk and inSess, "Short signal", shape.triangledown, location.abovebar, color.maroon, size = size.tiny)
