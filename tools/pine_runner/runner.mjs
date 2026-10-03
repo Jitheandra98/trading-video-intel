@@ -100,7 +100,15 @@ const t0 = Date.now();
 const out = { script: scriptPath, chart_tf: Number(chartTfArg), start: startIso, end: endIso, status: 'ok', error: null,
   titles: {}, long: [], short: [], strategy_trades: [], ms: 0 };
 try {
-  const src = fs.readFileSync(scriptPath, 'utf8').replace(/max_labels_count\s*=\s*\d+/g, 'max_labels_count = 100000');
+  // Compatibility rewrites (same meaning on TradingView; PineTS rejects the original form). Logged in out.patches.
+  let src = fs.readFileSync(scriptPath, 'utf8');
+  const patches = [];
+  const rw = (re, to, name) => { const n = (src.match(re) || []).length; if (n) { src = src.replace(re, to); patches.push(`${name} x${n}`); } };
+  rw(/max_labels_count\s*=\s*\d+/g, 'max_labels_count = 100000', 'keep all labels');
+  rw(/time\(\s*timeframe\.period\s*,\s*"(?:America|Europe|Asia|Etc|UTC|GMT)[^"]*"\s*\)/g, 'time', 'time(tf, timezone)->time');
+  rw(/(\d{4})-2400/g, '$1-0000', 'session 2400->0000');
+  rw(/request\.security\(\s*([^,()]+(?:\([^()]*\))?)\s*,\s*""\s*,/g, 'request.security($1, timeframe.period,', 'security "" -> chart tf');
+  out.patches = patches;
   const isStrategy = /^\s*strategy\s*\(/m.test(src);
   // PineTS fills strategy() orders only in candle-array mode; indicators use the provider (multi-timeframe support)
   const pt = isStrategy
