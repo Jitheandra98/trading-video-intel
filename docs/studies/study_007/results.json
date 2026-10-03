@@ -1,0 +1,1449 @@
+{
+  "ob_react_15m": {
+    "all": {
+      "n": 14469,
+      "mean_r": -0.43,
+      "ci_low": -0.4501,
+      "ci_high": -0.4104,
+      "win": 0.415
+    },
+    "usd_per_trade": -8.76,
+    "net_usd": -126718.0,
+    "long": {
+      "n": 7352,
+      "mean_r": -0.436,
+      "ci_low": -0.466,
+      "ci_high": -0.4077,
+      "win": 0.412
+    },
+    "short": {
+      "n": 7117,
+      "mean_r": -0.422,
+      "ci_low": -0.4507,
+      "ci_high": -0.3941,
+      "win": 0.418
+    },
+    "owner_period_2026": {
+      "all": {
+        "n": 954,
+        "mean_r": -0.059,
+        "ci_low": -0.1356,
+        "ci_high": 0.0227,
+        "win": 0.425
+      },
+      "long": {
+        "n": 487,
+        "mean_r": -0.111,
+        "ci_low": -0.2222,
+        "ci_high": -0.0057,
+        "win": 0.402
+      },
+      "short": {
+        "n": 467,
+        "mean_r": -0.005,
+        "ci_low": -0.1117,
+        "ci_high": 0.1074,
+        "win": 0.448
+      }
+    },
+    "before_2026": {
+      "all": {
+        "n": 13515,
+        "mean_r": -0.456,
+        "ci_low": -0.4775,
+        "ci_high": -0.4352,
+        "win": 0.414
+      },
+      "long": {
+        "n": 6865,
+        "mean_r": -0.459,
+        "ci_low": -0.4889,
+        "ci_high": -0.4314,
+        "win": 0.413
+      },
+      "short": {
+        "n": 6650,
+        "mean_r": -0.452,
+        "ci_low": -0.4826,
+        "ci_high": -0.4221,
+        "win": 0.416
+      }
+    },
+    "by_year": {
+      "2012": {
+        "n": 1041,
+        "mean_r": -0.406,
+        "long_r": -0.381,
+        "short_r": -0.431,
+        "net_usd": -7737.0
+      },
+      "2013": {
+        "n": 1024,
+        "mean_r": -0.526,
+        "long_r": -0.527,
+        "short_r": -0.526,
+        "net_usd": -10158.0
+      },
+      "2014": {
+        "n": 751,
+        "mean_r": -0.645,
+        "long_r": -0.621,
+        "short_r": -0.666,
+        "net_usd": -8741.0
+      },
+      "2015": {
+        "n": 665,
+        "mean_r": -0.523,
+        "long_r": -0.604,
+        "short_r": -0.449,
+        "net_usd": -5869.0
+      },
+      "2016": {
+        "n": 868,
+        "mean_r": -0.492,
+        "long_r": -0.56,
+        "short_r": -0.424,
+        "net_usd": -7806.0
+      },
+      "2017": {
+        "n": 566,
+        "mean_r": -0.554,
+        "long_r": -0.6,
+        "short_r": -0.503,
+        "net_usd": -4856.0
+      },
+      "2018": {
+        "n": 558,
+        "mean_r": -0.575,
+        "long_r": -0.551,
+        "short_r": -0.602,
+        "net_usd": -4857.0
+      },
+      "2019": {
+        "n": 684,
+        "mean_r": -0.528,
+        "long_r": -0.489,
+        "short_r": -0.57,
+        "net_usd": -6097.0
+      },
+      "2020": {
+        "n": 1254,
+        "mean_r": -0.342,
+        "long_r": -0.344,
+        "short_r": -0.341,
+        "net_usd": -10998.0
+      },
+      "2021": {
+        "n": 1146,
+        "mean_r": -0.472,
+        "long_r": -0.494,
+        "short_r": -0.45,
+        "net_usd": -10140.0
+      },
+      "2022": {
+        "n": 1245,
+        "mean_r": -0.449,
+        "long_r": -0.542,
+        "short_r": -0.358,
+        "net_usd": -12468.0
+      },
+      "2023": {
+        "n": 967,
+        "mean_r": -0.496,
+        "long_r": -0.549,
+        "short_r": -0.445,
+        "net_usd": -9292.0
+      },
+      "2024": {
+        "n": 1327,
+        "mean_r": -0.442,
+        "long_r": -0.361,
+        "short_r": -0.533,
+        "net_usd": -15108.0
+      },
+      "2025": {
+        "n": 1419,
+        "mean_r": -0.244,
+        "long_r": -0.221,
+        "short_r": -0.271,
+        "net_usd": -11666.0
+      },
+      "2026": {
+        "n": 954,
+        "mean_r": -0.059,
+        "long_r": -0.111,
+        "short_r": -0.005,
+        "net_usd": -922.0
+      }
+    },
+    "regimes": {
+      "trend_name": {
+        "BUY / daily downtrend": {
+          "n": 2957,
+          "mean_r": -0.47,
+          "ci_low": -0.5162,
+          "ci_high": -0.4282,
+          "win": 0.412
+        },
+        "BUY / daily uptrend": {
+          "n": 4393,
+          "mean_r": -0.414,
+          "ci_low": -0.4515,
+          "ci_high": -0.379,
+          "win": 0.412
+        },
+        "SELL / daily downtrend": {
+          "n": 3230,
+          "mean_r": -0.443,
+          "ci_low": -0.4873,
+          "ci_high": -0.4001,
+          "win": 0.418
+        },
+        "SELL / daily uptrend": {
+          "n": 3887,
+          "mean_r": -0.405,
+          "ci_low": -0.4429,
+          "ci_high": -0.3656,
+          "win": 0.418
+        }
+      },
+      "with_trend": {
+        "BUY / against daily trend": {
+          "n": 2957,
+          "mean_r": -0.47,
+          "ci_low": -0.5162,
+          "ci_high": -0.4282,
+          "win": 0.412
+        },
+        "BUY / flat": {
+          "n": 2,
+          "mean_r": 1.045,
+          "ci_low": null,
+          "ci_high": null,
+          "win": 1.0
+        },
+        "BUY / with daily trend": {
+          "n": 4393,
+          "mean_r": -0.414,
+          "ci_low": -0.4515,
+          "ci_high": -0.379,
+          "win": 0.412
+        },
+        "SELL / against daily trend": {
+          "n": 3887,
+          "mean_r": -0.405,
+          "ci_low": -0.4429,
+          "ci_high": -0.3656,
+          "win": 0.418
+        },
+        "SELL / with daily trend": {
+          "n": 3230,
+          "mean_r": -0.443,
+          "ci_low": -0.4873,
+          "ci_high": -0.4001,
+          "win": 0.418
+        }
+      },
+      "vol": {
+        "BUY / low vol": {
+          "n": 2231,
+          "mean_r": -0.547,
+          "ci_low": -0.5989,
+          "ci_high": -0.4945,
+          "win": 0.387
+        },
+        "BUY / mid vol": {
+          "n": 2166,
+          "mean_r": -0.455,
+          "ci_low": -0.5049,
+          "ci_high": -0.4062,
+          "win": 0.41
+        },
+        "BUY / high vol": {
+          "n": 2835,
+          "mean_r": -0.345,
+          "ci_low": -0.3916,
+          "ci_high": -0.3015,
+          "win": 0.43
+        },
+        "SELL / low vol": {
+          "n": 2188,
+          "mean_r": -0.457,
+          "ci_low": -0.5076,
+          "ci_high": -0.4048,
+          "win": 0.422
+        },
+        "SELL / mid vol": {
+          "n": 2163,
+          "mean_r": -0.424,
+          "ci_low": -0.4753,
+          "ci_high": -0.3754,
+          "win": 0.425
+        },
+        "SELL / high vol": {
+          "n": 2651,
+          "mean_r": -0.394,
+          "ci_low": -0.4404,
+          "ci_high": -0.3524,
+          "win": 0.408
+        }
+      },
+      "mom": {
+        "BUY / 20d down": {
+          "n": 3186,
+          "mean_r": -0.435,
+          "ci_low": -0.4779,
+          "ci_high": -0.3957,
+          "win": 0.418
+        },
+        "BUY / 20d up": {
+          "n": 4166,
+          "mean_r": -0.437,
+          "ci_low": -0.4748,
+          "ci_high": -0.4016,
+          "win": 0.407
+        },
+        "SELL / 20d down": {
+          "n": 3327,
+          "mean_r": -0.452,
+          "ci_low": -0.4951,
+          "ci_high": -0.4112,
+          "win": 0.409
+        },
+        "SELL / 20d up": {
+          "n": 3790,
+          "mean_r": -0.396,
+          "ci_low": -0.4338,
+          "ci_high": -0.357,
+          "win": 0.425
+        }
+      },
+      "session": {
+        "BUY / ASIA": {
+          "n": 1860,
+          "mean_r": -0.441,
+          "ci_low": -0.4937,
+          "ci_high": -0.3856,
+          "win": 0.422
+        },
+        "BUY / LATE": {
+          "n": 1299,
+          "mean_r": -0.451,
+          "ci_low": -0.5123,
+          "ci_high": -0.3846,
+          "win": 0.406
+        },
+        "BUY / LONDON": {
+          "n": 1723,
+          "mean_r": -0.465,
+          "ci_low": -0.5232,
+          "ci_high": -0.4055,
+          "win": 0.41
+        },
+        "BUY / NY": {
+          "n": 2470,
+          "mean_r": -0.405,
+          "ci_low": -0.4513,
+          "ci_high": -0.3567,
+          "win": 0.409
+        },
+        "SELL / ASIA": {
+          "n": 1814,
+          "mean_r": -0.433,
+          "ci_low": -0.4888,
+          "ci_high": -0.374,
+          "win": 0.423
+        },
+        "SELL / LATE": {
+          "n": 1270,
+          "mean_r": -0.444,
+          "ci_low": -0.5084,
+          "ci_high": -0.3789,
+          "win": 0.407
+        },
+        "SELL / LONDON": {
+          "n": 1726,
+          "mean_r": -0.425,
+          "ci_low": -0.4846,
+          "ci_high": -0.3674,
+          "win": 0.425
+        },
+        "SELL / NY": {
+          "n": 2307,
+          "mean_r": -0.4,
+          "ci_low": -0.4524,
+          "ci_high": -0.3512,
+          "win": 0.414
+        }
+      }
+    },
+    "outcomes": {
+      "STOP": 8271,
+      "TARGET": 5833,
+      "TIME": 365
+    },
+    "as_coded_dropped": 138,
+    "as_coded_touchbar_stop": 1245
+  },
+  "asian_range_5m": {
+    "all": {
+      "n": 1362,
+      "mean_r": 0.02,
+      "ci_low": -0.0335,
+      "ci_high": 0.0744,
+      "win": 0.469
+    },
+    "usd_per_trade": 3.1,
+    "net_usd": 4217.0,
+    "long": {
+      "n": 746,
+      "mean_r": -0.03,
+      "ci_low": -0.1016,
+      "ci_high": 0.0444,
+      "win": 0.456
+    },
+    "short": {
+      "n": 616,
+      "mean_r": 0.081,
+      "ci_low": -0.0043,
+      "ci_high": 0.1682,
+      "win": 0.485
+    },
+    "owner_period_2026": {
+      "all": {
+        "n": 19,
+        "mean_r": 0.395,
+        "ci_low": -0.0473,
+        "ci_high": 0.8256,
+        "win": 0.632
+      },
+      "long": {
+        "n": 7,
+        "mean_r": -0.193,
+        "ci_low": null,
+        "ci_high": null,
+        "win": 0.286
+      },
+      "short": {
+        "n": 12,
+        "mean_r": 0.738,
+        "ci_low": 0.3274,
+        "ci_high": 1.1248,
+        "win": 0.833
+      }
+    },
+    "before_2026": {
+      "all": {
+        "n": 1343,
+        "mean_r": 0.015,
+        "ci_low": -0.0396,
+        "ci_high": 0.0713,
+        "win": 0.467
+      },
+      "long": {
+        "n": 739,
+        "mean_r": -0.028,
+        "ci_low": -0.0985,
+        "ci_high": 0.0395,
+        "win": 0.457
+      },
+      "short": {
+        "n": 604,
+        "mean_r": 0.068,
+        "ci_low": -0.014,
+        "ci_high": 0.1526,
+        "win": 0.478
+      }
+    },
+    "by_year": {
+      "2012": {
+        "n": 119,
+        "mean_r": -0.073,
+        "long_r": -0.369,
+        "short_r": 0.283,
+        "net_usd": -712.0
+      },
+      "2013": {
+        "n": 91,
+        "mean_r": 0.079,
+        "long_r": -0.301,
+        "short_r": 0.166,
+        "net_usd": 891.0
+      },
+      "2014": {
+        "n": 72,
+        "mean_r": 0.157,
+        "long_r": 0.029,
+        "short_r": 0.278,
+        "net_usd": 930.0
+      },
+      "2015": {
+        "n": 96,
+        "mean_r": 0.017,
+        "long_r": -0.06,
+        "short_r": 0.061,
+        "net_usd": -344.0
+      },
+      "2016": {
+        "n": 88,
+        "mean_r": 0.114,
+        "long_r": 0.075,
+        "short_r": 0.159,
+        "net_usd": 418.0
+      },
+      "2017": {
+        "n": 97,
+        "mean_r": 0.014,
+        "long_r": -0.017,
+        "short_r": 0.06,
+        "net_usd": 169.0
+      },
+      "2018": {
+        "n": 99,
+        "mean_r": -0.058,
+        "long_r": -0.035,
+        "short_r": -0.08,
+        "net_usd": -480.0
+      },
+      "2019": {
+        "n": 89,
+        "mean_r": -0.079,
+        "long_r": 0.006,
+        "short_r": -0.217,
+        "net_usd": -858.0
+      },
+      "2020": {
+        "n": 101,
+        "mean_r": 0.051,
+        "long_r": 0.092,
+        "short_r": -0.068,
+        "net_usd": 338.0
+      },
+      "2021": {
+        "n": 93,
+        "mean_r": 0.104,
+        "long_r": -0.024,
+        "short_r": 0.229,
+        "net_usd": 1423.0
+      },
+      "2022": {
+        "n": 120,
+        "mean_r": 0.023,
+        "long_r": -0.026,
+        "short_r": 0.064,
+        "net_usd": -213.0
+      },
+      "2023": {
+        "n": 105,
+        "mean_r": -0.159,
+        "long_r": -0.149,
+        "short_r": -0.177,
+        "net_usd": -1217.0
+      },
+      "2024": {
+        "n": 98,
+        "mean_r": 0.116,
+        "long_r": 0.173,
+        "short_r": -0.042,
+        "net_usd": 1332.0
+      },
+      "2025": {
+        "n": 75,
+        "mean_r": -0.024,
+        "long_r": 0.019,
+        "short_r": -0.304,
+        "net_usd": -526.0
+      },
+      "2026": {
+        "n": 19,
+        "mean_r": 0.395,
+        "long_r": -0.193,
+        "short_r": 0.738,
+        "net_usd": 3066.0
+      }
+    },
+    "regimes": {
+      "trend_name": {
+        "BUY / daily downtrend": {
+          "n": 87,
+          "mean_r": -0.0,
+          "ci_low": -0.2108,
+          "ci_high": 0.2273,
+          "win": 0.506
+        },
+        "BUY / daily uptrend": {
+          "n": 659,
+          "mean_r": -0.034,
+          "ci_low": -0.112,
+          "ci_high": 0.0376,
+          "win": 0.449
+        },
+        "SELL / daily downtrend": {
+          "n": 523,
+          "mean_r": 0.079,
+          "ci_low": -0.0085,
+          "ci_high": 0.1725,
+          "win": 0.493
+        },
+        "SELL / daily uptrend": {
+          "n": 93,
+          "mean_r": 0.094,
+          "ci_low": -0.1188,
+          "ci_high": 0.3031,
+          "win": 0.441
+        }
+      },
+      "with_trend": {
+        "BUY / against daily trend": {
+          "n": 87,
+          "mean_r": -0.0,
+          "ci_low": -0.2108,
+          "ci_high": 0.2273,
+          "win": 0.506
+        },
+        "BUY / with daily trend": {
+          "n": 659,
+          "mean_r": -0.034,
+          "ci_low": -0.112,
+          "ci_high": 0.0376,
+          "win": 0.449
+        },
+        "SELL / against daily trend": {
+          "n": 93,
+          "mean_r": 0.094,
+          "ci_low": -0.1188,
+          "ci_high": 0.3031,
+          "win": 0.441
+        },
+        "SELL / with daily trend": {
+          "n": 523,
+          "mean_r": 0.079,
+          "ci_low": -0.0085,
+          "ci_high": 0.1725,
+          "win": 0.493
+        }
+      },
+      "vol": {
+        "BUY / low vol": {
+          "n": 224,
+          "mean_r": 0.016,
+          "ci_low": -0.1134,
+          "ci_high": 0.1411,
+          "win": 0.491
+        },
+        "BUY / mid vol": {
+          "n": 235,
+          "mean_r": -0.045,
+          "ci_low": -0.1727,
+          "ci_high": 0.0839,
+          "win": 0.46
+        },
+        "BUY / high vol": {
+          "n": 260,
+          "mean_r": -0.023,
+          "ci_low": -0.1468,
+          "ci_high": 0.1009,
+          "win": 0.435
+        },
+        "SELL / low vol": {
+          "n": 242,
+          "mean_r": 0.154,
+          "ci_low": 0.0224,
+          "ci_high": 0.2968,
+          "win": 0.525
+        },
+        "SELL / mid vol": {
+          "n": 200,
+          "mean_r": -0.006,
+          "ci_low": -0.1434,
+          "ci_high": 0.1379,
+          "win": 0.465
+        },
+        "SELL / high vol": {
+          "n": 169,
+          "mean_r": 0.054,
+          "ci_low": -0.1029,
+          "ci_high": 0.2045,
+          "win": 0.444
+        }
+      },
+      "mom": {
+        "BUY / 20d down": {
+          "n": 143,
+          "mean_r": -0.052,
+          "ci_low": -0.2003,
+          "ci_high": 0.1185,
+          "win": 0.448
+        },
+        "BUY / 20d up": {
+          "n": 603,
+          "mean_r": -0.024,
+          "ci_low": -0.1005,
+          "ci_high": 0.0563,
+          "win": 0.458
+        },
+        "SELL / 20d down": {
+          "n": 506,
+          "mean_r": 0.092,
+          "ci_low": -0.0042,
+          "ci_high": 0.1814,
+          "win": 0.488
+        },
+        "SELL / 20d up": {
+          "n": 110,
+          "mean_r": 0.031,
+          "ci_low": -0.1709,
+          "ci_high": 0.2302,
+          "win": 0.473
+        }
+      },
+      "session": {
+        "BUY / LONDON": {
+          "n": 746,
+          "mean_r": -0.03,
+          "ci_low": -0.1016,
+          "ci_high": 0.0444,
+          "win": 0.456
+        },
+        "SELL / LONDON": {
+          "n": 616,
+          "mean_r": 0.081,
+          "ci_low": -0.0043,
+          "ci_high": 0.1682,
+          "win": 0.485
+        }
+      }
+    },
+    "outcomes": {
+      "STOP": 519,
+      "TIME": 494,
+      "TARGET": 349
+    }
+  },
+  "asian_range_5m_next_open": {
+    "all": {
+      "n": 1362,
+      "mean_r": 0.018,
+      "ci_low": -0.0366,
+      "ci_high": 0.0724,
+      "win": 0.468
+    },
+    "usd_per_trade": 2.92,
+    "net_usd": 3972.0,
+    "long": {
+      "n": 746,
+      "mean_r": -0.028,
+      "ci_low": -0.0998,
+      "ci_high": 0.0456,
+      "win": 0.456
+    },
+    "short": {
+      "n": 616,
+      "mean_r": 0.073,
+      "ci_low": -0.0113,
+      "ci_high": 0.1592,
+      "win": 0.484
+    },
+    "owner_period_2026": {
+      "all": {
+        "n": 19,
+        "mean_r": 0.395,
+        "ci_low": -0.0466,
+        "ci_high": 0.826,
+        "win": 0.632
+      },
+      "long": {
+        "n": 7,
+        "mean_r": -0.193,
+        "ci_low": null,
+        "ci_high": null,
+        "win": 0.286
+      },
+      "short": {
+        "n": 12,
+        "mean_r": 0.738,
+        "ci_low": 0.3285,
+        "ci_high": 1.125,
+        "win": 0.833
+      }
+    },
+    "before_2026": {
+      "all": {
+        "n": 1343,
+        "mean_r": 0.012,
+        "ci_low": -0.0434,
+        "ci_high": 0.0675,
+        "win": 0.466
+      },
+      "long": {
+        "n": 739,
+        "mean_r": -0.027,
+        "ci_low": -0.0963,
+        "ci_high": 0.0417,
+        "win": 0.457
+      },
+      "short": {
+        "n": 604,
+        "mean_r": 0.06,
+        "ci_low": -0.0219,
+        "ci_high": 0.1426,
+        "win": 0.477
+      }
+    },
+    "by_year": {
+      "2012": {
+        "n": 119,
+        "mean_r": -0.072,
+        "long_r": -0.369,
+        "short_r": 0.284,
+        "net_usd": -724.0
+      },
+      "2013": {
+        "n": 91,
+        "mean_r": 0.079,
+        "long_r": -0.301,
+        "short_r": 0.166,
+        "net_usd": 897.0
+      },
+      "2014": {
+        "n": 72,
+        "mean_r": 0.158,
+        "long_r": 0.028,
+        "short_r": 0.28,
+        "net_usd": 931.0
+      },
+      "2015": {
+        "n": 96,
+        "mean_r": -0.009,
+        "long_r": -0.06,
+        "short_r": 0.02,
+        "net_usd": -463.0
+      },
+      "2016": {
+        "n": 88,
+        "mean_r": 0.115,
+        "long_r": 0.075,
+        "short_r": 0.16,
+        "net_usd": 424.0
+      },
+      "2017": {
+        "n": 97,
+        "mean_r": 0.025,
+        "long_r": 0.003,
+        "short_r": 0.059,
+        "net_usd": 224.0
+      },
+      "2018": {
+        "n": 99,
+        "mean_r": -0.058,
+        "long_r": -0.034,
+        "short_r": -0.08,
+        "net_usd": -488.0
+      },
+      "2019": {
+        "n": 89,
+        "mean_r": -0.079,
+        "long_r": 0.006,
+        "short_r": -0.217,
+        "net_usd": -859.0
+      },
+      "2020": {
+        "n": 101,
+        "mean_r": 0.051,
+        "long_r": 0.092,
+        "short_r": -0.067,
+        "net_usd": 308.0
+      },
+      "2021": {
+        "n": 93,
+        "mean_r": 0.104,
+        "long_r": -0.024,
+        "short_r": 0.229,
+        "net_usd": 1423.0
+      },
+      "2022": {
+        "n": 120,
+        "mean_r": 0.021,
+        "long_r": -0.03,
+        "short_r": 0.064,
+        "net_usd": -230.0
+      },
+      "2023": {
+        "n": 105,
+        "mean_r": -0.183,
+        "long_r": -0.149,
+        "short_r": -0.242,
+        "net_usd": -1337.0
+      },
+      "2024": {
+        "n": 98,
+        "mean_r": 0.116,
+        "long_r": 0.173,
+        "short_r": -0.042,
+        "net_usd": 1328.0
+      },
+      "2025": {
+        "n": 75,
+        "mean_r": -0.024,
+        "long_r": 0.019,
+        "short_r": -0.304,
+        "net_usd": -530.0
+      },
+      "2026": {
+        "n": 19,
+        "mean_r": 0.395,
+        "long_r": -0.193,
+        "short_r": 0.738,
+        "net_usd": 3067.0
+      }
+    },
+    "regimes": {
+      "trend_name": {
+        "BUY / daily downtrend": {
+          "n": 87,
+          "mean_r": -0.003,
+          "ci_low": -0.2133,
+          "ci_high": 0.2211,
+          "win": 0.506
+        },
+        "BUY / daily uptrend": {
+          "n": 659,
+          "mean_r": -0.032,
+          "ci_low": -0.1095,
+          "ci_high": 0.0393,
+          "win": 0.449
+        },
+        "SELL / daily downtrend": {
+          "n": 523,
+          "mean_r": 0.069,
+          "ci_low": -0.0175,
+          "ci_high": 0.1673,
+          "win": 0.491
+        },
+        "SELL / daily uptrend": {
+          "n": 93,
+          "mean_r": 0.095,
+          "ci_low": -0.1188,
+          "ci_high": 0.3039,
+          "win": 0.441
+        }
+      },
+      "with_trend": {
+        "BUY / against daily trend": {
+          "n": 87,
+          "mean_r": -0.003,
+          "ci_low": -0.2133,
+          "ci_high": 0.2211,
+          "win": 0.506
+        },
+        "BUY / with daily trend": {
+          "n": 659,
+          "mean_r": -0.032,
+          "ci_low": -0.1095,
+          "ci_high": 0.0393,
+          "win": 0.449
+        },
+        "SELL / against daily trend": {
+          "n": 93,
+          "mean_r": 0.095,
+          "ci_low": -0.1188,
+          "ci_high": 0.3039,
+          "win": 0.441
+        },
+        "SELL / with daily trend": {
+          "n": 523,
+          "mean_r": 0.069,
+          "ci_low": -0.0175,
+          "ci_high": 0.1673,
+          "win": 0.491
+        }
+      },
+      "vol": {
+        "BUY / low vol": {
+          "n": 224,
+          "mean_r": 0.022,
+          "ci_low": -0.1064,
+          "ci_high": 0.1466,
+          "win": 0.491
+        },
+        "BUY / mid vol": {
+          "n": 235,
+          "mean_r": -0.045,
+          "ci_low": -0.173,
+          "ci_high": 0.0836,
+          "win": 0.46
+        },
+        "BUY / high vol": {
+          "n": 260,
+          "mean_r": -0.024,
+          "ci_low": -0.1466,
+          "ci_high": 0.1001,
+          "win": 0.435
+        },
+        "SELL / low vol": {
+          "n": 242,
+          "mean_r": 0.133,
+          "ci_low": 0.0002,
+          "ci_high": 0.2824,
+          "win": 0.517
+        },
+        "SELL / mid vol": {
+          "n": 200,
+          "mean_r": -0.006,
+          "ci_low": -0.1433,
+          "ci_high": 0.1377,
+          "win": 0.47
+        },
+        "SELL / high vol": {
+          "n": 169,
+          "mean_r": 0.055,
+          "ci_low": -0.1023,
+          "ci_high": 0.2048,
+          "win": 0.444
+        }
+      },
+      "mom": {
+        "BUY / 20d down": {
+          "n": 143,
+          "mean_r": -0.053,
+          "ci_low": -0.2024,
+          "ci_high": 0.1172,
+          "win": 0.448
+        },
+        "BUY / 20d up": {
+          "n": 603,
+          "mean_r": -0.023,
+          "ci_low": -0.0984,
+          "ci_high": 0.0578,
+          "win": 0.458
+        },
+        "SELL / 20d down": {
+          "n": 506,
+          "mean_r": 0.082,
+          "ci_low": -0.0137,
+          "ci_high": 0.1729,
+          "win": 0.486
+        },
+        "SELL / 20d up": {
+          "n": 110,
+          "mean_r": 0.032,
+          "ci_low": -0.1707,
+          "ci_high": 0.2303,
+          "win": 0.473
+        }
+      },
+      "session": {
+        "BUY / LONDON": {
+          "n": 745,
+          "mean_r": -0.03,
+          "ci_low": -0.0967,
+          "ci_high": 0.0424,
+          "win": 0.455
+        },
+        "BUY / NY": {
+          "n": 1,
+          "mean_r": 0.874,
+          "ci_low": null,
+          "ci_high": null,
+          "win": 1.0
+        },
+        "SELL / LONDON": {
+          "n": 613,
+          "mean_r": 0.07,
+          "ci_low": -0.0086,
+          "ci_high": 0.1544,
+          "win": 0.483
+        },
+        "SELL / NY": {
+          "n": 3,
+          "mean_r": 0.635,
+          "ci_low": null,
+          "ci_high": null,
+          "win": 0.667
+        }
+      }
+    },
+    "outcomes": {
+      "STOP": 521,
+      "TIME": 494,
+      "TARGET": 347
+    }
+  },
+  "station_a_30m": {
+    "all": {
+      "n": 285,
+      "mean_r": -0.064,
+      "ci_low": -0.2102,
+      "ci_high": 0.1053,
+      "win": 0.365
+    },
+    "usd_per_trade": -2.48,
+    "net_usd": -707.0,
+    "long": {
+      "n": 128,
+      "mean_r": 0.048,
+      "ci_low": -0.1985,
+      "ci_high": 0.3143,
+      "win": 0.391
+    },
+    "short": {
+      "n": 157,
+      "mean_r": -0.156,
+      "ci_low": -0.384,
+      "ci_high": 0.0484,
+      "win": 0.344
+    },
+    "owner_period_2026": {
+      "all": {
+        "n": 11,
+        "mean_r": -0.297,
+        "ci_low": -0.9187,
+        "ci_high": 0.3893,
+        "win": 0.273
+      },
+      "long": {
+        "n": 6,
+        "mean_r": -0.408,
+        "ci_low": null,
+        "ci_high": null,
+        "win": 0.167
+      },
+      "short": {
+        "n": 5,
+        "mean_r": -0.164,
+        "ci_low": null,
+        "ci_high": null,
+        "win": 0.4
+      }
+    },
+    "before_2026": {
+      "all": {
+        "n": 274,
+        "mean_r": -0.055,
+        "ci_low": -0.2251,
+        "ci_high": 0.1115,
+        "win": 0.369
+      },
+      "long": {
+        "n": 122,
+        "mean_r": 0.07,
+        "ci_low": -0.1839,
+        "ci_high": 0.3103,
+        "win": 0.402
+      },
+      "short": {
+        "n": 152,
+        "mean_r": -0.156,
+        "ci_low": -0.3745,
+        "ci_high": 0.052,
+        "win": 0.342
+      }
+    },
+    "by_year": {
+      "2012": {
+        "n": 20,
+        "mean_r": -0.465,
+        "long_r": -0.345,
+        "short_r": -0.61,
+        "net_usd": -547.0
+      },
+      "2013": {
+        "n": 21,
+        "mean_r": 0.432,
+        "long_r": -0.266,
+        "short_r": 0.861,
+        "net_usd": 571.0
+      },
+      "2014": {
+        "n": 17,
+        "mean_r": -0.662,
+        "long_r": -0.674,
+        "short_r": -0.645,
+        "net_usd": -371.0
+      },
+      "2015": {
+        "n": 22,
+        "mean_r": -0.227,
+        "long_r": 0.253,
+        "short_r": -0.501,
+        "net_usd": -247.0
+      },
+      "2016": {
+        "n": 20,
+        "mean_r": 0.094,
+        "long_r": 0.407,
+        "short_r": -0.115,
+        "net_usd": 192.0
+      },
+      "2017": {
+        "n": 22,
+        "mean_r": -0.163,
+        "long_r": -0.057,
+        "short_r": -0.251,
+        "net_usd": -26.0
+      },
+      "2018": {
+        "n": 13,
+        "mean_r": -0.654,
+        "long_r": -0.088,
+        "short_r": -1.008,
+        "net_usd": -341.0
+      },
+      "2019": {
+        "n": 24,
+        "mean_r": 0.265,
+        "long_r": 0.732,
+        "short_r": -0.068,
+        "net_usd": 286.0
+      },
+      "2020": {
+        "n": 19,
+        "mean_r": -0.128,
+        "long_r": 0.381,
+        "short_r": -0.587,
+        "net_usd": -886.0
+      },
+      "2021": {
+        "n": 19,
+        "mean_r": -0.293,
+        "long_r": -0.834,
+        "short_r": 0.022,
+        "net_usd": -116.0
+      },
+      "2022": {
+        "n": 25,
+        "mean_r": 0.168,
+        "long_r": 0.243,
+        "short_r": 0.118,
+        "net_usd": 252.0
+      },
+      "2023": {
+        "n": 20,
+        "mean_r": 0.085,
+        "long_r": 0.488,
+        "short_r": -0.663,
+        "net_usd": -54.0
+      },
+      "2024": {
+        "n": 21,
+        "mean_r": 0.123,
+        "long_r": -0.136,
+        "short_r": 0.318,
+        "net_usd": 140.0
+      },
+      "2025": {
+        "n": 11,
+        "mean_r": 0.436,
+        "long_r": 1.135,
+        "short_r": 0.036,
+        "net_usd": 1277.0
+      },
+      "2026": {
+        "n": 11,
+        "mean_r": -0.297,
+        "long_r": -0.408,
+        "short_r": -0.164,
+        "net_usd": -838.0
+      }
+    },
+    "regimes": {
+      "trend_name": {
+        "BUY / daily downtrend": {
+          "n": 61,
+          "mean_r": -0.268,
+          "ci_low": -0.5846,
+          "ci_high": 0.0856,
+          "win": 0.311
+        },
+        "BUY / daily uptrend": {
+          "n": 67,
+          "mean_r": 0.336,
+          "ci_low": -0.0409,
+          "ci_high": 0.7174,
+          "win": 0.463
+        },
+        "SELL / daily downtrend": {
+          "n": 79,
+          "mean_r": -0.153,
+          "ci_low": -0.4614,
+          "ci_high": 0.177,
+          "win": 0.342
+        },
+        "SELL / daily uptrend": {
+          "n": 78,
+          "mean_r": -0.159,
+          "ci_low": -0.4289,
+          "ci_high": 0.1162,
+          "win": 0.346
+        }
+      },
+      "with_trend": {
+        "BUY / against daily trend": {
+          "n": 61,
+          "mean_r": -0.268,
+          "ci_low": -0.5846,
+          "ci_high": 0.0856,
+          "win": 0.311
+        },
+        "BUY / with daily trend": {
+          "n": 67,
+          "mean_r": 0.336,
+          "ci_low": -0.0409,
+          "ci_high": 0.7174,
+          "win": 0.463
+        },
+        "SELL / against daily trend": {
+          "n": 78,
+          "mean_r": -0.159,
+          "ci_low": -0.4289,
+          "ci_high": 0.1162,
+          "win": 0.346
+        },
+        "SELL / with daily trend": {
+          "n": 79,
+          "mean_r": -0.153,
+          "ci_low": -0.4614,
+          "ci_high": 0.177,
+          "win": 0.342
+        }
+      },
+      "vol": {
+        "BUY / low vol": {
+          "n": 49,
+          "mean_r": 0.024,
+          "ci_low": -0.4005,
+          "ci_high": 0.4187,
+          "win": 0.388
+        },
+        "BUY / mid vol": {
+          "n": 40,
+          "mean_r": -0.064,
+          "ci_low": -0.5168,
+          "ci_high": 0.4568,
+          "win": 0.375
+        },
+        "BUY / high vol": {
+          "n": 39,
+          "mean_r": 0.193,
+          "ci_low": -0.2524,
+          "ci_high": 0.6795,
+          "win": 0.41
+        },
+        "SELL / low vol": {
+          "n": 50,
+          "mean_r": -0.18,
+          "ci_low": -0.507,
+          "ci_high": 0.1816,
+          "win": 0.36
+        },
+        "SELL / mid vol": {
+          "n": 62,
+          "mean_r": -0.212,
+          "ci_low": -0.5152,
+          "ci_high": 0.1462,
+          "win": 0.323
+        },
+        "SELL / high vol": {
+          "n": 44,
+          "mean_r": -0.029,
+          "ci_low": -0.4251,
+          "ci_high": 0.4373,
+          "win": 0.364
+        }
+      },
+      "mom": {
+        "BUY / 20d down": {
+          "n": 67,
+          "mean_r": -0.244,
+          "ci_low": -0.5377,
+          "ci_high": 0.1209,
+          "win": 0.313
+        },
+        "BUY / 20d up": {
+          "n": 61,
+          "mean_r": 0.369,
+          "ci_low": -0.0609,
+          "ci_high": 0.7673,
+          "win": 0.475
+        },
+        "SELL / 20d down": {
+          "n": 69,
+          "mean_r": -0.274,
+          "ci_low": -0.5583,
+          "ci_high": 0.0225,
+          "win": 0.304
+        },
+        "SELL / 20d up": {
+          "n": 88,
+          "mean_r": -0.063,
+          "ci_low": -0.3455,
+          "ci_high": 0.2341,
+          "win": 0.375
+        }
+      },
+      "session": {
+        "BUY / ASIA": {
+          "n": 52,
+          "mean_r": 0.237,
+          "ci_low": -0.2029,
+          "ci_high": 0.6829,
+          "win": 0.442
+        },
+        "BUY / LATE": {
+          "n": 12,
+          "mean_r": 0.298,
+          "ci_low": -0.4984,
+          "ci_high": 1.1734,
+          "win": 0.5
+        },
+        "BUY / LONDON": {
+          "n": 33,
+          "mean_r": -0.156,
+          "ci_low": -0.6709,
+          "ci_high": 0.4263,
+          "win": 0.303
+        },
+        "BUY / NY": {
+          "n": 31,
+          "mean_r": -0.148,
+          "ci_low": -0.5738,
+          "ci_high": 0.3159,
+          "win": 0.355
+        },
+        "SELL / ASIA": {
+          "n": 60,
+          "mean_r": -0.316,
+          "ci_low": -0.6542,
+          "ci_high": 0.037,
+          "win": 0.267
+        },
+        "SELL / LATE": {
+          "n": 10,
+          "mean_r": -0.709,
+          "ci_low": -1.1304,
+          "ci_high": 0.0888,
+          "win": 0.1
+        },
+        "SELL / LONDON": {
+          "n": 43,
+          "mean_r": -0.069,
+          "ci_low": -0.4489,
+          "ci_high": 0.3511,
+          "win": 0.349
+        },
+        "SELL / NY": {
+          "n": 44,
+          "mean_r": 0.102,
+          "ci_low": -0.2433,
+          "ci_high": 0.4417,
+          "win": 0.5
+        }
+      }
+    },
+    "outcomes": {
+      "STOP": 162,
+      "TIME": 77,
+      "TARGET": 46
+    }
+  }
+}
