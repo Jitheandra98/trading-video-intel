@@ -43,7 +43,7 @@ def run_chunk(file: str, tf: int, ms: pd.Timestamp, me: pd.Timestamp, cdir: Path
         return json.loads(out.read_text())
     tmp = cdir / f"{ms:%Y%m}.raw.json"
     try:
-        subprocess.run(["node", "--max-old-space-size=1536", str(RUNNER), str(SRC / file), str(tf),
+        subprocess.run(["node", "--max-old-space-size=2560", str(RUNNER), str(SRC / file), str(tf),
                         (ms - WARM).strftime("%Y-%m-%d"), me.strftime("%Y-%m-%d"), str(tmp)],
                        capture_output=True, text=True, timeout=3 * 3600, cwd=RUNNER.parent)
         r = json.loads(tmp.read_text()) if tmp.exists() else {"status": "crash", "error": "no output", "long": [], "short": []}
