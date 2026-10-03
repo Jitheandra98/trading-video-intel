@@ -3,6 +3,7 @@
 import { PineTS } from 'pinets';
 import fs from 'fs';
 
+process.on('SIGINT', () => process.exit(130));
 const [, , scriptPath, chartTfArg, startIso, endIso, outPath] = process.argv;
 const buf = fs.readFileSync(new URL('./xau5m.f64', import.meta.url));
 const A = new Float64Array(buf.buffer, buf.byteOffset, buf.byteLength / 8);
@@ -73,7 +74,9 @@ const provider = {
   async getMarketData(tickerId, timeframe, limit, sDate, eDate) {
     // higher timeframes get extra warm-up history before the window
     const tfm = tfMinutes(timeframe);
-    const warm = tfm >= 1440 ? 400 * 86400000 : tfm >= 60 ? 120 * 86400000 : 0;
+    const W = process.env.PINE_HTF_WARM_DAYS ? Number(process.env.PINE_HTF_WARM_DAYS) : null;
+    const warm = W !== null ? (tfm > Number(chartTfArg) ? W * 86400000 : 0)
+                            : (tfm >= 1440 ? 400 * 86400000 : tfm >= 60 ? 120 * 86400000 : 0);
     const tk = String(tickerId || '').toUpperCase();
     const sym = /DXY/.test(tk) ? 'DXY' : (tk === '' || /XAU|GOLD|GC|MGC/.test(tk)) ? 'XAU' : null;
     if (sym === 'DXY' && !fs.existsSync(new URL('./dxy5m.f64', import.meta.url))) return [];
@@ -92,6 +95,34 @@ const provider = {
   },
 };
 
+
+// Replace input.*(defval, ...) / input(defval, ...) calls with their default value (tests always use defaults).
+// PineTS re-parses every input call on every bar, which dominates run time for scripts with hundreds of inputs.
+function inlineInputs(code) {
+  const re = /\binput(?:\.(?:int|float|bool|string|session|timeframe|source|color|symbol|price|text_area|time))?\s*\(/g;
+  let out = '', last = 0, m, n = 0;
+  while ((m = re.exec(code)) !== null) {
+    const start = m.index, open = re.lastIndex - 1;
+    let depth = 0, i = open, str = null, argEnd = -1, args = [], argStart = open + 1;
+    for (; i < code.length; i++) {
+      const ch = code[i];
+      if (str) { if (ch === '\\') { i++; continue; } if (ch === str) str = null; continue; }
+      if (ch === '"' || ch === "'") { str = ch; continue; }
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') { depth--; if (depth === 0) { args.push(code.slice(argStart, i)); break; } }
+      else if (ch === ',' && depth === 1) { args.push(code.slice(argStart, i)); argStart = i + 1; }
+    }
+    if (i >= code.length) break;
+    let def = null;
+    for (const a of args) { const k = a.match(/^\s*defval\s*=\s*([\s\S]*)$/); if (k) { def = k[1]; break; } }
+    if (def === null && args.length && !/^\s*\w+\s*=/.test(args[0])) def = args[0];
+    if (def === null) continue;
+    out += code.slice(last, start) + '(' + def.trim() + ')';
+    last = i + 1; re.lastIndex = i + 1; n++;
+  }
+  return [out + code.slice(last), n];
+}
+
 const LONG = /\b(buy|long|bull|bullish|bul)\b|▲|🟢|\bB\b/i;
 const SHORT = /\b(sell|short|bear|bearish)\b|▼|🔴|\bS\b/i;
 const NOT_ENTRY = /(exit|close|\btp\d?\b|take.?profit|target|\bsl\b|stop|pre[- ]?signal|\bpre\b|warn|hit|invalid|cancel|cooldown|radar|approach|watch|setup forming|zone only|journal|ghost|background|candle colou?r)/i;
@@ -108,6 +139,7 @@ try {
   rw(/time\(\s*timeframe\.period\s*,\s*"(?:America|Europe|Asia|Etc|UTC|GMT)[^"]*"\s*\)/g, 'time', 'time(tf, timezone)->time');
   rw(/(\d{4})-2400/g, '$1-0000', 'session 2400->0000');
   rw(/request\.security\(\s*([^,()]+(?:\([^()]*\))?)\s*,\s*""\s*,/g, 'request.security($1, timeframe.period,', 'security "" -> chart tf');
+  if (process.env.PINE_NO_INLINE !== '1') { const [c2, k] = inlineInputs(src); if (k) { src = c2; patches.push(`inline inputs x${k}`); } }
   out.patches = patches;
   const isStrategy = /^\s*strategy\s*\(/m.test(src);
   // PineTS fills strategy() orders only in candle-array mode; indicators use the provider (multi-timeframe support)
