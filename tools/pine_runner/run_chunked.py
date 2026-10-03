@@ -73,7 +73,7 @@ def merge(file: str, tf: int, cdir: Path, out_dir: Path, n_chunks: int) -> None:
 
 
 def main(start: str, end: str, out_dir: str, files: list[str]) -> None:
-    out = Path(out_dir)
+    out = Path(out_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
     man = json.loads((SRC / "manifest.json").read_text())
     if files:
