@@ -10,3 +10,4 @@ frontend/dist/
 *.egg-info/
 .DS_Store
 tools/pine_runner/xau5m.f64
+tools/pine_runner/dxy5m.f64

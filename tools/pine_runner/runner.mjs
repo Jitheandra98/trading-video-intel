@@ -23,24 +23,34 @@ function tfMinutes(tf) {
   return Number(chartTfArg);
 }
 
+let DXY = null;
+function loadArr(file) {
+  const b = fs.readFileSync(new URL(file, import.meta.url));
+  const X = new Float64Array(b.buffer, b.byteOffset, b.byteLength / 8);
+  const n = X.length / 5;
+  if (X[0] < 1e11) for (let i = 0; i < n; i++) X[i * 5] *= 1000;
+  return X;
+}
 const cache = new Map();
-function bars(tfMin, sDate, eDate) {
-  const key = tfMin;
+function bars(tfMin, sDate, eDate, sym = 'XAU') {
+  const key = sym + ':' + tfMin;
+  const A_ = sym === 'DXY' ? (DXY ||= loadArr('./dxy5m.f64')) : A;
+  const N_ = A_.length / 5;
   if (!cache.has(key)) {
     const out = [];
     const ms = tfMin * 60000;
     let cur = null;
-    for (let i = 0; i < N; i++) {
-      const t = A[i * 5];
+    for (let i = 0; i < N_; i++) {
+      const t = A_[i * 5];
       let b;
       if (tfMin >= 10080) { const d = new Date(t); const day = (d.getUTCDay() + 6) % 7; b = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day); }
       else if (tfMin >= 1440) { b = Math.floor(t / 86400000) * 86400000; }
       else b = Math.floor(t / ms) * ms;
       if (!cur || cur.openTime !== b) {
         if (cur) out.push(cur);
-        cur = { openTime: b, open: A[i * 5 + 1], high: A[i * 5 + 2], low: A[i * 5 + 3], close: A[i * 5 + 4], volume: 1 };
+        cur = { openTime: b, open: A_[i * 5 + 1], high: A_[i * 5 + 2], low: A_[i * 5 + 3], close: A_[i * 5 + 4], volume: 1 };
       } else {
-        cur.high = Math.max(cur.high, A[i * 5 + 2]); cur.low = Math.min(cur.low, A[i * 5 + 3]); cur.close = A[i * 5 + 4]; cur.volume += 1;
+        cur.high = Math.max(cur.high, A_[i * 5 + 2]); cur.low = Math.min(cur.low, A_[i * 5 + 3]); cur.close = A_[i * 5 + 4]; cur.volume += 1;
       }
     }
     if (cur) out.push(cur);
@@ -61,7 +71,11 @@ const provider = {
     // higher timeframes get extra warm-up history before the window
     const tfm = tfMinutes(timeframe);
     const warm = tfm >= 1440 ? 400 * 86400000 : tfm >= 60 ? 120 * 86400000 : 0;
-    return bars(tfm, sDate ? sDate - warm : sDate, eDate);
+    const tk = String(tickerId || '').toUpperCase();
+    const sym = /DXY/.test(tk) ? 'DXY' : (tk === '' || /XAU|GOLD|GC|MGC/.test(tk)) ? 'XAU' : null;
+    if (sym === 'DXY' && !fs.existsSync(new URL('./dxy5m.f64', import.meta.url))) return [];
+    if (sym === null) return [];                       // no data for other markets -> na (never gold in disguise)
+    return bars(tfm, sDate ? sDate - warm : sDate, eDate, sym);
   },
   async getSymbolInfo() {
     return { current_contract: '', description: 'Gold / U.S. Dollar', isin: '', main_tickerid: 'OANDA:XAUUSD', prefix: 'OANDA',
@@ -77,14 +91,19 @@ const provider = {
 
 const LONG = /\b(buy|long|bull|bullish|bul)\b|▲|🟢|\bB\b/i;
 const SHORT = /\b(sell|short|bear|bearish)\b|▼|🔴|\bS\b/i;
-const NOT_ENTRY = /(exit|close|tp\d?|take.?profit|target|\bsl\b|stop|pre[- ]?signal|\bpre\b|warn|hit|invalid|cancel|cooldown|radar|approach|watch|setup forming|zone only|journal|ghost|label|text|bg|background|fill|candle colou?r)/i;
+const NOT_ENTRY = /(exit|close|\btp\d?\b|take.?profit|target|\bsl\b|stop|pre[- ]?signal|\bpre\b|warn|hit|invalid|cancel|cooldown|radar|approach|watch|setup forming|zone only|journal|ghost|background|candle colou?r)/i;
 
 const t0 = Date.now();
 const out = { script: scriptPath, chart_tf: Number(chartTfArg), start: startIso, end: endIso, status: 'ok', error: null,
   titles: {}, long: [], short: [], strategy_trades: [], ms: 0 };
 try {
   const src = fs.readFileSync(scriptPath, 'utf8').replace(/max_labels_count\s*=\s*\d+/g, 'max_labels_count = 100000');
-  const pt = new PineTS(provider, 'XAUUSD', String(chartTfArg), undefined, Date.parse(startIso), Date.parse(endIso));
+  const isStrategy = /^\s*strategy\s*\(/m.test(src);
+  // PineTS fills strategy() orders only in candle-array mode; indicators use the provider (multi-timeframe support)
+  const pt = isStrategy
+    ? new PineTS(bars(tfMinutes(chartTfArg), Date.parse(startIso), Date.parse(endIso)).map(k => ({ ...k })))
+    : new PineTS(provider, 'XAUUSD', String(chartTfArg), undefined, Date.parse(startIso), Date.parse(endIso));
+  out.mode = isStrategy ? 'candles' : 'provider';
   const res = await pt.run(src);
   const plots = res.plots || {};
   const L = new Set(), S = new Set();

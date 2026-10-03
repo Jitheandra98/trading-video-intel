@@ -128,12 +128,12 @@ def evaluate_cell(P: dict, cell, lo: str, hi: str) -> tuple[dict, pd.DataFrame]:
     return metrics(tr.entry_ms.to_numpy(), tr.pts.to_numpy()), tr
 
 
-def stage1_2(final: bool = True) -> pd.DataFrame:
+def stage1_2(final: bool = True, sig_dir=None, tag: str = "") -> pd.DataFrame:
     """DEVELOP grid for every script, pick each script's best qualifying cell, then VALIDATE it. Freeze.
     final=False: interim DEVELOP-only pass (no VALIDATE numbers computed, nothing frozen)."""
     man = {m["file"].replace(".pine", ".json"): m for m in json.loads(MAN.read_text())}
     rows, cands = [], []
-    for f in sorted(SIG.glob("*.json")):
+    for f in sorted((sig_dir or SIG).glob("*.json")):
         sigs, tf, s = load_signals(f)
         m = man.get(f.name, {})
         base = {"file": f.name, "name": m.get("name"), "status": s.get("status"), "signals": len(sigs)}
@@ -163,10 +163,28 @@ def stage1_2(final: bool = True) -> pd.DataFrame:
     cand = pd.DataFrame(cands)
     if not final:
         return cand
-    grid.to_csv(OUT / "grid_dev_all.csv", index=False)
-    cand.to_csv(OUT / "grid_candidates_dev_val.csv", index=False)
+    grid.to_csv(OUT / f"grid_dev_all{tag}.csv", index=False)
+    cand.to_csv(OUT / f"grid_candidates_dev_val{tag}.csv", index=False)
     frozen = cand[cand.val_pass][["file", "name", "cell"]].to_dict("records") if len(cand) else []
-    (OUT / "grid_finalists_FROZEN.json").write_text(json.dumps({
+    (OUT / f"grid_finalists_FROZEN{tag}.json").write_text(json.dumps({
         "frozen_at": pd.Timestamp.now(tz="UTC").isoformat(), "finalists": frozen,
         "sha256": hashlib.sha256(json.dumps(frozen, default=str).encode()).hexdigest()}, indent=2, default=str))
     return cand
+
+
+OOS = ("2016-01-01", "2025-01-01")
+
+
+def stage3(finalists: list[dict], sig_dir) -> pd.DataFrame:
+    """OUT-OF-SAMPLE 2016-2024 for frozen (file, cell) pairs whose signals cover that window."""
+    rows = []
+    for f in finalists:
+        sigs, tf, _ = load_signals(sig_dir / f["file"])
+        P = build_paths(sigs, tf)
+        cell = tuple(None if x is None else x for x in f["cell"])
+        mt, tr = evaluate_cell(P, cell, *OOS)
+        yearly = tr.groupby(pd.to_datetime(tr.entry_ms, unit="ms").dt.year).pts.sum() if len(tr) else pd.Series(dtype=float)
+        ok = mt.get("n", 0) >= 30 and mt["net_usd"] > 0 and (mt["pf"] or 0) >= 1.1 and int((yearly > 0).sum()) >= 5
+        rows.append({**f, **{f"oos_{k}": v for k, v in mt.items()}, "oos_pos_years": f"{int((yearly > 0).sum())}/{len(yearly)}",
+                     "oos_pass": ok})
+    return pd.DataFrame(rows)
