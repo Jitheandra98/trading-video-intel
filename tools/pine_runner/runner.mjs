@@ -32,15 +32,18 @@ function loadArr(file) {
   return X;
 }
 const cache = new Map();
+function lowerBound(X, n, t) { let lo = 0, hi = n; while (lo < hi) { const m = (lo + hi) >> 1; if (X[m * 5] < t) lo = m + 1; else hi = m; } return lo; }
 function bars(tfMin, sDate, eDate, sym = 'XAU') {
-  const key = sym + ':' + tfMin;
+  const key = sym + ':' + tfMin + ':' + (sDate || 0) + ':' + (eDate || 0);
   const A_ = sym === 'DXY' ? (DXY ||= loadArr('./dxy5m.f64')) : A;
   const N_ = A_.length / 5;
   if (!cache.has(key)) {
     const out = [];
     const ms = tfMin * 60000;
     let cur = null;
-    for (let i = 0; i < N_; i++) {
+    const i0 = sDate ? lowerBound(A_, N_, sDate - 8 * 86400000) : 0;
+    const i1 = eDate ? lowerBound(A_, N_, eDate) : N_;
+    for (let i = i0; i < i1; i++) {
       const t = A_[i * 5];
       let b;
       if (tfMin >= 10080) { const d = new Date(t); const day = (d.getUTCDay() + 6) % 7; b = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day); }

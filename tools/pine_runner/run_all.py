@@ -45,7 +45,7 @@ def run_one(m: dict, start: str, end: str) -> str:
     return f"{round(time.time() - t0)}s {m['file']} {line}"
 
 
-def main(start: str, end: str, workers: int = 7) -> None:
+def main(start: str, end: str, workers: int = 4) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     man = json.loads((SRC / "manifest.json").read_text())
     todo = [m for m in man if m["signals"]]
