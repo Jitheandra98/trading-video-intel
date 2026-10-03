@@ -31,7 +31,7 @@ def prepared(ltf: str) -> Prepared:
     if ltf not in _PREP:
         df = load_1m(2016)
         if ltf != "1m":
-            df = resample(df, ltf)
+            df = resample(df, ltf.replace("m", "min"))
         _PREP[ltf] = Prepared(df)
         log.info("study6.prepared", ltf=ltf, bars=len(df))
     return _PREP[ltf]
