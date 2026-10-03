@@ -122,9 +122,14 @@ try {
   }
   if (nl || ns) out.titles['__labels BUY/SELL__'] = { role: 'LONG/SHORT', n: nl + ns };
   const st = res.strategy;
-  if (st && Array.isArray(st.closedtrades)) {
-    out.strategy_trades = st.closedtrades.slice(0, 200000).map(tr => ({ dir: tr.direction ?? tr.dir, entry_time: tr.entry_time, entry_price: tr.entry_price }));
+  const tfms = Number(chartTfArg) * 60000;
+  let nst = 0;
+  for (const tr of [...((st && st.closedtrades) || []), ...((st && st.opentrades) || [])]) {
+    if (!tr || !Number.isFinite(tr.entry_time) || !tr.size) continue;
+    (tr.size > 0 ? L : S).add(tr.entry_time - tfms);      // signal = bar before the fill bar
+    nst++;
   }
+  if (nst) out.titles['__strategy entries__'] = { role: 'LONG/SHORT', n: nst };
   out.long = [...L].sort((a, b) => a - b);
   out.short = [...S].sort((a, b) => a - b);
 } catch (e) {

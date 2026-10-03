@@ -19,9 +19,7 @@ _M1: dict = {}
 def m1() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     if not _M1:
         df = load_1m(2016)
-        _M1["t"] = df.index.asi8 // 10**6 if df.index.asi8[0] > 1e14 else df.index.asi8 * (1000 if df.index.asi8[0] < 1e11 else 1)
-        if _M1["t"][0] > 1e14:        # ns
-            _M1["t"] = df.index.asi8 // 10**6
+        _M1["t"] = df.index.as_unit("ms").asi8
         _M1["o"], _M1["h"], _M1["l"], _M1["c"] = (df[k].to_numpy() for k in ("open", "high", "low", "close"))
     return _M1["t"], _M1["o"], _M1["h"], _M1["l"], _M1["c"]
 
