@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data" / "tradingview" / "sources"
 RUNNER = Path(__file__).with_name("runner.mjs")
 WORKERS = int(__import__("os").environ.get("PINE_WORKERS", "3"))
-WARM = pd.Timedelta(days=30)
+WARM = pd.Timedelta(days=int(__import__("os").environ.get("PINE_WARM_DAYS", "30")))
+STEP = __import__("os").environ.get("PINE_STEP", "M")   # M = monthly chunks, Q = quarterly
 
 
 def chart_tf(name: str) -> int:
@@ -31,7 +32,7 @@ def months(start: str, end: str):
     s = pd.Timestamp(start)
     e = pd.Timestamp(end)
     while s < e:
-        n = min(s + pd.offsets.MonthBegin(1), e)
+        n = min(s + (pd.offsets.QuarterBegin(1, startingMonth=1) if STEP == "Q" else pd.offsets.MonthBegin(1)), e)
         yield s, n
         s = n
 
@@ -85,7 +86,7 @@ def main(start: str, end: str, out_dir: str, files: list[str]) -> None:
     jobs = []
     for m in todo:
         tf = chart_tf(m["name"])
-        cdir = out / "_chunks" / m["file"].replace(".pine", "")
+        cdir = out / "_chunks" / (m["file"].replace(".pine", "") + ("_Q" if STEP == "Q" else ""))
         cdir.mkdir(parents=True, exist_ok=True)
         for ms, me in mlist:
             jobs.append((m["file"], tf, ms, me, cdir))
