@@ -23,7 +23,7 @@ All 16 variants are negative or ≈0 in at least one period; none beats random c
 (5m NY BOS +0.00 / −0.15; 5m London fib +0.05 / −0.03; 1m London fib +0.04 / +0.09 on only ~100 trades) are noise-level.
 
 ## Why (from the trade log)
-* The take-profit "previous key level" is usually far (median several R); only 4% of trades reach it, most end at the
+* The take-profit "previous key level" is usually far (holdout median 6.5 R; median stop 5.0 points = $50); only 4% of trades reach it, most end at the
   stop or the 16:00 time stop.
 * After a level is swept, the order-flow change + PD-array retrace + close-out entry fires often, but the subsequent
   direction is a coin flip on gold.
