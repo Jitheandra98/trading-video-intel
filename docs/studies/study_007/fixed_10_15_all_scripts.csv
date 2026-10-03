@@ -1,0 +1,9 @@
+file,name,origin,status,error,chart_tf,signal_titles,n,signals,win,win_ci95,net_usd,usd_per_trade,long_n,long_usd,short_n,short_usd,max_dd_usd,pos_months,worst_month_usd,y2025_usd,y2026_usd,time_exits
+002_GBPJPY_Master_Indicator_v3_0_Ultimate.json,GBPJPY Master Indicator v3.0 - Ultimate,tradingview,ok,,15,plot=ignored (no side)(767),0,,,,,,,,,,,,,,,
+011_RSI_Divergence_SMC_Scalping_Strategy.json,RSI Divergence + SMC Scalping Strategy,tradingview,ok,,15,,0,,,,,,,,,,,,,,,
+016_RSI_Divergence_with_Lines.json,RSI Divergence with Lines,tradingview,ok,,15,,0,,,,,,,,,,,,,,,
+018_RSI_Shock_Difference.json,RSI Shock Difference,tradingview,ok,,15,,0,,,,,,,,,,,,,,,
+022_Boss_Divergence_Consolidation_Dashboard_Pro_.json,Boss: Divergence + Consolidation + Dashboard (Pro),tradingview,ok,,15,Bullish RSI Power Shift=LONG(219); Bearish RSI Power Shift=SHORT(225),399,444.0,0.398,"[0.35, 0.447]",-1631.0,-4.09,199.0,319.0,200.0,-1950.0,4443.0,9/21,-717.0,-2647.0,1017.0,0.0
+054_Boss_Snake_Structure_Indicator.json,Boss Snake Structure Indicator,tradingview,ok,,15,,0,,,,,,,,,,,,,,,
+062_Boss_Ultimate_Pro_Combo.json,Boss Ultimate Pro Combo,tradingview,ok,,15,plot=ignored (no side)(1525),0,,,,,,,,,,,,,,,
+187_JITHU_TRADEZ_Liquidity_Map.json,JITHU TRADEZ – Liquidity Map,tradingview,ok,,15,Swing High=ignored (no side)(3907); Swing Low=ignored (no side)(3932); plot=ignored (no side)(2598),0,,,,,,,,,,,,,,,
