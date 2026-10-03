@@ -5,7 +5,9 @@
   through an open-source Pine engine), then judged every one the honest way: settings chosen on 2025, confirmed on
   2026, confirmed again on 2016–2024.
 * **No script has passed all three checks so far.** Nothing is ready for real money. That is the true answer, not a
-  failure of effort — 182 of your scripts are fully scored, the heaviest Quantum Flow versions are still running.
+  failure of effort. Status at 12:00: of 331 unique scripts, **74 ran and did not work**, **122 are not testable**
+  (no buy/sell markers in the code, need data we don't have, or the Pine engine can't run them), and **135 are still
+  running** — mostly near-copies of Quantum Flow versions already scored; the batch keeps going and the report refreshes.
 * I found and fixed **a bug in my own test** that made one script (Confluence TA System PRO) look like it made
   +$10,000/year. After the fix it loses money in 2026 and in 2016–2024. I'm telling you because the same kind of
   one-bar timing mistake can fool anyone — including TradingView strategy reports — and it's why I check everything twice.
@@ -47,6 +49,8 @@ Notable:
   pass; with your $10/$15 rule −$1,540 (2025) / +$306 (2026).
 * **Station v1.1** — +$3,158 in 2026 with your rule (60% win, 70 trades) but −$1,272 in 2025.
 * **4H Zone × Trend Trigger** — buys with the daily trend +$1,658 over 240 trades in 2025–26; sells lost.
+* **Quantum Flow v20** — best 2025 exit +$3,730 on 1,240 trades (60% win) — still not enough to pass the 2025 check.
+  v23: −$1,862; v24: 8 trades. v19 / v19 Honest Tracker need more than 3 GB of memory per run and are being retried.
 * Separately tested (Study 008): the famous "intraday momentum" effect — **does not exist in gold** (−$5/trade on the
   2023–26 check).
 

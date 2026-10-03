@@ -10,9 +10,9 @@ Plain summary first, details after. Paper results only; nothing was traded.
 |---|---|
 | WORKING | 0 |
 | PROVISIONAL | 0 |
-| NOT WORKING | 71 |
-| NOT TESTABLE | 117 |
-| PENDING | 143 |
+| NOT WORKING | 74 |
+| NOT TESTABLE | 122 |
+| PENDING | 135 |
 
 * WORKING = profit on 2025 (selection), 2026 and 2016–2024 with the same frozen exits.
 * PROVISIONAL = passed 2025 and 2026; 2016–2024 still running.
@@ -28,24 +28,24 @@ Plain summary first, details after. Paper results only; nothing was traded.
 | Confluence TA System [PRO Strategy + PF/WR] | (15.0, 15.0, None, 240) | 525 | 54% | 4,936 | 1.2 | NOT WORKING |
 | QUANTUM FLOW: Ultimate Trading System [PRO REBUILD] | (15.0, 7.5, None, 240) | 1397 | 63% | 4,930 | 1.09 | NOT WORKING |
 | Confluence TA System — Indicator | (10.0, 15.0, None, 240) | 387 | 50% | 4,227 | 1.25 | NOT WORKING |
+| v20 | (25.0, 10.0, None, 240) | 1240 | 60% | 3,730 | 1.06 | NOT WORKING |
 | My strategy | (10.0, 15.0, 3.0, 240) | 824 | 24% | 3,116 | 1.16 | NOT WORKING |
 | Liquidity Memory & Control — LMC v2 | (10.0, 15.0, None, 60) | 921 | 49% | 1,968 | 1.08 | NOT WORKING |
 | Station_FirstTouch_Research_v1 | (25.0, 15.0, None, 60) | 353 | 55% | 1,807 | 1.16 | NOT WORKING |
 | Chart Patterns & Trendlines | (25.0, 15.0, 5.0, 240) | 569 | 36% | 1,789 | 1.08 | NOT WORKING |
-| QF_MTF_v1 | (25.0, 15.0, 5.0, 240) | 51 | 41% | 1,718 | 2.83 | NOT WORKING |
 | QUANTUM FLOW v17.0 — GOLD MEMORY ENGINE | (25.0, 15.0, 5.0, 240) | 51 | 41% | 1,718 | 2.83 | NOT WORKING |
-| me | (25.0, 10.0, None, 240) | 514 | 60% | 1,713 | 1.07 | NOT WORKING |
+| QF_MTF_v1 | (25.0, 15.0, 5.0, 240) | 51 | 41% | 1,718 | 2.83 | NOT WORKING |
 | RSI Extremes Futures/Forex Fixed | (25.0, 10.0, None, 240) | 514 | 60% | 1,713 | 1.07 | NOT WORKING |
+| me | (25.0, 10.0, None, 240) | 514 | 60% | 1,713 | 1.07 | NOT WORKING |
 | THE_STATION_APPOINTMENT_v2 | (5.0, 10.0, None, 240) | 838 | 39% | 1,660 | 1.06 | NOT WORKING |
-| Market Physics Dashboard (Liquidity • Phases • Structure) | (15.0, 15.0, None, 240) | 315 | 50% | 1,603 | 1.11 | NOT WORKING |
 
 ## Your scalping rule on every script (2025)
 
 | Exit rule | Scripts | Profitable | Median net $ | Median win |
 |---|---|---|---|---|
-| (10.0, 15.0, None, 240) | 71.0 | 25.0 | -409 | 44% |
-| (10.0, 5.0, 3.0, 60) | 71.0 | 9.0 | -1,486 | 43% |
-| (25.0, 5.0, 3.0, 240) | 71.0 | 23.0 | -1,819 | 50% |
+| (10.0, 15.0, None, 240) | 74.0 | 25.0 | -497 | 44% |
+| (10.0, 5.0, 3.0, 60) | 74.0 | 9.0 | -1,644 | 43% |
+| (25.0, 5.0, 3.0, 240) | 74.0 | 23.0 | -1,890 | 50% |
 
 ## Scripts that passed 2025 → result on 2026
 
@@ -62,7 +62,7 @@ Plain summary first, details after. Paper results only; nothing was traded.
 
 ## Your original rule: stop $10, target $15 (1 MGC), every tested script
 
-71 scripts produced trades. Profitable in 2025: 25; in 2026: 9; in both years: 3. (Profit in both years is still not proof — about a quarter of zero-edge scripts would do that by chance.)
+75 scripts produced trades. Profitable in 2025: 25; in 2026: 9; in both years: 3. (Profit in both years is still not proof — about a quarter of zero-edge scripts would do that by chance.)
 
 | Script | 2025 trades | 2025 win | 2025 net $ | 2026 trades | 2026 win | 2026 net $ |
 |---|---|---|---|---|---|---|
@@ -75,17 +75,17 @@ Plain summary first, details after. Paper results only; nothing was traded.
 | APEX FLOW v1.0 — Best Possible System | 83 | 43% | 98 | 68 | 48% | 406 |
 | THE_STATION_APPOINTMENT_v2 | 752 | 45% | -1,540 | 644 | 42% | 306 |
 | Station_FirstTouch_Research_v1 | 334 | 44% | -409 | 292 | 44% | 233 |
-| THE_STATION_APPOINTMENT_AUDITED | 25 | 52% | 63 | 0 | nan% | 0 |
-| THE_STATION_ENGINE_v3 | 19 | 53% | 283 | 0 | nan% | 0 |
-| Volume-Price Intelligence for XAUUSD | 4 | 50% | 86 | 0 | nan% | 0 |
-| Gold Futures Strategy v6 | 1 | 100% | 146 | 0 | nan% | 0 |
-| Volume-Price Intelligence Pro - XAUUSD | 9 | 44% | -96 | 0 | nan% | 0 |
-| Volume-Price Intelligence for XAUUSD 1 | 4 | 50% | 86 | 0 | nan% | 0 |
-| dwdwd | 20 | 50% | -177 | 0 | nan% | 0 |
-| THE STATION ENGINE v3.0 | 19 | 53% | 283 | 0 | nan% | 0 |
-| QUANTUM FLOW ULTRA v7 — PROFESSIONAL EDGE | 1 | 0% | -104 | 0 | nan% | 0 |
 | STATION_v2_BASELINE_FIXED | 28 | 57% | 228 | 0 | nan% | 0 |
-| ICT Signal — 2022 Model / Silver Bullet / CISD | 2 | 100% | 194 | 0 | nan% | 0 |
+| Volume-Price Intelligence Pro - XAUUSD | 9 | 44% | -96 | 0 | nan% | 0 |
+| RSI Divergence Buy & Sell Zones (v6) | 6 | 33% | -266 | 0 | nan% | 0 |
+| THE STATION ENGINE v3.0 | 19 | 53% | 283 | 0 | nan% | 0 |
+| dwdwd | 20 | 50% | -177 | 0 | nan% | 0 |
+| Volume-Price Intelligence for XAUUSD | 4 | 50% | 86 | 0 | nan% | 0 |
+| Smart Money Concepts + Entry System 1 | 2 | 100% | 20 | 0 | nan% | 0 |
+| THE_STATION_APPOINTMENT_AUDITED | 25 | 52% | 63 | 0 | nan% | 0 |
+| QUANTUM FLOW ULTRA v7 — PROFESSIONAL EDGE | 1 | 0% | -104 | 0 | nan% | 0 |
+| Gold Futures Strategy v6 | 1 | 100% | 146 | 0 | nan% | 0 |
+| THE_STATION_ENGINE_v3 | 19 | 53% | 283 | 0 | nan% | 0 |
 
 (Full table: `docs/studies/study_007/owner_rule_10_15_all_scripts.csv`.)
 
