@@ -42,3 +42,20 @@ versions first). Each port is appended here before it is run.
   script; cost 0.35 points per round trip (MGC ≈ $3.50). Break-even win rate = (10 + 0.35) / 25 = 41.4%.
   Scripts with errors or no detectable signals are listed, not dropped. Promising scripts are then re-run on
   2016–2024 as an out-of-sample check before any conclusion.
+* **A2 (2026-10-03 ~05:00 local, before any exit-grid result is seen):** owner's scalping brief — risk ≤ $250 per trade
+  on 1 MGC (stop ≤ 25 points), quick profits (~5 points = $50), stop to break-even once in profit, few disciplined trades.
+  Exit grid applied to every script's entry signals (1-minute simulation, stop checked first, break-even stop active
+  from the bar AFTER the trigger, cost 0.35 pt):
+  stop ∈ {5, 10, 15, 25} pts · target ∈ {3, 5, 7.5, 10, 15} pts · break-even trigger ∈ {none, 3, 5} pts (< target) ·
+  time stop ∈ {60, 240} min. One position at a time per script.
+  **Selection is three-stage, no stage reuses the previous stage's data:**
+  1. DEVELOP = entries in 2025-01-01…2025-12-31. A (script, exit) cell qualifies if n ≥ 60, net > 0, profit factor ≥ 1.2,
+     bootstrap 95% CI of $/trade > 0, and ≥ 7 of 12 months positive. For each script keep at most its single best
+     qualifying cell (by DEVELOP CI-low of $/trade) → candidates.
+  2. VALIDATE = entries 2026-01-01…2026-09-25 with the frozen cell: n ≥ 30, net > 0, profit factor ≥ 1.1.
+     Candidates and VALIDATE results are frozen (hashed) before stage 3.
+  3. OUT-OF-SAMPLE = the script re-run unchanged in PineTS on 2016-01-01…2024-12-31, same frozen cell: net > 0,
+     profit factor ≥ 1.1, ≥ 5 of 9 years positive.
+  Only scripts passing all three are "WORKING". The final system combines them with one position at a time across the
+  whole system, ≤ $250 risk per trade, daily loss stop −$250, and is a PAPER-trading candidate only.
+  Everything else is classified NOT WORKING (with the stage it failed) or NOT TESTABLE (error / no signals).
