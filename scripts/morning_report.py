@@ -66,6 +66,30 @@ if len(oos):
     L.append("| Script | Trades | Win | Net $ | PF | Positive years | Passed |\n|---|---|---|---|---|---|---|")
     for r in oos.itertuples():
         L.append(f"| {r.name} | {r.oos_n} | {r.oos_win:.0%} | {r.oos_net_usd:,.0f} | {r.oos_pf} | {r.oos_pos_years} | {r.oos_pass} |")
+# owner's fixed rule (10 stop / 15 target, 4h max) on every tested script, 2025 and 2026 (pre-specified, no selection)
+rule = (10.0, 15.0, None, 240)
+rows = []
+for f in sorted(G.SIG.glob("*.json")):
+    sigs, tf, s_ = G.load_signals(f)
+    if s_.get("status") not in ("ok", "partial") or not sigs:
+        continue
+    P = G.build_paths(sigs, tf)
+    if P is None:
+        continue
+    a, _ = G.evaluate_cell(P, rule, *G.DEV)
+    b, _ = G.evaluate_cell(P, rule, *G.VAL)
+    nm = res.set_index("file").name.get(f.name, f.name)
+    rows.append((nm, a.get("n", 0), a.get("win"), a.get("net_usd", 0), b.get("n", 0), b.get("win"), b.get("net_usd", 0)))
+fx = pd.DataFrame(rows, columns=["name", "n25", "win25", "net25", "n26", "win26", "net26"]).sort_values("net26", ascending=False)
+fx.to_csv(G.OUT / "owner_rule_10_15_all_scripts.csv", index=False)
+both = int(((fx.net25 > 0) & (fx.net26 > 0)).sum())
+L.append(f"\n## Your original rule: stop $10, target $15 (1 MGC), every tested script\n")
+L.append(f"{len(fx)} scripts produced trades. Profitable in 2025: {int((fx.net25 > 0).sum())}; in 2026: {int((fx.net26 > 0).sum())}; "
+         f"in both years: {both}. (Profit in both years is still not proof — about a quarter of zero-edge scripts would do that by chance.)\n")
+L.append("| Script | 2025 trades | 2025 win | 2025 net $ | 2026 trades | 2026 win | 2026 net $ |\n|---|---|---|---|---|---|---|")
+for r in fx.head(20).itertuples():
+    L.append(f"| {r.name} | {r.n25} | {(r.win25 or 0):.0%} | {r.net25:,.0f} | {r.n26} | {(r.win26 or 0):.0%} | {r.net26:,.0f} |")
+L.append("\n(Full table: `docs/studies/study_007/owner_rule_10_15_all_scripts.csv`.)\n")
 L.append("\nFull per-script list: `docs/studies/study_007/ALL_SCRIPTS_CLASSIFIED.csv`.\n")
 out = ROOT / "docs" / "MORNING_REPORT_2026-10-03.md"
 out.write_text("\n".join(L))
