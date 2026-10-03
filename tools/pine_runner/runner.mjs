@@ -151,15 +151,21 @@ try {
     }
   }
   if (nl || ns) out.titles['__labels BUY/SELL__'] = { role: 'LONG/SHORT', n: nl + ns };
+  // strategy() fills: with process_orders_on_close the fill happens at the SIGNAL bar's close (entry_time = signal bar);
+  // otherwise at the next bar's open (signal bar = entry_time - one chart bar). Used only when the script draws no
+  // entry markers of its own, so a strategy can never add an earlier (look-ahead) timestamp to drawn signals.
   const st = res.strategy;
   const tfms = Number(chartTfArg) * 60000;
+  const onClose = /process_orders_on_close\s*=\s*true/.test(src);
   let nst = 0;
-  for (const tr of [...((st && st.closedtrades) || []), ...((st && st.opentrades) || [])]) {
-    if (!tr || !Number.isFinite(tr.entry_time) || !tr.size) continue;
-    (tr.size > 0 ? L : S).add(tr.entry_time - tfms);      // signal = bar before the fill bar
-    nst++;
+  if (L.size === 0 && S.size === 0) {
+    for (const tr of [...((st && st.closedtrades) || []), ...((st && st.opentrades) || [])]) {
+      if (!tr || !Number.isFinite(tr.entry_time) || !tr.size) continue;
+      (tr.size > 0 ? L : S).add(onClose ? tr.entry_time : tr.entry_time - tfms);
+      nst++;
+    }
   }
-  if (nst) out.titles['__strategy entries__'] = { role: 'LONG/SHORT', n: nst };
+  if (nst) out.titles['__strategy entries__'] = { role: 'LONG/SHORT', n: nst, fill: onClose ? 'on close' : 'next open' };
   out.long = [...L].sort((a, b) => a - b);
   out.short = [...S].sort((a, b) => a - b);
 } catch (e) {
