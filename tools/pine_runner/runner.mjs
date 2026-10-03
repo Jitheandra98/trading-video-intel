@@ -1,0 +1,137 @@
+// Run one owner Pine script unchanged on XAUUSD history and dump its buy/sell signals as JSON.
+// usage: node runner.mjs <script.pine> <chartTF minutes> <startISO> <endISO> <out.json>
+import { PineTS } from 'pinets';
+import fs from 'fs';
+
+const [, , scriptPath, chartTfArg, startIso, endIso, outPath] = process.argv;
+const buf = fs.readFileSync(new URL('./xau5m.f64', import.meta.url));
+const A = new Float64Array(buf.buffer, buf.byteOffset, buf.byteLength / 8);
+const N = A.length / 5;
+if (A[0] < 1e11) for (let i = 0; i < N; i++) A[i * 5] *= 1000;   // seconds -> ms
+
+function tfMinutes(tf) {
+  const s = String(tf).trim().toUpperCase();
+  if (s === '' ) return Number(chartTfArg);
+  let m;
+  if ((m = s.match(/^(\d+)$/))) return Number(m[1]);
+  if ((m = s.match(/^(\d+)M$/)) && !s.endsWith('MO')) return Number(m[1]);
+  if ((m = s.match(/^(\d+)H$/))) return Number(m[1]) * 60;
+  if ((m = s.match(/^(\d*)D$/))) return (Number(m[1]) || 1) * 1440;
+  if ((m = s.match(/^(\d*)W$/))) return (Number(m[1]) || 1) * 10080;
+  if ((m = s.match(/^(\d*)(MO|M)$/))) return (Number(m[1]) || 1) * 43200;
+  if ((m = s.match(/^(\d+)S$/))) return Math.max(1, Number(m[1]) / 60);
+  return Number(chartTfArg);
+}
+
+const cache = new Map();
+function bars(tfMin, sDate, eDate) {
+  const key = tfMin;
+  if (!cache.has(key)) {
+    const out = [];
+    const ms = tfMin * 60000;
+    let cur = null;
+    for (let i = 0; i < N; i++) {
+      const t = A[i * 5];
+      let b;
+      if (tfMin >= 10080) { const d = new Date(t); const day = (d.getUTCDay() + 6) % 7; b = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day); }
+      else if (tfMin >= 1440) { b = Math.floor(t / 86400000) * 86400000; }
+      else b = Math.floor(t / ms) * ms;
+      if (!cur || cur.openTime !== b) {
+        if (cur) out.push(cur);
+        cur = { openTime: b, open: A[i * 5 + 1], high: A[i * 5 + 2], low: A[i * 5 + 3], close: A[i * 5 + 4], volume: 1 };
+      } else {
+        cur.high = Math.max(cur.high, A[i * 5 + 2]); cur.low = Math.min(cur.low, A[i * 5 + 3]); cur.close = A[i * 5 + 4]; cur.volume += 1;
+      }
+    }
+    if (cur) out.push(cur);
+    const span = tfMin >= 10080 ? 7 * 86400000 : tfMin >= 1440 ? 86400000 : ms;
+    for (const k of out) {
+      k.closeTime = k.openTime + span; k.quoteAssetVolume = 0; k.numberOfTrades = 0;
+      k.takerBuyBaseAssetVolume = 0; k.takerBuyQuoteAssetVolume = 0; k.ignore = 0;
+    }
+    cache.set(key, out);
+  }
+  const all = cache.get(key);
+  return all.filter(k => (!sDate || k.openTime >= sDate) && (!eDate || k.openTime < eDate));
+}
+
+const provider = {
+  configure() {},
+  async getMarketData(tickerId, timeframe, limit, sDate, eDate) {
+    // higher timeframes get extra warm-up history before the window
+    const tfm = tfMinutes(timeframe);
+    const warm = tfm >= 1440 ? 400 * 86400000 : tfm >= 60 ? 120 * 86400000 : 0;
+    return bars(tfm, sDate ? sDate - warm : sDate, eDate);
+  },
+  async getSymbolInfo() {
+    return { current_contract: '', description: 'Gold / U.S. Dollar', isin: '', main_tickerid: 'OANDA:XAUUSD', prefix: 'OANDA',
+      root: 'XAUUSD', ticker: 'XAUUSD', tickerid: 'OANDA:XAUUSD', type: 'commodity', basecurrency: 'XAU', country: '',
+      currency: 'USD', timezone: 'Etc/UTC', employees: 0, industry: '', sector: '', shareholders: 0,
+      shares_outstanding_float: 0, shares_outstanding_total: 0, expiration_date: 0, session: '24x7', volumetype: 'base',
+      mincontract: 1, minmove: 1, mintick: 0.01, pointvalue: 1, pricescale: 100, recommendations_buy: 0,
+      recommendations_buy_strong: 0, recommendations_date: 0, recommendations_hold: 0, recommendations_sell: 0,
+      recommendations_sell_strong: 0, recommendations_total: 0, target_price_average: 0, target_price_date: 0,
+      target_price_estimates: 0, target_price_high: 0, target_price_low: 0, target_price_median: 0 };
+  },
+};
+
+const LONG = /\b(buy|long|bull|bullish|bul)\b|▲|🟢|\bB\b/i;
+const SHORT = /\b(sell|short|bear|bearish)\b|▼|🔴|\bS\b/i;
+const NOT_ENTRY = /(exit|close|tp\d?|take.?profit|target|\bsl\b|stop|pre[- ]?signal|\bpre\b|warn|hit|invalid|cancel|cooldown|radar|approach|watch|setup forming|zone only|journal|ghost|label|text|bg|background|fill|candle colou?r)/i;
+
+const t0 = Date.now();
+const out = { script: scriptPath, chart_tf: Number(chartTfArg), start: startIso, end: endIso, status: 'ok', error: null,
+  titles: {}, long: [], short: [], strategy_trades: [], ms: 0 };
+try {
+  const src = fs.readFileSync(scriptPath, 'utf8').replace(/max_labels_count\s*=\s*\d+/g, 'max_labels_count = 100000');
+  const pt = new PineTS(provider, 'XAUUSD', String(chartTfArg), undefined, Date.parse(startIso), Date.parse(endIso));
+  const res = await pt.run(src);
+  const plots = res.plots || {};
+  const L = new Set(), S = new Set();
+  for (const [title, p] of Object.entries(plots)) {
+    if (title.startsWith('__')) continue;
+    const d = p.data || [];
+    const shape = d.find(x => x && x.options && (x.options.shape || x.options.char || x.options.location));
+    if (!shape) continue;                                      // only plotshape / plotchar series are signals
+    const isL = LONG.test(title) && !SHORT.test(title), isS = SHORT.test(title) && !LONG.test(title);
+    const role = NOT_ENTRY.test(title) ? 'ignored (exit/info)' : isL ? 'LONG' : isS ? 'SHORT' : 'ignored (no side)';
+    const hits = d.filter(x => x && x.value !== null && x.value !== undefined && x.value !== false && !(typeof x.value === 'number' && Number.isNaN(x.value)));
+    out.titles[title] = { role, n: hits.length };
+    if (role === 'LONG') hits.forEach(x => L.add(x.time));
+    if (role === 'SHORT') hits.forEach(x => S.add(x.time));
+  }
+  // labels with BUY / SELL text (scripts that mark entries with label.new); final snapshot incl. deleted ones
+  const md = res.marketData || [];
+  const labels = (plots['__labels__'] && plots['__labels__'].data) || [];
+  let nl = 0, ns = 0;
+  const EXITLBL = /(journal|stop|delivered|\btime\b|exit|close|\btp\d?\b|hit|✔|✖|✘|invalid|cancel|radar|\bR\s*$)/i;
+  for (const x of labels) {
+    const items = Array.isArray(x.value) ? x.value : [x.value];
+    for (const lb of items) {
+      if (!lb || typeof lb !== 'object') continue;
+      const first = String(lb.text ?? '').split('\n')[0];
+      if (!first || EXITLBL.test(first)) continue;
+      const isL = /\b(BUY|LONG)\b/i.test(first), isS = /\b(SELL|SHORT)\b/i.test(first);
+      if (isL === isS) continue;
+      let tm = null;
+      if (lb.xloc === 'bt') tm = lb.x;
+      else if (Number.isFinite(lb.x) && md[lb.x]) tm = md[lb.x].openTime;
+      if (tm == null) continue;
+      if (isL) { L.add(tm); nl++; } else { S.add(tm); ns++; }
+    }
+  }
+  if (nl || ns) out.titles['__labels BUY/SELL__'] = { role: 'LONG/SHORT', n: nl + ns };
+  const st = res.strategy;
+  if (st && Array.isArray(st.closedtrades)) {
+    out.strategy_trades = st.closedtrades.slice(0, 200000).map(tr => ({ dir: tr.direction ?? tr.dir, entry_time: tr.entry_time, entry_price: tr.entry_price }));
+  }
+  out.long = [...L].sort((a, b) => a - b);
+  out.short = [...S].sort((a, b) => a - b);
+} catch (e) {
+  out.status = 'error';
+  out.error = String(e && e.message ? e.message : e).slice(0, 300);
+}
+out.ms = Date.now() - t0;
+fs.writeFileSync(outPath, JSON.stringify(out));
+console.log(JSON.stringify({ script: scriptPath.split('/').pop(), status: out.status, error: out.error, long: out.long.length, short: out.short.length, ms: out.ms, titles: out.titles }).slice(0, 900));
+process.exit(0);

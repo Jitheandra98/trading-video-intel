@@ -32,3 +32,13 @@ versions first). Each port is appended here before it is run.
 
 ## Amendments
 (none)
+* **A1 (2026-10-03, before any phase-2 result):** owner's instruction — evaluate EVERY script with one fixed exit rule:
+  stop 10 points ($10 in gold price) and take-profit 15 points from the entry. Scripts run unchanged in PineTS
+  (open-source Pine runtime, `tools/pine_runner/`) on XAUUSD 15m (30m for Station/Constitution scripts), window
+  2025-01-01…2026-09-25 (the owner's trading period plus the 8 months before it). Only drawing retention
+  (`max_labels_count`) is raised so labels are not discarded. Entry signals = plotshape/plotchar titles naming
+  buy/long/bull or sell/short/bear (exit/TP/SL/pre/radar/journal titles excluded) and labels whose first line says
+  BUY/SELL. Entry at the next bar's open; exits simulated on 1-minute bars, stop first; one position at a time per
+  script; cost 0.35 points per round trip (MGC ≈ $3.50). Break-even win rate = (10 + 0.35) / 25 = 41.4%.
+  Scripts with errors or no detectable signals are listed, not dropped. Promising scripts are then re-run on
+  2016–2024 as an out-of-sample check before any conclusion.
