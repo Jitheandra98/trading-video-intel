@@ -19,7 +19,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data" / "tradingview" / "sources"
 RUNNER = Path(__file__).with_name("runner.mjs")
-WORKERS = 6
+WORKERS = int(__import__("os").environ.get("PINE_WORKERS", "3"))
 WARM = pd.Timedelta(days=30)
 
 
