@@ -1,6 +1,6 @@
 // Run one owner Pine script unchanged on XAUUSD history and dump its buy/sell signals as JSON.
 // usage: node runner.mjs <script.pine> <chartTF minutes> <startISO> <endISO> <out.json>
-import { PineTS } from 'pinets';
+import { PineTS, Indicator } from 'pinets';
 import fs from 'fs';
 
 process.on('SIGINT', () => process.exit(130));
@@ -147,7 +147,11 @@ try {
     ? new PineTS(bars(tfMinutes(chartTfArg), Date.parse(startIso), Date.parse(endIso)).map(k => ({ ...k })))
     : new PineTS(provider, 'XAUUSD', String(chartTfArg), undefined, Date.parse(startIso), Date.parse(endIso));
   out.mode = isStrategy ? 'candles' : 'provider';
-  const res = await pt.run(src);
+  const ind = new Indicator(src);
+  for (const k of ['max_labels_count', 'max_lines_count', 'max_boxes_count']) {
+    try { ind.prop[k] = 100000; } catch (e) { patches.push(`prop ${k} not settable: ${String(e.message || e).slice(0, 60)}`); }
+  }
+  const res = await pt.run(ind);
   const plots = res.plots || {};
   const L = new Set(), S = new Set();
   for (const [title, p] of Object.entries(plots)) {
