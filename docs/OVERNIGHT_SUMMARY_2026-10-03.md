@@ -5,9 +5,11 @@
   through an open-source Pine engine), then judged every one the honest way: settings chosen on 2025, confirmed on
   2026, confirmed again on 2016–2024.
 * **No script has passed all three checks so far.** Nothing is ready for real money. That is the true answer, not a
-  failure of effort. Status at 12:00: of 331 unique scripts, **74 ran and did not work**, **122 are not testable**
-  (no buy/sell markers in the code, need data we don't have, or the Pine engine can't run them), and **135 are still
-  running** — mostly near-copies of Quantum Flow versions already scored; the batch keeps going and the report refreshes.
+  failure of effort. **Final status (batch finished):** of 331 unique scripts, **184 ran and did not work** and
+  **147 are not testable** (no buy/sell markers in the code, need data we don't have, the Pine engine can't run them,
+  or — for a few 3,000-line Quantum Flow versions — they need more memory than this Mac has). **0 passed.**
+* Ten scripts made money in 2025 with their best exits. Nine of them — mostly Quantum Flow v8.2–v11 — lost money in
+  2026 with the same exits. The tenth (Elite Confluence Trader) also made money in 2026 but lost $10,358 over 2016–2024.
 * I found and fixed **a bug in my own test** that made one script (Confluence TA System PRO) look like it made
   +$10,000/year. After the fix it loses money in 2026 and in 2016–2024. I'm telling you because the same kind of
   one-bar timing mistake can fool anyone — including TradingView strategy reports — and it's why I check everything twice.
