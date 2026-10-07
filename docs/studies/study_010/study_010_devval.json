@@ -1,0 +1,146 @@
+{
+ "2R|A_nested_same": {
+  "dev": {
+   "n": 791,
+   "mean_r": 0.018,
+   "ci_low": -0.0647,
+   "ci_high": 0.1026,
+   "win": 0.435,
+   "usd_per_trade": 0.64,
+   "net_usd": 510.0,
+   "long_r": 0.074,
+   "short_r": -0.026
+  },
+  "val": {
+   "n": 360,
+   "mean_r": -0.05,
+   "ci_low": -0.1816,
+   "ci_high": 0.08,
+   "win": 0.411,
+   "usd_per_trade": -1.23,
+   "net_usd": -444.0,
+   "long_r": 0.057,
+   "short_r": -0.124
+  }
+ },
+ "2R|B_no_4h": {
+  "dev": {
+   "n": 2182,
+   "mean_r": -0.133,
+   "ci_low": -0.1914,
+   "ci_high": -0.0746,
+   "win": 0.373,
+   "usd_per_trade": -3.79,
+   "net_usd": -8273.0,
+   "long_r": -0.127,
+   "short_r": -0.14
+  },
+  "val": {
+   "n": 766,
+   "mean_r": -0.107,
+   "ci_low": -0.205,
+   "ci_high": -0.0044,
+   "win": 0.366,
+   "usd_per_trade": -3.1,
+   "net_usd": -2375.0,
+   "long_r": -0.166,
+   "short_r": -0.048
+  }
+ },
+ "2R|C_inside_opposite": {
+  "dev": {
+   "n": 519,
+   "mean_r": -0.147,
+   "ci_low": -0.2674,
+   "ci_high": -0.0323,
+   "win": 0.362,
+   "usd_per_trade": -4.73,
+   "net_usd": -2457.0,
+   "long_r": -0.134,
+   "short_r": -0.169
+  },
+  "val": {
+   "n": 199,
+   "mean_r": -0.216,
+   "ci_low": -0.3946,
+   "ci_high": -0.0328,
+   "win": 0.317,
+   "usd_per_trade": -11.27,
+   "net_usd": -2243.0,
+   "long_r": -0.296,
+   "short_r": -0.013
+  }
+ },
+ "10/15|A_nested_same": {
+  "dev": {
+   "n": 758,
+   "mean_r": 0.047,
+   "ci_low": -0.014,
+   "ci_high": 0.1125,
+   "win": 0.493,
+   "usd_per_trade": 4.66,
+   "net_usd": 3530.0,
+   "long_r": 0.111,
+   "short_r": -0.003
+  },
+  "val": {
+   "n": 322,
+   "mean_r": -0.071,
+   "ci_low": -0.1769,
+   "ci_high": 0.0411,
+   "win": 0.441,
+   "usd_per_trade": -7.07,
+   "net_usd": -2277.0,
+   "long_r": 0.041,
+   "short_r": -0.151
+  }
+ },
+ "10/15|B_no_4h": {
+  "dev": {
+   "n": 1691,
+   "mean_r": -0.018,
+   "ci_low": -0.0616,
+   "ci_high": 0.0214,
+   "win": 0.462,
+   "usd_per_trade": -1.82,
+   "net_usd": -3073.0,
+   "long_r": 0.013,
+   "short_r": -0.049
+  },
+  "val": {
+   "n": 599,
+   "mean_r": -0.066,
+   "ci_low": -0.1469,
+   "ci_high": 0.0112,
+   "win": 0.446,
+   "usd_per_trade": -6.63,
+   "net_usd": -3971.0,
+   "long_r": -0.113,
+   "short_r": -0.018
+  }
+ },
+ "10/15|C_inside_opposite": {
+  "dev": {
+   "n": 480,
+   "mean_r": -0.044,
+   "ci_low": -0.1251,
+   "ci_high": 0.0357,
+   "win": 0.435,
+   "usd_per_trade": -4.45,
+   "net_usd": -2135.0,
+   "long_r": 0.007,
+   "short_r": -0.127
+  },
+  "val": {
+   "n": 180,
+   "mean_r": -0.03,
+   "ci_low": -0.1774,
+   "ci_high": 0.1231,
+   "win": 0.444,
+   "usd_per_trade": -3.01,
+   "net_usd": -542.0,
+   "long_r": -0.013,
+   "short_r": -0.071
+  }
+ }
+}
