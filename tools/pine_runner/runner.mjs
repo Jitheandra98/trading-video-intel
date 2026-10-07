@@ -184,6 +184,7 @@ try {
       else if (Number.isFinite(lb.x) && md[lb.x]) tm = md[lb.x].openTime;
       if (tm == null) continue;
       if (isL) { L.add(tm); nl++; } else { S.add(tm); ns++; }
+      (out.label_signals ||= []).push({ t: tm, dir: isL ? 1 : -1, tag: first.replace(/[^A-Za-z0-9 ()★\-]/g, '').trim().slice(0, 40) });
     }
   }
   if (nl || ns) out.titles['__labels BUY/SELL__'] = { role: 'LONG/SHORT', n: nl + ns };

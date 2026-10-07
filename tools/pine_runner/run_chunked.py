@@ -25,6 +25,8 @@ STEP = __import__("os").environ.get("PINE_STEP", "M")   # M = monthly chunks, Q 
 
 
 def chart_tf(name: str) -> int:
+    if __import__("os").environ.get("PINE_TF"):
+        return int(__import__("os").environ["PINE_TF"])
     return 30 if re.search(r"station|appointment|constitution|\bCE.?1\b", name, re.I) else 15
 
 
@@ -52,6 +54,7 @@ def run_chunk(file: str, tf: int, ms: pd.Timestamp, me: pd.Timestamp, cdir: Path
     lo, hi = int(ms.tz_localize("UTC").value // 10**6), int(me.tz_localize("UTC").value // 10**6)
     r["long"] = [t for t in r.get("long", []) if lo <= t < hi]
     r["short"] = [t for t in r.get("short", []) if lo <= t < hi]
+    r["label_signals"] = [x for x in r.get("label_signals", []) if lo <= x["t"] < hi]
     out.write_text(json.dumps(r))
     tmp.unlink(missing_ok=True)
     return r
@@ -69,7 +72,8 @@ def merge(file: str, tf: int, cdir: Path, out_dir: Path, n_chunks: int) -> None:
             titles.setdefault(k, {"role": v["role"], "n": 0})["n"] += v["n"]
     res = {"script": file, "status": "ok" if ok and not errs else ("partial" if ok else "error"),
            "error": (errs[0] or "")[:300] if errs else None, "chart_tf": tf, "chunks": len(parts), "chunks_ok": len(ok),
-           "titles": titles, "long": sorted({t for p in ok for t in p["long"]}), "short": sorted({t for p in ok for t in p["short"]})}
+           "titles": titles, "long": sorted({t for p in ok for t in p["long"]}), "short": sorted({t for p in ok for t in p["short"]}),
+           "label_signals": sorted((x for p in ok for x in p.get("label_signals", [])), key=lambda x: x["t"])}
     (out_dir / file.replace(".pine", ".json")).write_text(json.dumps(res))
 
 
