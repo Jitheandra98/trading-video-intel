@@ -184,3 +184,47 @@ def period_stats(sim: Sim, mask: np.ndarray, cost: float) -> dict[str, np.ndarra
         pf = np.where(losses > 0, wins / losses, np.nan)
     return {"n": np.full(D, m), "net_r": mean, "gross_r": gross_r.mean(1), "sd_r": sd, "t": t,
             "win": (net > 0).mean(1), "tgt": (code == 1).mean(1), "pf": pf, "usd": net.mean(1) * USD_PER_POINT}
+
+
+def twin_replicates(df: pd.DataFrame, atr: np.ndarray, tr: Trades, *, horizon: int, B: int = 100, seed: int = 7,
+                    days: int = 30, max_end_ns: int | None = None) -> list[Trades]:
+    """B independent random-time twin sets (same direction, same New York clock time, another day within ±`days`).
+    Used for a replicate placebo p-value: p = (1 + #{twin set mean >= rule mean}) / (B + 1)."""
+    if not len(tr):
+        return []
+    n = len(df)
+    tns = _ns(df.index)
+    et = df.index.tz_convert("America/New_York")
+    key = et.hour.to_numpy() * 60 + et.minute.to_numpy()
+    order = np.argsort(key, kind="stable")               # by clock time, then by time
+    ks = key[order]
+    tsorted = tns[order]
+    o = df["open"].to_numpy()
+    win = np.int64(days) * 86_400 * 1_000_000_000
+    T = len(tr)
+    lo = np.empty(T, dtype=np.int64)
+    hi = np.empty(T, dtype=np.int64)
+    own = np.empty(T, dtype=np.int64)
+    for i, b in enumerate(tr.start):
+        a, z = np.searchsorted(ks, key[b]), np.searchsorted(ks, key[b], side="right")
+        seg = tsorted[a:z]
+        lo[i] = a + np.searchsorted(seg, tns[b] - win)
+        hi[i] = a + np.searchsorted(seg, tns[b] + win, side="right")
+        own[i] = a + np.searchsorted(seg, tns[b])
+    m = hi - lo - 1                                       # candidates excluding the trade's own bar
+    ok = m > 0
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(B):
+        r = lo + (rng.random(T) * np.maximum(m, 1)).astype(np.int64)
+        r = np.where(r >= own, r + 1, r)
+        s = order[np.minimum(r, len(order) - 1)]
+        good = ok & (s > 15) & (s + horizon < n)
+        if max_end_ns is not None:
+            good &= tns[np.minimum(s + horizon, n - 1)] < max_end_ns
+        s = s[good]
+        nan = np.full(len(s), np.nan)
+        out.append(Trades(start=s, ep=o[s].astype(float), d=tr.d[good].copy(), atr=atr[s - 1].astype(float),
+                          limit=np.zeros(len(s), dtype=bool), t_entry=tns[s], t_end=tns[np.minimum(s + horizon, n - 1)],
+                          own_net_r=nan, own_net_pts=nan))
+    return out

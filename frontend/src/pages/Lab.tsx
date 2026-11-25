@@ -38,8 +38,9 @@ const ROWS: [string, (s: Json, p: Json) => string][] = [
   ["Trades", (s) => String(s.n ?? 0)],
   ["Net result", (s) => usd0(s.net_usd)],
   ["Average per trade", (s, p) => `${usd(s.avg_trade_usd)}${p?.ci_trade?.low != null ? `  (95%: ${usd(p.ci_trade.low)} … ${usd(p.ci_trade.high)})` : ""}`],
-  ["Random-time twins, same exits", (_, p) => `${usd(p?.twins?.avg_trade_usd)} per trade${p?.placebo?.p != null ? ` · rule ${p.placebo.diff >= 0 ? "better" : "worse"} by ${money(Math.abs(p.placebo.diff), 2)} (p ${num(p.placebo.p)})` : ""}`],
-  ["Win rate", (s) => fmtPct(s.win_rate, 0)],
+  ["Random-time twins, same exits", (_, p) => p?.placebo?.p == null ? "—" : `${usd(p.placebo.twin_mean)} per trade over ${p.placebo.B} random sets · rule ${p.placebo.diff >= 0 ? "better" : "worse"} by ${money(Math.abs(p.placebo.diff), 2)} (p ${num(p.placebo.p)})`],
+  ["Win rate (needed to break even)", (s) => `${fmtPct(s.win_rate, 0)}${s.breakeven_win_rate != null ? ` (need ${fmtPct(s.breakeven_win_rate, 1)})` : ""}`],
+  ["Before costs, per trade", (s) => usd(s.gross_avg_usd)],
   ["Profit factor", (s) => num(s.profit_factor)],
   ["Average win / loss", (s) => `${usd(s.avg_win_usd)} / ${usd(s.avg_loss_usd)}`],
   ["Max drawdown", (s) => money(s.max_drawdown_usd && -s.max_drawdown_usd)],
@@ -48,6 +49,7 @@ const ROWS: [string, (s: Json, p: Json) => string][] = [
   ["Sharpe (daily, yearly scale)", (s) => num(s.sharpe_daily_ann)],
   ["Costs paid", (s) => `${money(s.cost_usd)} (${money(s.avg_cost_usd, 2)} a trade, ${fmtPct(s.cost_share_of_stop, 0)} of the stop)`],
   ["Exits: target / stop / time", (s) => `${s.outcomes?.target ?? 0} / ${s.outcomes?.stop ?? 0} / ${s.outcomes?.time ?? 0}`],
+  ["Stop + target in the same bar · stops gapped", (s) => `${fmtPct(s.ambiguous_share, 1)} · ${fmtPct(s.gap_share, 1)} (worst loss ${num(s.worst_loss_vs_stop, 1)}× the stop)`],
   ["Trades per month", (s) => num(s.trades_per_month, 1)],
 ];
 
@@ -59,7 +61,7 @@ function RunResult({ r }: { r: Json }) {
     <>
       <Advice advice={r.advice} />
       <div className="card">
-        <h2>Results in dollars <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>· {r.exit.contracts} × {r.instrument.symbol} · stop {money(r.exit.stop_usd)} · target {r.exit.target_usd ? money(r.exit.target_usd) : "none"} · time stop {r.exit.time_stop_bars} bars</span></h2>
+        <h2>Results in dollars <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>· {r.exit.contracts} × {r.instrument.symbol} · stop {money(r.exit.stop_usd)} · target {r.exit.target_usd ? money(r.exit.target_usd) : "none"} · time stop {r.exit.time_stop_bars} bars · exits walked on {r.dataset.execution}</span></h2>
         <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{r.rule.label} · {r.rule.description}</div>
         {r.holdout_note && <div className="notice">{r.holdout_note}</div>}
         <div className="table-wrap"><table>
@@ -83,6 +85,7 @@ function RunResult({ r }: { r: Json }) {
           <div className="tiles">
             <div className="tile"><div className="v">{fmtPct(rn.p_half, 0)}</div><div className="l">chance a {money(r.rules.account_usd)} account halves within a year</div></div>
             <div className="tile"><div className="v">{fmtPct(rn.p_zero, 0)}</div><div className="l">chance it is wiped out</div></div>
+            <div className="tile"><div className="v">{fmtPct(mc.ruin_1y_zero_edge?.p_half, 0)}</div><div className="l">chance it halves if the real edge is zero (costs still paid)</div></div>
             <div className="tile"><div className="v">{money(rn.median_end)}</div><div className="l">median account after a year (5%: {money(rn.p5_end)}, 95%: {money(rn.p95_end)})</div></div>
             <div className="tile"><div className="v">{money(sd.p95 && -sd.p95)}</div><div className="l">bad-case drawdown (95%) if the same trades came in another order; actual {money(sd.observed && -sd.observed)}</div></div>
           </div>
@@ -94,11 +97,10 @@ function RunResult({ r }: { r: Json }) {
             <tbody>{r.stress.map((s: Json) => <tr key={s.test}><td>{s.test}</td><td className="num">{s.n}</td><td className="num">{usd(s.avg_trade_usd)}</td><td className="num">{num(s.profit_factor)}</td></tr>)}</tbody></table></div>
         <div className="card"><h3>Counting every try</h3>
           <div className="kv">
-            <div>tests run in the lab</div><div>{sel.n_trials_used} <span className="muted">(this rule: {sel.rule_trials + 1})</span></div>
-            <div>earlier variants (ledger)</div><div>~{sel.ledger_prior_trials.toLocaleString()} on the same gold history</div>
-            <div>develop Sharpe is real</div><div>{fmtPct(dsr.psr, 0)} before counting tries · <b>{fmtPct(dsr.dsr, 0)}</b> after lab tries · {fmtPct(dsr.dsr_with_ledger, 0)} with the ledger</div>
+            <div>variants tried on this {sel.family} history</div><div>{(dsr.n_trials ?? sel.n_trials_used).toLocaleString()} <span className="muted">(lab {sel.lab_trials + 1}, earlier studies ~{sel.ledger_prior_trials.toLocaleString()}; this rule {sel.rule_trials + 1})</span></div>
+            <div>beats the luckiest of those tries</div><div><b>{fmtPct(dsr.dsr, 0)}</b> confidence <span className="muted">(95% needed · {fmtPct(dsr.psr, 0)} if it were the only try · {fmtPct(dsr.dsr_lab_only, 0)} counting lab tests only)</span></div>
             <div>days needed to prove it</div><div>{dsr.min_track_record_days == null || !isFinite(dsr.min_track_record_days) ? "never at this Sharpe" : `${Math.round(dsr.min_track_record_days).toLocaleString()} trading days`}</div>
-            <div>holdout opened before</div><div>{sel.holdout_opened_before} time(s) for this rule</div>
+            <div>holdout already seen</div><div>{sel.holdout_opened_before} time(s) for this rule or hypothesis</div>
           </div>
           <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>Deflated Sharpe ratio (Bailey &amp; López de Prado): the more variants are tried, the higher the bar.</div></div>
       </div>
@@ -117,7 +119,8 @@ function MapResult({ m }: { m: Json }) {
       <Advice advice={m.advice} />
       <div className="card">
         <h2>Exit map: average $ per trade after costs</h2>
-        <div className="muted" style={{ fontSize: 12 }}>{m.rule.label} · {m.rule.description} · {m.signals} signals · {m.contracts} × {m.instrument.symbol}</div>
+        <div className="muted" style={{ fontSize: 12 }}>{m.rule.label} · {m.rule.description} · {m.signals} signals · {m.contracts} × {m.instrument.symbol} · exits walked on {m.dataset.execution}</div>
+        {o.luck_line_dev != null && <div style={{ fontSize: 13, marginTop: 6 }}>Luck line: the best cell for <b>random-time entries</b> with the same exits made <b>{usd(o.luck_line_dev)}</b> a trade on {m.periods[0].label}. Cells below that are not better than luck.</div>}
         <div className="filters" style={{ marginTop: 8 }}>{m.periods.map((p: Json) => <button key={p.key} className={per === p.key ? "primary" : ""} onClick={() => setPer(p.key)}>{p.label}</button>)}</div>
         <HeatTable rows={S} cols={T} value={(i, j) => cell(i, j)[per].avg_trade_usd} highlight={[bi, bj]}
           sub={(i, j) => { const c = cell(i, j)[per]; return `${c.n} tr · ${fmtPct(c.win_rate, 0)} · twin ${usd(c.twin_avg_trade_usd)}`; }}
@@ -129,7 +132,7 @@ function MapResult({ m }: { m: Json }) {
           <div className="kv">
             <div>Probability the best exit is a fluke (PBO)</div><div><b>{fmtPct(o.pbo?.pbo, 0)}</b> <span className="muted">over {o.pbo?.n_splits ?? 0} month splits</span></div>
             <div>Any exit better than no trading? (SPA)</div><div>p = <b>{num(o.spa_dev?.p_spa)}</b> <span className="muted">(Reality Check p = {num(o.spa_dev?.p_rc)})</span></div>
-            <div>Best exit's develop Sharpe is real</div><div>{fmtPct(o.deflated_sharpe_best_dev?.dsr, 0)} after counting tries</div>
+            <div>Best exit beats the luckiest of all tries</div><div>{fmtPct(o.deflated_sharpe_best_dev?.dsr, 0)} confidence <span className="muted">({(o.deflated_sharpe_best_dev?.n_trials ?? 0).toLocaleString()} tries counted)</span></div>
             <div>Exits profitable in both periods</div><div>{fmtPct(o.share_cells_both_positive, 0)}</div>
           </div></div>
         <div className="card"><h3>Walk-forward: re-pick the best exit every year</h3>
@@ -143,12 +146,109 @@ function MapResult({ m }: { m: Json }) {
   );
 }
 
+
+const STATUS_COLOR: Record<string, string> = { passes: "var(--good)", unproven: "var(--warn)", fails: "var(--bad)", "no trades": "var(--text-muted)" };
+
+/** Test every hypothesis (every runnable version) with one dollar exit; ranked leaderboard with luck checks. */
+function BatchPanel({ datasets }: { datasets: Json[] }) {
+  const preferred = datasets.find((d) => d.symbol === "XAUUSD" && d.timeframe === "1h" && d.rows > 50000) ?? datasets[0];
+  const [dataset, setDataset] = useState("");
+  const [stop, setStop] = useState("150"), [target, setTarget] = useState("300"), [time, setTime] = useState("48"), [contracts, setContracts] = useState("1");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [job, setJob] = useState<Json>(null);
+  const [res, setRes] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [status, setStatus] = useState("all");
+  const [q, setQ] = useState("");
+  const [showAll, setShowAll] = useState(false);
+  const { data: past } = useApi<Json[]>("/api/lab/runs?kind=batch&limit=10", [jobId, res?.run_id]);
+
+  useEffect(() => {
+    if (!jobId) return;
+    const t = setInterval(async () => {
+      try {
+        const j = await api.get(`/api/lab/jobs/${jobId}`);
+        setJob(j);
+        if (j.state === "done") { clearInterval(t); setRes(await api.get(`/api/lab/batch/${j.run_id}`)); setJobId(null); }
+        if (j.state === "error") { clearInterval(t); setErr(j.error); setJobId(null); }
+      } catch (e: Json) { clearInterval(t); setErr(e.message); setJobId(null); }
+    }, 2000);
+    return () => clearInterval(t);
+  }, [jobId]);
+
+  async function start() {
+    setErr(null); setRes(null); setJob(null);
+    try {
+      const r = await api.post("/api/lab/batch", { dataset_id: dataset || preferred?.id, stop_usd: Number(stop),
+        target_usd: target === "" ? null : Number(target), time_stop_bars: Number(time), contracts: Number(contracts) });
+      setJobId(r.job_id);
+    } catch (e: Json) { setErr(e.message); }
+  }
+  const rows: Json[] = (res?.rows ?? []).filter((r: Json) => (status === "all" || r.status === status) &&
+    (!q || `${r.title} ${r.description}`.toLowerCase().includes(q.toLowerCase())));
+  const shown = showAll ? rows : rows.slice(0, 100);
+  const cellUsd = (p: Json) => p?.n ? <>{usd(p.avg_trade_usd)} <span className="muted">· {p.n}</span></> : <span className="muted">—</span>;
+
+  return (
+    <>
+      <div className="card">
+        <h2>Test every hypothesis</h2>
+        <p className="muted" style={{ marginTop: 0 }}>Runs every hypothesis — faithful, approximate, and both long and short when the source gave no direction —
+          with the same dollar stop and target. Each rule is compared with random-time entries that get the same exits, and the
+          significance bar rises with the number of rules tested. The protected holdout (July 2023 →) is not read.</p>
+        <div className="filters">
+          <label>Data<select value={dataset || preferred?.id || ""} onChange={(e) => setDataset(e.target.value)}>
+            {datasets.map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows.toLocaleString()} bars</option>)}</select></label>
+          <label>Stop $<input type="number" value={stop} onChange={(e) => setStop(e.target.value)} style={{ width: 90 }} /></label>
+          <label>Target $ (blank = none)<input type="number" value={target} onChange={(e) => setTarget(e.target.value)} style={{ width: 100 }} /></label>
+          <label>Time stop (bars)<input type="number" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 80 }} /></label>
+          <label>Contracts<input type="number" value={contracts} onChange={(e) => setContracts(e.target.value)} style={{ width: 70 }} /></label>
+          <button className="primary" disabled={!!jobId} onClick={start}>{jobId ? "Testing…" : "Test every hypothesis"}</button>
+        </div>
+        {job && job.state !== "done" && <div>
+          <div style={{ background: "var(--surface-2)", borderRadius: 4, height: 10, maxWidth: 480 }}>
+            <div style={{ width: `${job.total ? (100 * job.done) / job.total : 3}%`, height: "100%", borderRadius: 4, background: "var(--accent)" }} /></div>
+          <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{job.total ? `${job.done} of ${job.total} rules` : "starting…"} — the first run on a dataset builds the signal cache (1h ≈ 3 min, 15m ≈ 20 min); later runs reuse it.</div>
+        </div>}
+        <Err e={err} />
+        {past && past.length > 0 && !res && <div className="muted" style={{ fontSize: 12.5 }}>Earlier runs: {past.map((p) =>
+          <button key={p.id} style={{ marginLeft: 6 }} onClick={async () => setRes(await api.get(`/api/lab/batch/${p.id}`))}>
+            {p.created_at.slice(0, 16).replace("T", " ")} · stop {money(p.params.exit.stop_usd)} / {p.params.exit.target_usd ? money(p.params.exit.target_usd) : "no target"}</button>)}</div>}
+      </div>
+      {res && <div className="card">
+        <h2>Leaderboard <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>· {res.n_rules} rules · {res.dataset.symbol} {res.dataset.timeframe} · stop {money(res.exit.stop_usd)} · target {res.exit.target_usd ? money(res.exit.target_usd) : "none"} · {res.exit.contracts} × {res.instrument.symbol}</span></h2>
+        <div className="tiles">
+          {(["passes", "unproven", "fails", "no trades"] as const).map((k) => <div key={k} className="tile" style={{ cursor: "pointer", outline: status === k ? "1px solid var(--accent)" : "none" }}
+            onClick={() => setStatus(status === k ? "all" : k)}><div className="v" style={{ color: STATUS_COLOR[k] }}>{res.counts[k] ?? 0}</div><div className="l">{k}</div></div>)}
+        </div>
+        <div className="filters"><input placeholder="search rules…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <span className="muted" style={{ fontSize: 12 }}>Sorted by the worse of the two periods (average $ per trade). Click a tile to filter by status.</span></div>
+        <div className="table-wrap"><table>
+          <thead><tr><th>#</th><th>Rule</th><th className="num">{res.periods.dev}<br />avg $ · trades</th><th className="num">{res.periods.val}<br />avg $ · trades</th>
+            <th className="num">vs random times<br />develop · validate</th><th>Status</th></tr></thead>
+          <tbody>{shown.map((r: Json, i: number) => <tr key={`${r.spec_hash}`}>
+            <td className="muted">{i + 1}</td>
+            <td style={{ maxWidth: 420 }}><Link to={`/lab?hypothesis=${r.hypothesis_id}&variant=${r.variant}`}>{r.title.slice(0, 90)}</Link>
+              <div className="muted" style={{ fontSize: 11.5 }}>{r.label}{r.also ? ` · same rule in ${r.also} more hypotheses` : ""}</div></td>
+            <td className="num">{cellUsd(r.dev)}</td><td className="num">{cellUsd(r.val)}</td>
+            <td className="num">{usd(r.dev.vs_twin_usd)} · {usd(r.val.vs_twin_usd)}</td>
+            <td><span style={{ color: STATUS_COLOR[r.status], fontWeight: 600 }}>{r.status}</span><div className="muted" style={{ fontSize: 11.5 }}>{r.why}</div></td>
+          </tr>)}</tbody></table></div>
+        {rows.length > shown.length && <button onClick={() => setShowAll(true)}>Show all {rows.length}</button>}
+        <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>{res.n_trials_used.toLocaleString()} lab tests counted for the significance bar · took {res.minutes} min.</div>
+      </div>}
+    </>
+  );
+}
+
 export default function Lab() {
   const [sp, setSp] = useSearchParams();
   const { data: meta } = useApi("/api/lab/meta");
   const { data: ds } = useApi<Json[]>("/api/datasets");
   const { data: hyps } = useApi<Json[]>("/api/hypotheses");
   const hid = sp.get("hypothesis") ?? "";
+  const mode = sp.get("mode") ?? "one";
+  const urlVariant = sp.get("variant");
   const { data: variants } = useApi<Json[]>(hid ? `/api/lab/variants/${hid}` : null);
   const [filter, setFilter] = useState("");
   const [variant, setVariant] = useState("auto");
@@ -169,7 +269,7 @@ export default function Lab() {
 
   const longData = (ds ?? []).find((d) => d.symbol === "XAUUSD" && d.timeframe === "15m" && d.rows > 100000) ?? (ds ?? [])[0];
   const list = useMemo(() => (hyps ?? []).filter((h) => !filter || h.title.toLowerCase().includes(filter.toLowerCase())).slice(0, 400), [hyps, filter]);
-  useEffect(() => { setVariant("auto"); setRun(null); setMap(null); }, [hid]);
+  useEffect(() => { setVariant(urlVariant ?? "auto"); setRun(null); setMap(null); }, [hid, urlVariant]);
   useEffect(() => {
     const v = (variants ?? []).find((x) => x.key === variant) ?? (variants ?? [])[0];
     if (v) setSpecText(JSON.stringify(v.spec, null, 2));
@@ -209,6 +309,11 @@ export default function Lab() {
         <div className="muted">Test any hypothesis — or your own rule — with stops and targets in dollars. Nothing is blocked; every run is recorded,
           and every result is checked against random-time entries, Monte Carlo, stress tests and the number of tries.</div></div>
         <div className="muted" style={{ fontSize: 12 }}>{meta ? `${meta.lab_trials} lab tests so far` : ""}</div></div>
+      <div className="filters">
+        {([["one", "One rule"], ["batch", "Test every hypothesis"]] as const).map(([k, l]) =>
+          <button key={k} className={mode === k ? "primary" : ""} onClick={() => { const n = new URLSearchParams(sp); n.set("mode", k); setSp(n); }}>{l}</button>)}
+      </div>
+      {mode === "batch" ? <BatchPanel datasets={ds ?? []} /> : <>
       <Err e={err} />
       <div className="grid g2">
         <div className="card">
@@ -291,6 +396,7 @@ export default function Lab() {
       {busy && <div className="muted">Working… the first run on a large dataset builds the signal cache (up to a minute on 5m data).</div>}
       {run && <RunResult r={run} />}
       {map && <MapResult m={map} />}
+      </>}
     </>
   );
 }

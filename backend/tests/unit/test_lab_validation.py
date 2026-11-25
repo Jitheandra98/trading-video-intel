@@ -16,15 +16,49 @@ def _df(rows):
     return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx)
 
 
-def _tr(start, ep, d, limit):
+ROWS = [(100, 100.5, 99.8, 100.2), (100.2, 101, 99.9, 100.8), (100.8, 103, 100.5, 102.5), (102.5, 102.6, 101, 101.2),
+        (101.2, 101.5, 98.5, 99.0), (99.0, 99.5, 98.8, 99.2)]
+
+
+def _tr(start, ep, d, limit, df=None):
     n = len(start)
+    ns = (df if df is not None else _df(ROWS)).index.as_unit("ns").asi8
     return Trades(start=np.array(start), ep=np.array(ep, float), d=np.array(d, np.int8), atr=np.ones(n),
-                  limit=np.array(limit), t_entry=np.zeros(n, np.int64), t_end=np.zeros(n, np.int64),
+                  limit=np.array(limit), t_entry=ns[np.array(start)], t_end=np.zeros(n, np.int64),
                   own_net_r=np.full(n, np.nan), own_net_pts=np.full(n, np.nan))
 
 
-ROWS = [(100, 100.5, 99.8, 100.2), (100.2, 101, 99.9, 100.8), (100.8, 103, 100.5, 102.5), (102.5, 102.6, 101, 101.2),
-        (101.2, 101.5, 98.5, 99.0), (99.0, 99.5, 98.8, 99.2)]
+def test_stop_fills_at_the_open_when_price_gaps_through_it():
+    rows = [(100, 100.4, 99.8, 100.1), (100.1, 100.3, 99.9, 100.0), (96.0, 96.5, 95.5, 96.2)]   # gap down 4 points
+    df = _df(rows)
+    t = simulate_dollar(df, _tr([0], [100.0], [1], [False], df), MGC, DollarExit(10, 50, 3), Costs(0, 0, 0))
+    assert t.iloc[0].outcome == "stop" and np.isclose(t.iloc[0].gross_usd, -40.0) and bool(t.iloc[0].gap_fill)
+
+
+def test_finer_execution_resolves_what_the_coarse_bar_cannot():
+    # one 15m bar 99–101 holds both a $10 stop and a $10 target; on 5m the high came first
+    coarse = _df([(100, 101, 99, 100.5), (100.5, 100.6, 100.4, 100.5)])
+    idx = pd.date_range("2020-03-02 14:00", periods=6, freq="5min", tz="UTC")
+    fine = pd.DataFrame([(100, 101, 99.9, 100.9), (100.9, 100.9, 99, 99.5), (99.5, 100.5, 99.4, 100.5),
+                         (100.5, 100.6, 100.4, 100.5), (100.5, 100.6, 100.4, 100.5), (100.5, 100.6, 100.4, 100.5)],
+                        columns=["open", "high", "low", "close"], index=idx)
+    tr = _tr([0], [100.0], [1], [False], coarse)
+    ex = DollarExit(10, 10, 1)
+    assert simulate_dollar(coarse, tr, MGC, ex, Costs(0, 0, 0)).iloc[0].outcome == "stop"          # ambiguous -> stop
+    from tvie.lab.dollar import Exec
+    fine_t = simulate_dollar(coarse, tr, MGC, ex, Costs(0, 0, 0), execution=Exec.from_df(fine))
+    assert fine_t.iloc[0].outcome == "target"
+
+
+def test_signals_do_not_depend_on_the_exit():
+    from tvie.lab.dollar import normalise, signal_key
+    from tvie.hypotheses.spec import HypothesisSpec
+
+    a = HypothesisSpec.model_validate({"direction": "long", "anchor": {"event": "sweep"},
+                                       "target": {"type": "prior_swing"}, "stop": {"type": "fvg_far_edge"}})
+    b = a.model_copy(update={"target": a.target.model_copy(update={"type": "r_multiple", "r": 5.0}), "horizon_bars": 9})
+    assert signal_key(a, "x") == signal_key(b, "x")
+    assert normalise(a).target.type == "r_multiple" and normalise(a).stop.type == "atr"
 
 
 def test_dollar_target_long_with_costs():
@@ -110,3 +144,23 @@ def test_monte_carlo_basics():
     assert ci["low"] < a.mean() < ci["high"]
     fan = equity_fan(a, iters=300)
     assert fan["bands"]["5"][-1] < fan["bands"]["50"][-1] < fan["bands"]["95"][-1]
+
+
+def test_no_edge_random_walk_gives_breakeven_win_rate_and_minus_cost():
+    rng = np.random.default_rng(11)
+    n = 200_000
+    c = 1000 + np.cumsum(rng.normal(0, 0.5, n))
+    o = np.r_[c[0], c[:-1]]
+    h, l = np.maximum(o, c) + 0.05, np.minimum(o, c) - 0.05
+    idx = pd.date_range("2015-01-05", periods=n, freq="5min", tz="UTC")
+    df = pd.DataFrame({"open": o, "high": h, "low": l, "close": c}, index=idx)
+    start = np.arange(50, n - 3000, 40)
+    d = rng.choice([-1, 1], len(start))
+    tr = _tr(start, o[start], d, np.zeros(len(start), bool), df)
+    for S, G in ((20, 20), (20, 60), (50, 25)):
+        t = simulate_dollar(df, tr, MGC, DollarExit(S, G, 2000), Costs(1.0, 0, 0), one_at_a_time=False)
+        resolved = t[t.outcome != "time"]
+        win = (resolved.outcome == "target").mean()
+        assert abs(win - S / (S + G)) < 0.03, (S, G, win)
+        se = t.gross_usd.std() / np.sqrt(len(t))
+        assert abs(t.gross_usd.mean()) < 3 * se and np.isclose(t.cost_usd.mean(), 2.0)

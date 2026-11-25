@@ -1,18 +1,22 @@
 """Dollar-exit backtester: a rule's signals + stop $ / target $ per contract -> a trade list in dollars.
 
-Signals are every qualified entry of the rule (overlaps allowed, cached on disk per rule × dataset). The exit is then
-simulated on the forward price path of each signal, vectorised; "one position at a time" and daily loss / profit
-limits are applied afterwards in time order, so changing the exit never needs the slow event engine again.
-
-Fill conventions (same as the engine): the path starts on the entry bar; stop and target inside the same bar = stop;
-a limit-fill bar never credits the target; stop and target fill at their price; otherwise exit at the close of the
-time-stop bar. Gap-through slippage beyond the stop price is not modelled (the stress test adds ticks).
+* Signals are every entry the rule produces (overlaps allowed), extracted with a NORMALISED exit so that the exit being
+  tested never removes signals (a structural target with no room, a zone stop on the wrong side, ...). Cached on disk
+  per rule × dataset.
+* Exits are simulated on an EXECUTION series (5m bars for 15m / 1h signals), so a stop and a target that fall inside one
+  coarse bar are resolved in the order they happened whenever 5 minutes can tell. Same-5m-bar stop+target = stop.
+* Stops fill at the stop price, or at the bar's open when price gapped through it (weekend / news gaps).
+  Targets are limit orders: fill at the target price, never credited inside the period in which a limit ENTRY filled.
+* "One position at a time" and daily loss / profit limits are applied afterwards in time order, using only trades that
+  have already closed.
 """
 from __future__ import annotations
 
 import hashlib
+import heapq
 import json
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -25,14 +29,15 @@ from tvie.detectors.zones import ZONE_VERSION
 from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.instruments import Costs, Instrument
 
-SIGNALS_VERSION = "1"
+SIGNALS_VERSION = "2"           # 2: exit-independent extraction
+PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 GB machine
 
 
 @dataclass(frozen=True)
 class DollarExit:
     stop_usd: float                  # per contract
     target_usd: float | None = None  # per contract; None = no take-profit (stop or time stop only)
-    time_stop_bars: int = 48
+    time_stop_bars: int = 48         # in bars of the SIGNAL timeframe
     contracts: int = 1
 
     def validate(self) -> None:
@@ -42,11 +47,18 @@ class DollarExit:
             raise ValueError("time stop 1–2000 bars, contracts 1–100")
 
 
-# ------------------------------------------------------------------ signals (cached)
+# ------------------------------------------------------------------ signals (exit-independent, cached)
+
+
+def normalise(spec: HypothesisSpec) -> HypothesisSpec:
+    """Same entries, neutral exit: so the exit under test can never add or remove signals."""
+    return spec.model_copy(update={"allow_overlap": True, "cost_points": 0.0, "horizon_bars": 48,
+                                   "stop": spec.stop.model_copy(update={"type": "atr", "atr_mult": 1.0, "min_atr": None}),
+                                   "target": spec.target.model_copy(update={"type": "r_multiple", "r": 2.0})})
 
 
 def signal_key(spec: HypothesisSpec, data_key: str) -> str:
-    payload = json.dumps({"spec": spec.model_dump(), "data": data_key, "engine": ENGINE_VERSION,
+    payload = json.dumps({"spec": normalise(spec).model_dump(), "data": data_key, "engine": ENGINE_VERSION,
                           "detectors": DETECTOR_VERSION, "zones": ZONE_VERSION, "signals": SIGNALS_VERSION},
                          sort_keys=True, default=str)
     return hashlib.sha256(payload.encode()).hexdigest()[:32]
@@ -56,97 +68,157 @@ _FIELDS = ("start", "ep", "d", "atr", "limit", "t_entry", "t_end", "own_net_r", 
 
 
 def signals(df: pd.DataFrame, fs: FeatureSet, spec: HypothesisSpec, data_key: str | None = None) -> Trades:
-    """Every qualified entry of the rule (allow_overlap=True), cached on disk when data_key is given."""
-    spec = spec.model_copy(update={"allow_overlap": True})
     path = None
     if data_key:
         path = get_settings().path("cache", "signals") / f"{signal_key(spec, data_key)}.npz"
         if path.exists():
             z = np.load(path)
             return Trades(*(z[f] for f in _FIELDS))
-    tr = extract_trades(df, fs, spec)
+    tr = extract_trades(df, fs, normalise(spec))
     if path is not None:
         np.savez_compressed(path, **{f: getattr(tr, f) for f in _FIELDS})
     return tr
 
 
 def shift_latency(df: pd.DataFrame, tr: Trades, bars: int = 1) -> Trades:
-    """Stress test: every entry happens `bars` later, at market (open of that bar)."""
+    """Stress test: every entry happens `bars` signal bars later, at market (open of that bar)."""
     n = len(df)
-    ok = tr.start + bars < n
-    t = tr.take(ok)
+    t = tr.take(tr.start + bars < n)
     start = t.start + bars
     o = df["open"].to_numpy()
     return replace(t, start=start, ep=o[start].astype(float), limit=np.zeros(len(start), dtype=bool),
                    t_entry=df.index.as_unit("ns").asi8[start])
 
 
+# ------------------------------------------------------------------ execution series
+
+
+@dataclass
+class Exec:
+    ns: np.ndarray
+    o: np.ndarray
+    h: np.ndarray
+    l: np.ndarray
+    c: np.ndarray
+    day: np.ndarray
+    bar_ns: int
+
+    @classmethod
+    def from_df(cls, df: pd.DataFrame) -> "Exec":
+        ns = df.index.as_unit("ns").asi8
+        step = int(np.median(np.diff(ns[: 5000]))) if len(ns) > 1 else 60_000_000_000
+        return cls(ns, *(df[k].to_numpy(float) for k in ("open", "high", "low", "close")), trading_day_ids(df), step)
+
+
+@lru_cache(maxsize=2)
+def exec_for_dataset(dataset_id: str) -> Exec:
+    from tvie.market.store import load_bars
+
+    return Exec.from_df(load_bars(dataset_id))
+
+
+def _bar_ns(df: pd.DataFrame) -> int:
+    ns = df.index.as_unit("ns").asi8
+    return int(np.median(np.diff(ns[: 5000]))) if len(ns) > 1 else 60_000_000_000
+
+
 # ------------------------------------------------------------------ simulation
 
 
+COLS = ["entry_time", "exit_time", "direction", "entry", "outcome", "bars", "gross_usd", "cost_usd", "net_usd", "mae_usd",
+        "mfe_usd", "day", "entry_day", "start", "exit_bar", "sig", "ambiguous", "gap_fill"]
+
+
 def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarExit, costs: Costs, *,
-                    one_at_a_time: bool = True, daily_loss_usd: float | None = None,
+                    execution: Exec | None = None, one_at_a_time: bool = True, daily_loss_usd: float | None = None,
                     daily_target_usd: float | None = None) -> pd.DataFrame:
-    """Trade list in dollars (one row per trade actually taken)."""
+    """Trade list in dollars (one row per trade taken). `df` is the signal timeframe; `execution` (default: df itself)
+    is the finer series the exit is walked on."""
     ex.validate()
-    cols = ["entry_time", "exit_time", "direction", "entry", "outcome", "bars", "gross_usd", "cost_usd", "net_usd",
-            "mae_usd", "mfe_usd", "day", "start", "exit_bar", "sig"]
     if not len(tr):
-        return pd.DataFrame(columns=cols)
-    n, H = len(df), ex.time_stop_bars
-    h, l, c = (df[k].to_numpy() for k in ("high", "low", "close"))
-    idx = np.minimum(tr.start[:, None] + np.arange(H + 1)[None, :], n - 1)
-    hi, lo = h[idx], l[idx]
-    ep = tr.ep[:, None]
-    long = (tr.d == 1)[:, None]
-    fav = np.where(long, hi - ep, ep - lo)
-    adv = np.where(long, ep - lo, hi - ep)
-    fav_t = fav.copy()
-    fav_t[tr.limit, 0] = -np.inf                     # limit-fill bar never credits the target
+        return pd.DataFrame(columns=COLS)
+    X = execution or Exec.from_df(df)
+    sig_bar = _bar_ns(df)
+    ratio = max(1, int(round(sig_bar / X.bar_ns)))
+    W = ex.time_stop_bars * ratio + 1                         # path length in execution bars (entry bar included)
+    n = len(X.ns)
+    e0 = np.searchsorted(X.ns, tr.t_entry, side="left")      # first execution bar of the entry bar
+    e0 = np.minimum(e0, n - 1)
+    blind = np.where(tr.limit, ratio, 0)                      # limit fills: no target credit inside the fill bar
     S = ex.stop_usd / inst.usd_per_point
     G = np.inf if ex.target_usd is None else ex.target_usd / inst.usd_per_point
-    width = H + 1
-    sh, th = adv >= S, fav_t >= G
-    fs_ = np.where(sh.any(1), sh.argmax(1), width)
-    ft = np.where(th.any(1), th.argmax(1), width)
-    stop_first = (fs_ < width) & (fs_ <= ft)
-    tgt_first = (ft < width) & (ft < fs_)
-    off = np.where(stop_first, fs_, np.where(tgt_first, ft, H))
-    last_close = c[idx[np.arange(len(tr)), off]]
-    gross_pts = np.where(stop_first, -S, np.where(tgt_first, G, tr.d * (last_close - tr.ep)))
-    mae = np.take_along_axis(np.maximum.accumulate(adv, axis=1), off[:, None], 1)[:, 0]
-    mfe = np.take_along_axis(np.maximum.accumulate(np.maximum(fav, 0), axis=1), off[:, None], 1)[:, 0]
-    mae = np.where(stop_first, np.minimum(mae, S), mae)
-    mfe = np.where(tgt_first, np.minimum(mfe, G), mfe)
+    T = len(tr)
+    out = {k: np.empty(T) for k in ("gross", "mae", "mfe")}
+    off = np.empty(T, dtype=np.int64)
+    code = np.empty(T, dtype=np.int8)
+    amb = np.zeros(T, dtype=bool)
+    gapf = np.zeros(T, dtype=bool)
+    chunk = max(1, PATH_BUDGET // W)
+    cols = np.arange(W)
+    for a in range(0, T, chunk):
+        b = min(T, a + chunk)
+        idx = np.minimum(e0[a:b, None] + cols[None, :], n - 1)
+        hi, lo, op = X.h[idx], X.l[idx], X.o[idx]
+        ep = tr.ep[a:b, None]
+        long = (tr.d[a:b] == 1)[:, None]
+        fav = np.where(long, hi - ep, ep - lo)
+        adv = np.where(long, ep - lo, hi - ep)
+        gap = np.where(long, ep - op, op - ep)               # adverse move already at the bar's open
+        gap[:, 0] = -np.inf                                  # the entry bar opens at (or before) the fill
+        fav_t = np.where(cols[None, :] < blind[a:b, None], -np.inf, fav)
+        sh, th = adv >= S, fav_t >= G
+        fs_ = np.where(sh.any(1), sh.argmax(1), W)
+        ft = np.where(th.any(1), th.argmax(1), W)
+        stop_first = (fs_ < W) & (fs_ <= ft)
+        tgt_first = (ft < W) & (ft < fs_)
+        o_ = np.where(stop_first, fs_, np.where(tgt_first, ft, W - 1))
+        rows = np.arange(b - a)
+        gap_at = gap[rows, np.minimum(o_, W - 1)]
+        stop_loss = np.where(stop_first & (gap_at > S), gap_at, S)
+        last_close = X.c[idx[rows, o_]]
+        out["gross"][a:b] = np.where(stop_first, -stop_loss, np.where(tgt_first, G, tr.d[a:b] * (last_close - tr.ep[a:b])))
+        out["mae"][a:b] = np.where(stop_first, stop_loss, np.maximum.accumulate(adv, axis=1)[rows, o_])
+        out["mfe"][a:b] = np.where(tgt_first, G, np.maximum.accumulate(np.maximum(fav, 0), axis=1)[rows, o_])
+        off[a:b] = o_
+        code[a:b] = np.where(stop_first, -1, np.where(tgt_first, 1, 0))
+        amb[a:b] = (fs_ < W) & (fs_ == ft)
+        gapf[a:b] = stop_first & (gap_at > S)
     k = ex.contracts
-    cost = costs.per_trade(inst, k, (~tr.limit).astype(float), (~tgt_first).astype(float))
-    gross_usd = gross_pts * inst.usd_per_point * k
+    market_exit = code != 1
+    cost = costs.per_trade(inst, k, (~tr.limit).astype(float), market_exit.astype(float))
+    gross_usd = out["gross"] * inst.usd_per_point * k
     net = gross_usd - cost
-    exit_bar = np.minimum(tr.start + off, n - 1)
-    days = trading_day_ids(df)[tr.start]
+    exit_x = np.minimum(e0 + off, n - 1)
 
-    order = np.argsort(tr.start, kind="stable")
-    take = np.zeros(len(tr), dtype=bool)
-    last_exit, cur_day, day_pnl = -1, None, 0.0
-    starts, exits, dd, nets = tr.start.tolist(), exit_bar.tolist(), days.tolist(), net.tolist()
+    # time-ordered selection: one position at a time, daily limits on CLOSED trades only (by exit day)
+    order = np.lexsort((np.arange(T), e0))
+    take = np.zeros(T, dtype=bool)
+    pending: list[tuple[int, int, float]] = []               # (exit_x, exit_day, net) of taken, still-open trades
+    realised: dict[int, float] = {}
+    last_exit = -1
+    e0l, exl, netl, dayx = e0.tolist(), exit_x.tolist(), net.tolist(), X.day[exit_x].tolist()
+    day_entry = X.day[e0].tolist()
     for i in order.tolist():
-        if one_at_a_time and starts[i] <= last_exit:
+        s = e0l[i]
+        while pending and pending[0][0] < s:
+            _, dday, pnl = heapq.heappop(pending)
+            realised[dday] = realised.get(dday, 0.0) + pnl
+        if one_at_a_time and s <= last_exit:
             continue
-        if dd[i] != cur_day:
-            cur_day, day_pnl = dd[i], 0.0
-        if daily_loss_usd is not None and day_pnl <= -daily_loss_usd:
+        today = realised.get(day_entry[i], 0.0)
+        if daily_loss_usd is not None and today <= -daily_loss_usd:
             continue
-        if daily_target_usd is not None and day_pnl >= daily_target_usd:
+        if daily_target_usd is not None and today >= daily_target_usd:
             continue
         take[i] = True
-        last_exit = exits[i]
-        day_pnl += nets[i]
+        last_exit = max(last_exit, exl[i])
+        heapq.heappush(pending, (exl[i], dayx[i], netl[i]))
     sel = order[take[order]]
-    ix = df.index
     return pd.DataFrame({
-        "entry_time": ix[tr.start[sel]], "exit_time": ix[exit_bar[sel]],
+        "entry_time": pd.to_datetime(X.ns[e0[sel]], utc=True), "exit_time": pd.to_datetime(X.ns[exit_x[sel]], utc=True),
         "direction": np.where(tr.d[sel] == 1, "long", "short"), "entry": tr.ep[sel],
-        "outcome": np.where(stop_first[sel], "stop", np.where(tgt_first[sel], "target", "time")),
+        "outcome": np.where(code[sel] == -1, "stop", np.where(code[sel] == 1, "target", "time")),
         "bars": off[sel], "gross_usd": gross_usd[sel], "cost_usd": cost[sel], "net_usd": net[sel],
-        "mae_usd": mae[sel] * inst.usd_per_point * k, "mfe_usd": mfe[sel] * inst.usd_per_point * k,
-        "day": days[sel], "start": tr.start[sel], "exit_bar": exit_bar[sel], "sig": sel})
+        "mae_usd": out["mae"][sel] * inst.usd_per_point * k, "mfe_usd": out["mfe"][sel] * inst.usd_per_point * k,
+        "day": X.day[exit_x[sel]], "entry_day": X.day[e0[sel]], "start": tr.start[sel], "exit_bar": exit_x[sel],
+        "sig": sel, "ambiguous": amb[sel], "gap_fill": gapf[sel]})

@@ -83,6 +83,36 @@ def review_run(r: dict[str, Any]) -> dict[str, Any]:
             notes.append(_note("warn", "Gold's rise helps every buy",
                                f"{ds['long_share']:.0%} of trades are longs and random-time longs also made {_usd(tw)} a trade.",
                                "Judge the rule against its twins, not against zero."))
+    if "source gave no direction" in label:
+        notes.append(_note("warn", "Only one side tested",
+                           "The source never said long or short, and this run tested one side.",
+                           "Run the other direction too and judge both (that counts as two tries)."))
+    amb = ds.get("ambiguous_share")
+    if amb is not None and amb > 0.05:
+        notes.append(_note("warn", "Stop and target often inside the same bar",
+                           f"{amb:.0%} of trades hit both in one {r['dataset'].get('execution', 'bar')} — scored as losses because the order is unknown.",
+                           "Results for small exits need finer data (1-minute) to be exact."))
+    gp, wl = ds.get("gap_share"), ds.get("worst_loss_vs_stop")
+    if gp is not None and (gp > 0.02 or (wl or 0) > 1.5):
+        notes.append(_note("warn", "Gaps jump the stop",
+                           f"{gp:.1%} of stops filled beyond the stop price; the worst loss was {wl:.1f}× the stop.",
+                           "Real stops are not guaranteed: weekends and news can skip them."))
+    w, be, pf = ds.get("win_rate"), ds.get("breakeven_win_rate"), ds.get("profit_factor")
+    if w is not None and be is not None:
+        lvl = "info" if not (w > 0.65 and (pf or 0) < 1) else "warn"
+        notes.append(_note(lvl, "Win rate needed to break even",
+                           f"Won {w:.0%} of trades; with this stop, target and costs you need {be:.1%} just to break even.",
+                           "A high win rate with small targets is normal for any entry — it does not mean an edge." if lvl == "warn" else None))
+    g = ds.get("gross_avg_usd")
+    cost = ds.get("avg_cost_usd")
+    if g is not None and cost and 0 < g < 2 * cost:
+        notes.append(_note("warn", "Edge thinner than costs", f"Before costs it made {_usd(g)} a trade; costs are {_money(cost, 2)} a trade.",
+                           "Any extra slippage in real trading erases it."))
+    pl = dev.get("placebo") or {}
+    if pl.get("twin_mean") is not None and ad and ad > 0 and pl["twin_mean"] >= 0.7 * ad:
+        notes.append(_note("warn", "Market drift explains most of it",
+                           f"Random-time trades in the same direction made {_usd(pl['twin_mean'])} vs the rule's {_usd(ad)}.",
+                           "Gold went up for years; any buy looks good. Judge the rule by the gap to its twins."))
     yrs = dev.get("by_year", []) + val.get("by_year", [])
     tot = sum(y["net_usd"] or 0 for y in yrs)
     if tot > 0 and yrs:
@@ -96,13 +126,15 @@ def review_run(r: dict[str, Any]) -> dict[str, Any]:
     if broke:
         notes.append(_note("warn", "Fragile under stress", "It turns negative with: " + ", ".join(broke) + ".",
                            "Real fills are usually worse than a backtest; a rule that dies with one extra tick will not survive."))
-    rn = (r.get("monte_carlo") or {}).get("ruin_1y") or {}
+    mc = r.get("monte_carlo") or {}
+    rn, rz = mc.get("ruin_1y") or {}, mc.get("ruin_1y_zero_edge") or {}
     if rn.get("p_half") is not None:
         acct = r["rules"]["account_usd"]
-        lvl = "serious" if rn["p_half"] > 0.10 else "info"
+        lvl = "serious" if rn["p_half"] > 0.05 else "info"
+        zero = f" If the measured edge is really zero (likely after this many tries), it is {rz['p_half']:.0%}." if rz.get("p_half") is not None else ""
         notes.append(_note(lvl, "Account risk (Monte Carlo)",
                            f"Resampling the daily results 4,000 times: {rn['p_half']:.0%} chance a {_money(acct)} account falls to half "
-                           f"within a year and {rn['p_zero']:.0%} that it is wiped out.",
+                           f"within a year and {rn['p_zero']:.0%} that it is wiped out.{zero}",
                            "Paper trading only; size so that this is below 5%." if lvl == "serious" else None))
     dl = r["rules"].get("daily_loss_usd")
     if dl and stop > dl:
@@ -112,11 +144,18 @@ def review_run(r: dict[str, Any]) -> dict[str, Any]:
     d = sel.get("deflated_sharpe_dev") or {}
     if d.get("dsr") is not None:
         lvl = "good" if d["dsr"] >= 0.95 else "warn"
+        ledger = sel.get("ledger_prior_trials", 0)
         notes.append(_note(lvl, "After counting every try",
-                           f"The lab has run {sel['n_trials_used']} tests. Taking that into account, the chance the develop "
-                           f"Sharpe is real is {d['dsr']:.0%} (95% needed); counting the ~{sel['ledger_prior_trials']:,} earlier "
-                           f"variants too, {d.get('dsr_with_ledger', 0):.0%}.",
+                           f"{d['n_trials']:,} rule variants have been tried on this {sel.get('family', 'market')} history"
+                           f"{f' (~{ledger:,} in earlier studies)' if ledger else ''}. Confidence that this develop result beats the "
+                           f"luckiest of those tries: {d['dsr']:.0%} (95% needed; {d.get('dsr_lab_only', 0):.0%} counting lab tests only).",
                            None if lvl == "good" else "Every extra exit or filter you try raises this bar — test fewer, better ideas."))
+        mt = d.get("min_track_record_days")
+        days = (r["periods"].get("dev", {}).get("summary") or {}).get("days") or 0
+        if mt is not None and mt != float("inf") and days and mt > days:
+            notes.append(_note("info", "Too weak to prove with the data we have",
+                               f"At this Sharpe it would take about {mt:,.0f} trading days to show it is real; develop has {days:,}.",
+                               "Paper trading cannot settle it either in any reasonable time."))
     if sel.get("rule_trials", 0) >= 20:
         notes.append(_note("warn", "Many tries on this rule", f"This exact rule has been tested {sel['rule_trials']} times before.",
                            "Stop tuning it. Write down the final version and test it once on new data."))
@@ -137,7 +176,7 @@ def _verdict(r: dict[str, Any], notes: list[dict[str, Any]]) -> dict[str, str]:
     if ad is None or av is None or ad <= 0 or av <= 0 or serious:
         return {"level": "serious", "text": "Not an edge on this evidence. Nothing here supports trading it, even on paper."}
     pl_ok = all((P[k].get("placebo") or {}).get("p", 1) <= 0.05 for k in ("dev", "val"))
-    dsr = (r.get("selection", {}).get("deflated_sharpe_dev") or {}).get("dsr") or 0
+    dsr = (r.get("selection", {}).get("deflated_sharpe_dev") or {}).get("dsr") or 0   # counts the ledger
     stress_ok = all((s.get("avg_trade_usd") or -1) > 0 for s in r.get("stress", []))
     if pl_ok and dsr >= 0.95 and stress_ok and ds.get("n", 0) >= 300 and vs.get("n", 0) >= 100:
         return {"level": "good", "text": "Passes the research bar so far. Next: freeze it, open the holdout once, then 100+ paper trades."}
@@ -169,6 +208,11 @@ def review_exit_map(r: dict[str, Any]) -> dict[str, Any]:
                            f"{pbo:.0%}: how often the exit that looked best on one half of the months landed in the bottom "
                            "half on the other months." + extra,
                            "Above 50% means choosing the 'best' exit is worse than choosing at random." if lvl == "serious" else None))
+    luck = o.get("luck_line_dev")
+    if luck is not None and bd is not None:
+        lvl = "good" if bd > luck else "warn"
+        notes.append(_note(lvl, "Luck line", f"The best random-time cell (same exits, entries at random) made {_usd(luck)} a trade; "
+                           f"the rule's best cell made {_usd(bd)}.", None if lvl == "good" else "The best exit is not better than luck."))
     sp = o.get("spa_dev") or {}
     if sp.get("p_spa") is not None:
         lvl = "good" if sp["p_spa"] < 0.05 else "warn"

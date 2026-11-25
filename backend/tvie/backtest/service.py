@@ -22,6 +22,11 @@ from tvie.hypotheses.spec import HypothesisSpec
 from tvie.log import get_logger
 from tvie.market.store import load_bars
 
+import pandas as pd
+
+HOLDOUT_START = pd.Timestamp("2023-07-01", tz="UTC")
+HOLDOUT_STARTS_AFTER_DEV = pd.Timestamp("2021-01-01", tz="UTC")
+
 log = get_logger("tvie.backtest")
 
 
@@ -46,6 +51,12 @@ def run_spec_test(db: Session, spec: HypothesisSpec, dataset_id: str, *, hypothe
     if ds is None:
         raise ValueError(f"unknown dataset {dataset_id}")
     df = load_bars(dataset_id)
+    # Protected holdout: datasets that reach back before 2021 are cut at 2023-07-01, so this classic test never reads
+    # the period kept for one final evaluation (audit F15). Shorter datasets are used whole.
+    holdout_note = None
+    if df.index[0] < HOLDOUT_STARTS_AFTER_DEV and df.index[-1] >= HOLDOUT_START:
+        df = df[df.index < HOLDOUT_START]
+        holdout_note = "Bars from July 2023 onward (protected holdout) were not used."
     if len(df) < 200:
         raise ValueError(f"dataset too small ({len(df)} bars)")
     fs = compute_features(df, atr_period=spec.atr_period)
@@ -95,7 +106,8 @@ def run_spec_test(db: Session, spec: HypothesisSpec, dataset_id: str, *, hypothe
         "summary": {**overall, "verdict_reasons": reasons},
         "funnel": funnel(occ, spec),
         "by_split": by_split,
-        "split_definition": "chronological by anchor bar: train 0-60%, valid 60-80%, test 80-100% of dataset bars",
+        "split_definition": "chronological by anchor bar: train 0-60%, valid 60-80%, test 80-100% of the bars used",
+        "holdout_note": holdout_note,
         "baseline_comparison": cmp,
         "equity_curve_r": equity,
         "multiple_testing": mt,

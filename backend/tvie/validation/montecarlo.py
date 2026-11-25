@@ -32,17 +32,20 @@ def bootstrap_ci(x: np.ndarray, *, iters: int = 2000, seed: int = 7, block: floa
     if len(x) < 3:
         return {"mean": float(x.mean()) if len(x) else None, "low": None, "high": None, "p_le_0": None}
     rng = np.random.default_rng(seed)
-    if block and block > 1:
-        means = x[stationary_indices(len(x), block, iters, rng)].mean(1)
-    else:
-        means = x[rng.integers(0, len(x), (iters, len(x)))].mean(1)
+    step = _cap(iters, len(x), floor=1)
+    parts = []
+    for a in range(0, iters, step):
+        k = min(step, iters - a)
+        idx = stationary_indices(len(x), block, k, rng) if block and block > 1 else rng.integers(0, len(x), (k, len(x)))
+        parts.append(x[idx].mean(1))
+    means = np.concatenate(parts)
     return {"mean": float(x.mean()), "low": float(np.quantile(means, alpha / 2)),
             "high": float(np.quantile(means, 1 - alpha / 2)), "p_le_0": float((means <= 0).mean())}
 
 
-def _cap(iters: int, width: int, budget: float = 4e6) -> int:
-    """Keep iters × width under ~4M cells (8 GB machine); never below 200 resamples."""
-    return int(max(200, min(iters, budget // max(1, width))))
+def _cap(iters: int, width: int, budget: float = 4e6, floor: int = 200) -> int:
+    """Keep iters × width under ~4M cells (8 GB machine); never below `floor` resamples."""
+    return int(max(floor, min(iters, budget // max(1, width))))
 
 
 def _max_dd(paths: np.ndarray) -> np.ndarray:
@@ -104,8 +107,9 @@ def sign_flip_test(x: np.ndarray, *, iters: int = 4000, seed: int = 7) -> dict[s
     if len(x) < 5:
         return {"p": None}
     rng = np.random.default_rng(seed)
-    signs = rng.choice([-1.0, 1.0], size=(iters, len(x)))
-    null = (signs * np.abs(x)).mean(1)
+    step = _cap(iters, len(x), floor=1)
+    null = np.concatenate([(rng.choice([-1.0, 1.0], size=(min(step, iters - a), len(x))) * np.abs(x)).mean(1)
+                           for a in range(0, iters, step)])
     return {"mean": float(x.mean()), "p": float((null >= x.mean()).mean())}
 
 
@@ -118,10 +122,25 @@ def placebo_test(rule: np.ndarray, twin: np.ndarray, *, iters: int = 4000, seed:
     rng = np.random.default_rng(seed)
     obs = rule.mean() - twin.mean()
     pooled = np.r_[rule, twin]
-    perm = np.argsort(rng.random((iters, len(pooled))), axis=1)
-    a = pooled[perm[:, : len(rule)]].mean(1)
-    b = pooled[perm[:, len(rule):]].mean(1)
-    diffs = rule[rng.integers(0, len(rule), (iters, len(rule)))].mean(1) - twin[rng.integers(0, len(twin), (iters, len(twin)))].mean(1)
+    step = _cap(iters, len(pooled), floor=1)
+    null, diffs = [], []
+    for s0 in range(0, iters, step):
+        k = min(step, iters - s0)
+        perm = np.argsort(rng.random((k, len(pooled))), axis=1)
+        null.append(pooled[perm[:, : len(rule)]].mean(1) - pooled[perm[:, len(rule):]].mean(1))
+        diffs.append(rule[rng.integers(0, len(rule), (k, len(rule)))].mean(1) - twin[rng.integers(0, len(twin), (k, len(twin)))].mean(1))
+    null, diffs = np.concatenate(null), np.concatenate(diffs)
     return {"rule_mean": float(rule.mean()), "twin_mean": float(twin.mean()), "diff": float(obs),
-            "p": float(((a - b) >= obs).mean()), "ci_low": float(np.quantile(diffs, 0.025)),
+            "p": float((null >= obs).mean()), "ci_low": float(np.quantile(diffs, 0.025)),
             "ci_high": float(np.quantile(diffs, 0.975))}
+
+
+def replicate_placebo(rule_mean: float, twin_means: np.ndarray) -> dict:
+    """Rule's average $ per trade vs B replicate twin sets with the same exits and selection:
+    p = (1 + #{twin set >= rule}) / (B + 1), one-sided."""
+    tm = np.asarray([x for x in twin_means if np.isfinite(x)], float)
+    if not len(tm) or not np.isfinite(rule_mean):
+        return {"p": None, "twin_mean": None, "diff": None, "B": int(len(tm))}
+    return {"p": float((1 + (tm >= rule_mean).sum()) / (len(tm) + 1)), "twin_mean": float(tm.mean()),
+            "twin_p5": float(np.quantile(tm, 0.05)), "twin_p95": float(np.quantile(tm, 0.95)),
+            "diff": float(rule_mean - tm.mean()), "B": int(len(tm)), "rule_mean": float(rule_mean)}

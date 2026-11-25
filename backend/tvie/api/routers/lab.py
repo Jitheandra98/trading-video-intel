@@ -121,8 +121,75 @@ def run_exit_map(req: MapIn, db: Session = Depends(get_db)):
 
 
 @router.get("/runs")
-def runs(hypothesis_id: str | None = None, limit: int = 100, db: Session = Depends(get_db)):
+def runs(hypothesis_id: str | None = None, kind: str | None = None, limit: int = 100, db: Session = Depends(get_db)):
     stmt = select(LabRun).order_by(LabRun.created_at.desc()).limit(min(limit, 500))
     if hypothesis_id:
         stmt = stmt.where(LabRun.hypothesis_id == hypothesis_id)
+    if kind:
+        stmt = stmt.where(LabRun.kind == kind)
     return [row(r, exclude={"spec"}) for r in db.scalars(stmt)]
+
+
+# ------------------------------------------------------------------ test every hypothesis (background job)
+
+
+class BatchIn(BaseModel):
+    dataset_id: str
+    stop_usd: float
+    target_usd: float | None = None
+    time_stop_bars: int = 48
+    contracts: int = 1
+    instrument: str | None = None
+    costs: CostIn = Field(default_factory=CostIn)
+    one_at_a_time: bool = True
+
+
+@router.post("/batch")
+def start_batch(req: BatchIn, db: Session = Depends(get_db)):
+    import uuid
+
+    from tvie.api.deps import JOBS, executor
+    from tvie.db.session import SessionLocal
+    from tvie.lab.batch import run_batch
+
+    ex = DollarExit(req.stop_usd, req.target_usd, req.time_stop_bars, req.contracts)
+    try:
+        ex.validate()
+        costs = _costs(db, RuleIn(dataset_id=req.dataset_id, instrument=req.instrument, costs=req.costs, hypothesis_id="x"))
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    job = f"batch_{uuid.uuid4().hex[:10]}"
+    JOBS[job] = {"state": "queued", "kind": "lab_batch", "done": 0, "total": None}
+
+    def work():
+        JOBS[job]["state"] = "running"
+        try:
+            with SessionLocal() as s:
+                res = run_batch(s, dataset_id=req.dataset_id, exit=ex, instrument=req.instrument, costs=costs,
+                                one_at_a_time=req.one_at_a_time,
+                                progress=lambda d, t: JOBS[job].update(done=d, total=t))
+            JOBS[job].update(state="done", run_id=res["run_id"])
+        except Exception as exc:  # noqa: BLE001 - reported to the page
+            JOBS[job].update(state="error", error=repr(exc))
+
+    executor().submit(work)
+    return {"job_id": job}
+
+
+@router.get("/jobs/{job_id}")
+def job(job_id: str):
+    from tvie.api.deps import JOBS
+
+    if job_id not in JOBS:
+        raise HTTPException(404, "unknown job (the server may have restarted)")
+    return JOBS[job_id]
+
+
+@router.get("/batch/{run_id}")
+def batch_result(run_id: str):
+    from tvie.lab.batch import load_batch
+
+    try:
+        return load_batch(run_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
