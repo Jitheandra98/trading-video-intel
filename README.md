@@ -131,3 +131,11 @@ human can set SUPPORTED / REJECTED / FORWARD_TEST.
 All settings are environment variables (prefix `TVIE_`) or `.env`; see [.env.example](.env.example):
 providers (faster-whisper / OpenAI / none; RapidOCR; heuristic / Claude vision; Claude rule extraction),
 frame sampling, confidence thresholds, minimum sample size, database URL.
+
+## About
+
+Built by Jitheandra Subramaniam with AI coding agents (Claude Code), directed and reviewed by me. Part of my portfolio: [github.com/Jitheandra98](https://github.com/Jitheandra98).
+
+© 2026 Jitheandra Subramaniam. All rights reserved. This code is shared for viewing; no license to copy, modify or redistribute it is granted.
+
+Market data, videos, frames and the database are not in this repository (they are large or licensed); `data/` is git-ignored.
