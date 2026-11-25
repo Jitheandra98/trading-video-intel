@@ -20,3 +20,9 @@ irreplaceable data, protected holdout stays closed, negative results are kept.
 ---
 
 ## Round log
+
+### Round 0 — baseline (2026-11-25)
+Build check (`scripts/build_check.py`, writes nothing to the registry): 98 tests pass · frontend type-check + build OK
+(282 kB) · 15 API endpoints 200 · end-to-end Lab run, exit map and 3-rule batch OK. Study 012 finished: 0 of 230,346
+rule × timeframe × random-exit cells pass. Round 1 auditors started: A = knowledge → rules fidelity (owner's complaint
+"the rules are not taking all the values"), B = engine / Lab / API / UI / tests / data.

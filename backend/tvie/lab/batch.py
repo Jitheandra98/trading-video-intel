@@ -53,7 +53,7 @@ def _brief(s: dict[str, Any]) -> dict[str, Any]:
 
 def run_batch(db: Session, *, dataset_id: str, exit: DollarExit, instrument: str | None = None, costs: Costs | None = None,
               one_at_a_time: bool = True, progress: Callable[[int, int], None] | None = None, limit: int | None = None,
-              seed: int = 7, placebo_sets: int = 40) -> dict[str, Any]:
+              seed: int = 7, placebo_sets: int = 40, record: bool = True) -> dict[str, Any]:
     exit.validate()
     ds = db.get(MarketDataset, dataset_id)
     if ds is None:
@@ -105,6 +105,8 @@ def run_batch(db: Session, *, dataset_id: str, exit: DollarExit, instrument: str
     result = _clean({"dataset": {"id": ds.id, "symbol": ds.symbol, "timeframe": ds.timeframe, "execution": exec_label}, "instrument": inst.to_dict(),
                      "costs": costs.__dict__, "exit": exit.__dict__, "periods": labels, "n_rules": len(rows),
                      "n_trials_used": n_trials, "counts": counts, "minutes": round((time.time() - t0) / 60, 1), "rows": rows})
+    if not record:                       # smoke tests / dry runs: nothing written, nothing counted
+        return result
     run = LabRun(kind="batch", hypothesis_id=None, rule_label=f"all hypotheses ({len(rows)} rules)", spec_hash="batch",
                  spec={}, dataset_id=ds.id, instrument=inst.symbol,
                  params={"exit": exit.__dict__, "costs": costs.__dict__, "one_at_a_time": one_at_a_time},
