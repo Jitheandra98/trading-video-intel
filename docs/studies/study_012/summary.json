@@ -1,9 +1,9 @@
 {
-  "cells": 152760,
-  "dev_cells_usable": 151152,
+  "cells": 230346,
+  "dev_cells_usable": 227934,
   "passed_cells": 0,
   "passed_rules": 0,
-  "dev_fdr_cells": 39,
+  "dev_fdr_cells": 71,
   "by_tf": {
     "15m": {
       "rules_with_enough_trades": 320,
@@ -46,6 +46,27 @@
       "entry_value_dev_median": -0.025408761600000003,
       "entry_value_val_median": -0.02869921165,
       "share_entry_value_pos_both": 0.16862745098039217
+    },
+    "5m": {
+      "rules_with_enough_trades": 355,
+      "cells": 71000,
+      "share_cells_dev_pos": 0.001676056338028169,
+      "share_cells_dev_pos_and_val_pos": 0.0007605633802816902,
+      "twin_share_cells_dev_pos": 0.002197183098591549,
+      "median_best_dev_net_r": -0.090775,
+      "median_best_val_net_r": -0.069963,
+      "median_median_val_net_r": -0.28713,
+      "share_best_val_pos": 0.08732394366197183,
+      "median_twin_best_dev_net_r": -0.083941,
+      "median_twin_best_val_net_r": -0.065975,
+      "median_win_range": [
+        0.0060587,
+        0.74812
+      ],
+      "median_corr_win_netr": 0.7448736939454195,
+      "entry_value_dev_median": -0.05381207354999999,
+      "entry_value_val_median": -0.038296465249999995,
+      "share_entry_value_pos_both": 0.08732394366197183
     }
   }
 }
