@@ -116,6 +116,30 @@ def test_hypothesis(hypothesis_id: str, req: TestRequest, db: Session = Depends(
     return {"backtest_id": bt.id, "verdict": bt.verdict}
 
 
+class RandomExitRequest(BaseModel):
+    dataset_id: str
+    draws: int = 200
+    s_min: float = 0.25
+    s_max: float = 4.0
+    k_min: float = 0.25
+    k_max: float = 6.0
+    cost: float = 0.25
+    seed: int = 12
+    direction: str | None = None   # only used when the source gave no trade direction
+
+
+@router.post("/hypotheses/{hypothesis_id}/random-exits")
+def random_exits(hypothesis_id: str, req: RandomExitRequest, db: Session = Depends(get_db)):
+    """Keep the hypothesis entries, randomise stop and take-profit, compare with random-time twins (Study 012 method)."""
+    from tvie.backtest.random_exits_service import run_random_exits
+
+    try:
+        return run_random_exits(db, hypothesis_id, req.dataset_id, draws=req.draws, s_min=req.s_min, s_max=req.s_max,
+                                k_min=req.k_min, k_max=req.k_max, cost=req.cost, seed=req.seed, direction=req.direction)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
 class SpecTestRequest(BaseModel):
     dataset_id: str
     spec: HypothesisSpec

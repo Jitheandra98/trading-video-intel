@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { Badge, Conf, Dir, Err, Json, Ts, useApi } from "../components/ui";
+import { RandomExitsPanel } from "./RandomExits";
 
 export default function HypothesisDetail() {
   const { id } = useParams();
@@ -72,6 +73,8 @@ export default function HypothesisDetail() {
           {data.reviews.map((r: any) => <div key={r.id} className="muted mono" style={{ fontSize: 12 }}>{r.created_at.slice(0, 19)} {r.reviewer}: {JSON.stringify(r.original)} → {JSON.stringify(r.corrected)} {r.note ?? ""}</div>)}
         </div>
       </div>
+
+      <RandomExitsPanel hypothesisId={h.id} datasets={ds ?? []} />
 
       <div className="card">
         <h2>Provenance ← backward (hypothesis → sources → events → timestamps → frames → transcript)</h2>

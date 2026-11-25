@@ -162,3 +162,62 @@ export function Timeline({ duration, items, current, onSeek }: {
     </div>
   );
 }
+
+/** Scatter of many runs (one point per run). Up to 3 series, fixed colour order, legend always shown for 2+ series,
+ *  y zero line, nearest-point hover tooltip (hit radius larger than the mark). */
+export type ScatterPoint = { x: number; y: number; tip: string; mark?: boolean };
+export function ScatterChart({ series, height = 280, xDomain, fmtX = (v) => v.toFixed(2), fmtY = (v) => v.toFixed(2), xLabel, yLabel }: {
+  series: { name: string; color: string; hollow?: boolean; points: ScatterPoint[] }[]; height?: number;
+  xDomain?: [number, number]; fmtX?: (v: number) => string; fmtY?: (v: number) => string; xLabel: string; yLabel: string;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [hover, setHover] = useState<{ si: number; pi: number } | null>(null);
+  const W = 640, H = height, m = { l: 52, r: 14, t: 12, b: 38 };
+  const all = series.flatMap((s) => s.points).filter((p) => isFinite(p.x) && isFinite(p.y));
+  if (!all.length) return <div className="muted">No trades in this period.</div>;
+  const [x0, x1] = xDomain ?? [Math.min(...all.map((p) => p.x)), Math.max(...all.map((p) => p.x))];
+  const ymin = Math.min(0, ...all.map((p) => p.y)), ymax = Math.max(0, ...all.map((p) => p.y));
+  const yt = niceTicks(ymin, ymax, 5);
+  const step = yt.length > 1 ? yt[1] - yt[0] : 1;
+  const y0 = Math.min(yt[0], Math.floor(ymin / step) * step), y1 = Math.max(yt[yt.length - 1], Math.ceil(ymax / step) * step);
+  if (y0 < yt[0]) yt.unshift(+(yt[0] - step).toFixed(10));
+  const xt = niceTicks(x0, x1, 5).filter((v) => v >= x0 - 1e-9 && v <= x1 + 1e-9);
+  const sx = (x: number) => m.l + ((x - x0) / Math.max(1e-9, x1 - x0)) * (W - m.l - m.r);
+  const sy = (y: number) => m.t + (1 - (y - y0) / Math.max(1e-9, y1 - y0)) * (H - m.t - m.b);
+  const onMove = (e: React.MouseEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W, py = ((e.clientY - r.top) / r.height) * H;
+    let best: { si: number; pi: number } | null = null, bd = 14 * 14;
+    series.forEach((s, si) => s.points.forEach((p, pi) => {
+      const d2 = (sx(p.x) - px) ** 2 + (sy(p.y) - py) ** 2;
+      if (d2 < bd) { bd = d2; best = { si, pi }; }
+    }));
+    setHover(best);
+  };
+  const hp = hover ? series[hover.si].points[hover.pi] : null;
+  return (
+    <div style={{ position: "relative" }}>
+      {series.length > 1 && <div className="legend" style={{ display: "flex", gap: 16, fontSize: 12, marginBottom: 4 }}>
+        {series.map((s) => <span key={s.name} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill={s.hollow ? "none" : s.color} stroke={s.color} strokeWidth={2} /></svg>
+          <span className="secondary">{s.name}</span></span>)}
+      </div>}
+      <svg ref={ref} className="viz" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={`${yLabel} by ${xLabel}`}
+           onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        {yt.map((t) => <g key={`y${t}`}><line className="gridline" x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} />
+          <text x={m.l - 6} y={sy(t) + 4} textAnchor="end">{fmtY(t)}</text></g>)}
+        {xt.map((t) => <text key={`x${t}`} x={sx(t)} y={H - m.b + 15} textAnchor="middle">{fmtX(t)}</text>)}
+        <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="var(--text-muted)" strokeWidth={1} />
+        <text x={(m.l + W - m.r) / 2} y={H - 4} textAnchor="middle">{xLabel}</text>
+        <text x={12} y={m.t + (H - m.t - m.b) / 2} textAnchor="middle" transform={`rotate(-90 12 ${m.t + (H - m.t - m.b) / 2})`}>{yLabel}</text>
+        {series.map((s, si) => s.points.map((p, pi) => (isFinite(p.x) && isFinite(p.y)) &&
+          <circle key={`${si}-${pi}`} cx={sx(p.x)} cy={sy(p.y)} r={p.mark ? 6 : 4}
+                  fill={s.hollow ? "none" : s.color} stroke={p.mark ? "var(--text-primary)" : s.color} strokeWidth={p.mark ? 2 : 1.5}
+                  opacity={hover && (hover.si !== si || hover.pi !== pi) ? 0.45 : 0.85} />))}
+        {hp && <circle cx={sx(hp.x)} cy={sy(hp.y)} r={7} fill="none" stroke="var(--text-primary)" strokeWidth={2} />}
+      </svg>
+      {hp && <div className="tooltip" style={{ left: `${(sx(hp.x) / W) * 100}%`, top: `${(sy(hp.y) / H) * 100}%`, transform: "translate(-50%, calc(-100% - 10px))", whiteSpace: "pre-line" }}>
+        <b>{series[hover!.si].name}</b>{"\n"}{hp.tip}</div>}
+    </div>
+  );
+}
