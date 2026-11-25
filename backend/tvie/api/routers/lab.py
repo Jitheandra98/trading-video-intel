@@ -193,3 +193,57 @@ def batch_result(run_id: str):
         return load_batch(run_id)
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+
+# ------------------------------------------------------------------ one rule on every market (background job)
+
+
+class AcrossIn(BaseModel):
+    timeframe: str = "1h"
+    hypothesis_id: str | None = None
+    spec: dict[str, Any] | None = None
+    variant: str = "auto"
+    stop_atr: float = 1.0
+    target_r: float | None = 2.0
+    time_stop_bars: int = 48
+    contracts: int = 1
+    symbols: list[str] | None = None
+
+
+@router.post("/across-markets")
+def start_across(req: AcrossIn):
+    import uuid
+
+    from tvie.api.deps import JOBS, executor
+    from tvie.db.session import SessionLocal
+    from tvie.lab.crossmarket import across_markets
+
+    if not req.hypothesis_id and not req.spec:
+        raise HTTPException(400, "give a hypothesis or a rule")
+    job = f"xmkt_{uuid.uuid4().hex[:10]}"
+    JOBS[job] = {"state": "queued", "kind": "cross_market", "done": 0, "total": None}
+
+    def work():
+        JOBS[job]["state"] = "running"
+        try:
+            with SessionLocal() as s:
+                res = across_markets(s, timeframe=req.timeframe, hypothesis_id=req.hypothesis_id, spec=req.spec,
+                                     variant=req.variant, stop_atr=req.stop_atr, target_r=req.target_r,
+                                     time_stop_bars=req.time_stop_bars, contracts=req.contracts, symbols=req.symbols,
+                                     progress=lambda d, t: JOBS[job].update(done=d, total=t))
+            JOBS[job].update(state="done", run_id=res["run_id"])
+        except Exception as exc:  # noqa: BLE001 - reported to the page
+            JOBS[job].update(state="error", error=repr(exc)[:300])
+
+    executor().submit(work)
+    return {"job_id": job}
+
+
+@router.get("/across/{run_id}")
+def across_result(run_id: str):
+    from tvie.lab.crossmarket import load_cross
+
+    try:
+        return load_cross(run_id)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc

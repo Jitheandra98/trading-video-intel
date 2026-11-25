@@ -35,13 +35,18 @@ PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 
 
 @dataclass(frozen=True)
 class DollarExit:
-    stop_usd: float                  # per contract
+    stop_usd: float = 0.0            # per contract
     target_usd: float | None = None  # per contract; None = no take-profit (stop or time stop only)
     time_stop_bars: int = 48         # in bars of the SIGNAL timeframe
     contracts: int = 1
+    stop_atr: float | None = None    # alternative for comparing markets: stop = k × ATR(14) of the decision bar
+    target_r: float | None = None    # with stop_atr: target = R × stop (None = no target)
 
     def validate(self) -> None:
-        if not (self.stop_usd > 0) or (self.target_usd is not None and not self.target_usd > 0):
+        if self.stop_atr is not None:
+            if not self.stop_atr > 0 or (self.target_r is not None and not self.target_r > 0):
+                raise ValueError("ATR stop and R target must be positive")
+        elif not (self.stop_usd > 0) or (self.target_usd is not None and not self.target_usd > 0):
             raise ValueError("stop and target must be positive dollar amounts")
         if not (1 <= self.time_stop_bars <= 2000) or not (1 <= self.contracts <= 100):
             raise ValueError("time stop 1–2000 bars, contracts 1–100")
@@ -125,7 +130,7 @@ def _bar_ns(df: pd.DataFrame) -> int:
 # ------------------------------------------------------------------ simulation
 
 
-COLS = ["entry_time", "exit_time", "direction", "entry", "outcome", "bars", "gross_usd", "cost_usd", "net_usd", "mae_usd",
+COLS = ["entry_time", "exit_time", "direction", "entry", "outcome", "bars", "gross_usd", "cost_usd", "net_usd", "r", "stop_usd", "mae_usd",
         "mfe_usd", "day", "entry_day", "start", "exit_bar", "sig", "ambiguous", "gap_fill"]
 
 
@@ -142,12 +147,22 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
     ratio = max(1, int(round(sig_bar / X.bar_ns)))
     W = ex.time_stop_bars * ratio + 1                         # path length in execution bars (entry bar included)
     n = len(X.ns)
+    upp = inst.usd_per_point_at(tr.ep)                       # $ per point per contract, per trade
+    if ex.stop_atr is not None:                              # same risk in volatility units on every market
+        S_all = ex.stop_atr * np.where(np.isfinite(tr.atr) & (tr.atr > 0), tr.atr, np.nan)
+        G_all = np.full(len(tr), np.inf) if ex.target_r is None else ex.target_r * S_all
+    else:
+        S_all = ex.stop_usd / upp
+        G_all = np.full(len(tr), np.inf) if ex.target_usd is None else ex.target_usd / upp
+    orig = np.arange(len(tr))                                # index into the caller's signal list ("sig")
+    ok_s = np.isfinite(S_all)
+    if not ok_s.all():                                       # ATR warm-up bars: no defined stop -> no trade
+        tr, upp, S_all, G_all, orig = tr.take(ok_s), upp[ok_s], S_all[ok_s], G_all[ok_s], orig[ok_s]
+        if not len(tr):
+            return pd.DataFrame(columns=COLS)
     e0 = np.searchsorted(X.ns, tr.t_entry, side="left")      # first execution bar of the entry bar
     e0 = np.minimum(e0, n - 1)
     blind = np.where(tr.limit, ratio, 0)                      # limit fills: no target credit inside the fill bar
-    upp = inst.usd_per_point_at(tr.ep)                       # $ per point per contract, per trade
-    S_all = ex.stop_usd / upp
-    G_all = np.full(len(tr), np.inf) if ex.target_usd is None else ex.target_usd / upp
     T = len(tr)
     out = {k: np.empty(T) for k in ("gross", "mae", "mfe")}
     off = np.empty(T, dtype=np.int64)
@@ -223,4 +238,5 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         "bars": off[sel], "gross_usd": gross_usd[sel], "cost_usd": cost[sel], "net_usd": net[sel],
         "mae_usd": out["mae"][sel] * upp[sel] * k, "mfe_usd": out["mfe"][sel] * upp[sel] * k,
         "day": X.day[exit_x[sel]], "entry_day": X.day[e0[sel]], "start": tr.start[sel], "exit_bar": exit_x[sel],
-        "sig": sel, "ambiguous": amb[sel], "gap_fill": gapf[sel]})
+        "sig": orig[sel], "ambiguous": amb[sel], "gap_fill": gapf[sel],
+        "stop_usd": S_all[sel] * upp[sel] * k, "r": net[sel] / (S_all[sel] * upp[sel] * k)})

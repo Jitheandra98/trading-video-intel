@@ -243,6 +243,69 @@ function BatchPanel({ datasets }: { datasets: Json[] }) {
   );
 }
 
+
+/** One rule on every downloaded market: risk in ATR, results in R and in each market's own $. */
+function AcrossMarkets({ base }: { base: () => Json }) {
+  const [tf, setTf] = useState("1h");
+  const [stopAtr, setStopAtr] = useState("1"), [targetR, setTargetR] = useState("2"), [time, setTime] = useState("48");
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [job, setJob] = useState<Json>(null);
+  const [res, setRes] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jobId) return;
+    const t = setInterval(async () => {
+      try {
+        const j = await api.get(`/api/lab/jobs/${jobId}`);
+        setJob(j);
+        if (j.state === "done") { clearInterval(t); setRes(await api.get(`/api/lab/across/${j.run_id}`)); setJobId(null); }
+        if (j.state === "error") { clearInterval(t); setErr(j.error); setJobId(null); }
+      } catch (e: Json) { clearInterval(t); setErr(e.message); setJobId(null); }
+    }, 2000);
+    return () => clearInterval(t);
+  }, [jobId]);
+  async function start() {
+    setErr(null); setRes(null); setJob(null);
+    try {
+      const b = base();
+      const r = await api.post("/api/lab/across-markets", { timeframe: tf, hypothesis_id: b.hypothesis_id, spec: b.spec, variant: b.variant,
+        stop_atr: Number(stopAtr), target_r: targetR === "" ? null : Number(targetR), time_stop_bars: Number(time) });
+      setJobId(r.job_id);
+    } catch (e: Json) { setErr(e.message); }
+  }
+  const r2 = (v: number | null | undefined) => (v == null ? "—" : `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(3)} R`);
+  return (
+    <div className="card">
+      <h2>Test this rule on every market</h2>
+      <p className="muted" style={{ marginTop: 0 }}>A rule that captures something real should work in more than one market. Risk is set in
+        volatility (stop = k × ATR, target = R × stop) so markets compare fairly; results are shown in R and in each market's own dollars.
+        Forex, metals, indices, oil and crypto use intraday data; stocks and ETFs use daily bars (pick 1d).</p>
+      <div className="filters">
+        <label>Timeframe<select value={tf} onChange={(e) => setTf(e.target.value)}>{["5m", "15m", "1h", "4h", "1d"].map((x) => <option key={x}>{x}</option>)}</select></label>
+        <label>Stop (× ATR)<input type="number" step="0.25" value={stopAtr} onChange={(e) => setStopAtr(e.target.value)} style={{ width: 80 }} /></label>
+        <label>Target (× stop, blank = none)<input type="number" step="0.5" value={targetR} onChange={(e) => setTargetR(e.target.value)} style={{ width: 90 }} /></label>
+        <label>Time stop (bars)<input type="number" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 80 }} /></label>
+        <button className="primary" disabled={!!jobId} onClick={start}>{jobId ? "Testing…" : "Run on every market"}</button>
+      </div>
+      {job && job.state !== "done" && <div className="muted" style={{ fontSize: 12 }}>{job.total ? `${job.done} of ${job.total} markets` : "starting…"}</div>}
+      {err && <div className="notice">{err}</div>}
+      {res && <>
+        <p style={{ margin: "6px 0" }}>Made money in the later (validate) years on <b>{res.summary.positive_in_validate} of {res.summary.markets_traded}</b> markets
+          — in both periods on <b>{res.summary.positive_both}</b>, and clearly better than random entries on <b>{res.summary.beat_random_both}</b>.
+          {res.summary.sign_test_p_validate != null && <> If the rule had no edge anywhere, a result this good or better would happen {(res.summary.sign_test_p_validate * 100).toFixed(0)}% of the time.</>}</p>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Market</th><th className="num">develop: trades · avg</th><th className="num">validate: trades · avg</th><th className="num">avg $ / trade (develop)</th><th>Result</th></tr></thead>
+          <tbody>{res.rows.map((x: Json) => <tr key={x.symbol}>
+            <td><b>{x.symbol}</b> <span className="muted" style={{ fontSize: 11.5 }}>{x.asset_class} · {x.instrument}</span></td>
+            <td className="num">{x.dev.n} · {r2(x.dev.avg_r)}</td><td className="num">{x.val.n} · {r2(x.val.avg_r)}</td>
+            <td className="num">{usd(x.dev.avg_trade_usd)}</td>
+            <td style={{ color: x.status.startsWith("positive both") ? "var(--good)" : x.status === "negative" ? "var(--bad)" : "var(--text-secondary)" }}>{x.status}</td></tr>)}</tbody>
+        </table></div>
+      </>}
+    </div>
+  );
+}
+
 export default function Lab() {
   const [sp, setSp] = useSearchParams();
   const { data: meta } = useApi("/api/lab/meta");
@@ -396,6 +459,7 @@ export default function Lab() {
         </div>
       </div>
       {busy && <div className="muted">Working… the first run on a large dataset builds the signal cache (up to a minute on 5m data).</div>}
+      {(hid || useCustom) && <AcrossMarkets base={base} />}
       {run && <RunResult r={run} />}
       {map && <MapResult m={map} />}
       </>}
