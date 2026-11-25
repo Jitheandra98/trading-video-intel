@@ -320,6 +320,18 @@ def cmd_study006(a) -> None:
                   f"random R={r['random_cost_0.4']['exp']} p_half={h['ruin'].get('p_half')} q={r['bh_q']}")
 
 
+def cmd_study012(a) -> None:
+    import json as _json
+
+    from tvie.research import study012 as S
+
+    if a.stage == "screen":
+        for tf in a.tf.split(","):
+            S.screen(tf)
+    else:
+        print(_json.dumps(S.report(), indent=2, default=float))
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -407,6 +419,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stage", choices=["screen", "holdout"])
     p = sub.add_parser("study006", help="pre-registered Study 006: owner's key-level sweep model")
     p.add_argument("stage", choices=["screen", "holdout"])
+    p = sub.add_parser("study012", help="pre-registered Study 012: random stop/take-profit (docs/studies/STUDY_012_PROTOCOL.md)")
+    p.add_argument("stage", choices=["screen", "report"]); p.add_argument("--tf", default="1h,15m,5m")
     p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
     p.add_argument("what", choices=["sites", "arxiv", "urls", "books", "local-books"]); p.add_argument("urls", nargs="*")
     p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)
@@ -426,7 +440,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "study005": cmd_study005, "study006": cmd_study006, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "study005": cmd_study005, "study012": cmd_study012, "study006": cmd_study006, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 
