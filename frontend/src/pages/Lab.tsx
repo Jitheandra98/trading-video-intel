@@ -184,8 +184,10 @@ function BatchPanel({ datasets }: { datasets: Json[] }) {
       setJobId(r.job_id);
     } catch (e: Json) { setErr(e.message); }
   }
+  const enough = (r: Json) => (r.dev?.n ?? 0) >= 100 && (r.val?.n ?? 0) >= 33;
   const rows: Json[] = (res?.rows ?? []).filter((r: Json) => (status === "all" || r.status === status) &&
-    (!q || `${r.title} ${r.description}`.toLowerCase().includes(q.toLowerCase())));
+    (!q || `${r.title} ${r.description}`.toLowerCase().includes(q.toLowerCase())))
+    .slice().sort((a: Json, b: Json) => Number(enough(b)) - Number(enough(a)) || (b.robust_usd ?? -1e9) - (a.robust_usd ?? -1e9));
   const shown = showAll ? rows : rows.slice(0, 100);
   const cellUsd = (p: Json) => p?.n ? <>{usd(p.avg_trade_usd)} <span className="muted">· {p.n}</span></> : <span className="muted">—</span>;
 
@@ -222,7 +224,7 @@ function BatchPanel({ datasets }: { datasets: Json[] }) {
             onClick={() => setStatus(status === k ? "all" : k)}><div className="v" style={{ color: STATUS_COLOR[k] }}>{res.counts[k] ?? 0}</div><div className="l">{k}</div></div>)}
         </div>
         <div className="filters"><input placeholder="search rules…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <span className="muted" style={{ fontSize: 12 }}>Sorted by the worse of the two periods (average $ per trade). Click a tile to filter by status.</span></div>
+          <span className="muted" style={{ fontSize: 12 }}>Rules with enough trades (100+ develop, 33+ validate) first, then by the worse of the two periods (average $ per trade). Click a tile to filter by status.</span></div>
         <div className="table-wrap"><table>
           <thead><tr><th>#</th><th>Rule</th><th className="num">{res.periods.dev}<br />avg $ · trades</th><th className="num">{res.periods.val}<br />avg $ · trades</th>
             <th className="num">vs random times<br />develop · validate</th><th>Status</th></tr></thead>

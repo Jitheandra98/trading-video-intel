@@ -99,7 +99,8 @@ def run_batch(db: Session, *, dataset_id: str, exit: DollarExit, instrument: str
         r["status"], r["why"] = _status(r)
         ad, av = r["dev"].get("avg_trade_usd"), r["val"].get("avg_trade_usd")
         r["robust_usd"] = min(ad, av) if ad is not None and av is not None else None
-    rows.sort(key=lambda r: -1e9 if r["robust_usd"] is None else r["robust_usd"], reverse=True)
+    rows.sort(key=lambda r: ((r["dev"].get("n") or 0) >= MIN_N and (r["val"].get("n") or 0) >= MIN_N // 3,
+                             -1e9 if r["robust_usd"] is None else r["robust_usd"]), reverse=True)
     counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("passes", "unproven", "fails", "no trades")}
     result = _clean({"dataset": {"id": ds.id, "symbol": ds.symbol, "timeframe": ds.timeframe, "execution": exec_label}, "instrument": inst.to_dict(),
                      "costs": costs.__dict__, "exit": exit.__dict__, "periods": labels, "n_rules": len(rows),
