@@ -33,6 +33,10 @@ found, its status, and how it is now guarded. Newest first.
 | F12 | Risky ASR variants ("busy"→BISI) | **Fixed** | Removed; ontology 1.1.1. |
 | F13 | Duplicate hypotheses testing the same rule inflate multiple testing | **Fixed** | Hypotheses grouped by faithful operational spec. |
 | F14 | Costs ignored in early backtests | **Fixed** | `cost_points` charged in R per trade, also to baselines. |
+| F15 | The classic "Test on OHLCV" endpoint split 60/20/20 by bar count, so on 2012–2026 data its whole run (and its "test" slice) read the protected holdout | **Fixed 2026-11-24** | Datasets that start before 2021 are cut at 2023-07-01 (`backtest/service.py`). The 7 earlier runs were recorded as holdout exposures in `lab_runs` (`scripts/backfill_holdout_exposures.py`); the Lab warns on those hypotheses. |
+| F16 | Strategy Lab v0 (same day) — found by the quant-advisor review before any decision used it: signals filtered by the exit being replaced; stops never gapped; 1h/15m stop+target in one bar always a loss; daily limits counted open trades; one-draw placebo with mismatched costs; resampling arrays up to several GB | **Fixed 2026-11-24** | Exit-independent signal extraction (`lab/dollar.normalise`), 5-minute execution for coarser signals, gap-through stop fills, closed-trade daily limits, 100-set replicate placebo with matched costs, chunked resampling. Tests: no-edge random walk gives the break-even win rate and −cost; gap and finer-execution cases. |
+| F17 | A hypothesis can be marked SUPPORTED with no passing run (one was, 2026-11-24, against an EVIDENCE_AGAINST 5m result) | **Open** | Planned: allow SUPPORTED / FORWARD_TEST only with a linked passing Lab run; otherwise record as "owner belief". |
+| F18 | No clean gold holdout remains: earlier studies and F15 runs have read 2023-07 → 2026-09 for many rules | **Open (structural)** | The honest final test is forward data after 2026-09-24 (paper trading). The Lab says so on every run. |
 
 ## Standing guarantees (enforced in code)
 * Detectors are causal: every event has `known_bar`; the engine sequences on it. HTF features use completed
