@@ -142,9 +142,15 @@ def import_dataframe(db: Session, df: pd.DataFrame, *, symbol: str, timeframe: s
 
 @lru_cache(maxsize=8)
 def load_bars(dataset_id: str) -> pd.DataFrame:
+    from tvie.db.models import MarketDataset
     from tvie.db.session import SessionLocal
 
     with SessionLocal() as db:
+        ds = db.get(MarketDataset, dataset_id)
+        if ds is not None and ds.storage == "lake":
+            from tvie.market import lake
+
+            return lake.load(ds.lake_symbol or ds.symbol, ds.timeframe)
         rows = db.execute(select(Bar.ts, Bar.open, Bar.high, Bar.low, Bar.close, Bar.volume)
                           .where(Bar.dataset_id == dataset_id).order_by(Bar.ts)).all()
     df = pd.DataFrame(rows, columns=["ts", "open", "high", "low", "close", "volume"])

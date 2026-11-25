@@ -1,0 +1,49 @@
+from tvie.knowledge.values import extract_values, normalise_numbers
+
+
+def test_spoken_numbers_are_normalised():
+    assert normalise_numbers("the seventy point five percent level") == "the 70.5 percent level"
+    assert "25 pips" in normalise_numbers("a twenty five pips stop")
+    assert normalise_numbers("one to three") == "1 to 3"
+
+
+def test_stop_target_and_risk_reward():
+    v = extract_values("I put my stop loss 10 pips below the low and target 30 pips, that is a 1:3 risk to reward.")
+    assert v["stops"][0]["value"] == 10 and v["stops"][0]["unit"] == "pips"
+    assert v["targets"][0]["value"] == 30
+    assert v["risk_reward"][0]["ratio"] == 3.0
+    w = extract_values("risk reward of one to three, risking 5 points to make 15")
+    assert {r["ratio"] for r in w["risk_reward"]} == {3.0}
+    assert extract_values("I'm looking for 2R on this trade")["r_multiples"][0]["value"] == 2
+
+
+def test_retracement_percentages_and_bare_fib_levels():
+    v = extract_values("Wait for price to retrace into the seventy point five percent of the leg, the OTE.")
+    assert v["levels_pct"][0]["value"] == 70.5
+    assert extract_values("enter at the 62 level of the fib")["levels_pct"][0]["value"] == 62
+    assert extract_values("the 50% of the fair value gap is consequent encroachment")["levels_pct"][0]["value"] == 50
+
+
+def test_clock_windows_and_named_times():
+    v = extract_values("Only take it between 2 and 5 am New York time.")
+    assert v["times"][0]["start"] == "02:00" and v["times"][0]["end"] == "05:00" and v["times"][0]["tz"] == "NY"
+    w = extract_values("the silver bullet from 10 to 11 am, after the midnight open")
+    starts = {(t["start"], t["end"]) for t in w["times"]}
+    assert ("10:00", "11:00") in starts and ("00:00", None) in starts
+    assert extract_values("at 9:30 the market opens")["times"][0]["start"] == "09:30"
+    # a ratio is not a time
+    assert not extract_values("a risk to reward of 1 to 3")["times"]
+
+
+def test_timeframe_roles_and_management():
+    v = extract_values("Get your bias on the daily chart, then drop down to the one minute chart for your entry.")
+    roles = {t["tf"]: t["role"] for t in v["timeframes"]}
+    assert roles.get("1d") == "bias" and roles.get("1m") == "entry"
+    m = extract_values("Move the stop to break even after the first target and take partials, then trail your stop.")
+    acts = {x["action"] for x in m["management"]}
+    assert {"breakeven", "partial", "trail", "move_stop"} <= acts
+
+
+def test_plain_sentence_has_no_values():
+    v = extract_values("Price swept the sell-side liquidity and displaced higher.")
+    assert v["n_values"] == 0

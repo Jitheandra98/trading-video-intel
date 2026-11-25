@@ -332,6 +332,29 @@ def cmd_study012(a) -> None:
         print(_json.dumps(S.report(), indent=2, default=float))
 
 
+def cmd_market(a) -> None:
+    from tvie.market import universe as U
+
+    if a.action == "status":
+        for r in U.status():
+            print(f"{r['symbol']:9s} {r['asset_class']:7s} {r['source']:12s} {r['instrument']:7s} "
+                  f"{'in lake (' + r['base'] + ', ' + str(r['mb']) + ' MB)' if r['in_lake'] else '-'}")
+        return
+    symbols = list(U.UNIVERSE) if a.symbols == ["all"] else [x.upper() for x in a.symbols]
+    if a.action == "import-gold":
+        print(U.import_existing_xauusd())
+        return
+    for sym in symbols:
+        if sym == "XAUUSD":
+            continue                     # gold comes from the zips we already have: tvie market import-gold
+        try:
+            r = U.ingest(sym, start_year=a.start_year,
+                         on_progress=lambda s_, y, n: print(f"  {s_} {y}: {n:,} bars", flush=True))
+            print(r, flush=True)
+        except Exception as exc:  # noqa: BLE001 - one market failing must not stop the rest
+            print(f"{sym}: FAILED {exc!r}"[:300], flush=True)
+
+
 def cmd_datasets(a) -> None:
     from tvie.db.models import MarketDataset
 
@@ -421,6 +444,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("stage", choices=["screen", "holdout"])
     p = sub.add_parser("study012", help="pre-registered Study 012: random stop/take-profit (docs/studies/STUDY_012_PROTOCOL.md)")
     p.add_argument("stage", choices=["screen", "report"]); p.add_argument("--tf", default="1h,15m,5m")
+    p = sub.add_parser("market", help="multi-market data lake: status | ingest SYMBOL… | ingest all | import-gold")
+    p.add_argument("action", choices=["status", "ingest", "import-gold"]); p.add_argument("symbols", nargs="*", default=["all"])
+    p.add_argument("--start-year", type=int, default=2012)
     p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
     p.add_argument("what", choices=["sites", "arxiv", "urls", "books", "local-books"]); p.add_argument("urls", nargs="*")
     p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)
@@ -440,7 +466,7 @@ def main(argv: list[str] | None = None) -> None:
         return
     migrate()
     {"ingest": cmd_ingest, "ingest-url": cmd_ingest_url, "upgrade-video": cmd_upgrade, "reextract": cmd_reextract, "process": cmd_process, "videos": cmd_videos, "load-ohlcv": cmd_load_ohlcv,
-     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "study005": cmd_study005, "study012": cmd_study012, "study006": cmd_study006, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
+     "datasets": cmd_datasets, "fetch-data": cmd_fetch_data, "study001": cmd_study001, "study002": cmd_study002, "study003": cmd_study003, "study004": cmd_study004, "study005": cmd_study005, "study012": cmd_study012, "market": cmd_market, "study006": cmd_study006, "ingest-web": cmd_ingest_web, "hypotheses": cmd_hypotheses, "test": cmd_test, "test-spec": cmd_test_spec,
      "serve": cmd_serve}[a.cmd](a)
 
 

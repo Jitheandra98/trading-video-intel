@@ -145,8 +145,9 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
     e0 = np.searchsorted(X.ns, tr.t_entry, side="left")      # first execution bar of the entry bar
     e0 = np.minimum(e0, n - 1)
     blind = np.where(tr.limit, ratio, 0)                      # limit fills: no target credit inside the fill bar
-    S = ex.stop_usd / inst.usd_per_point
-    G = np.inf if ex.target_usd is None else ex.target_usd / inst.usd_per_point
+    upp = inst.usd_per_point_at(tr.ep)                       # $ per point per contract, per trade
+    S_all = ex.stop_usd / upp
+    G_all = np.full(len(tr), np.inf) if ex.target_usd is None else ex.target_usd / upp
     T = len(tr)
     out = {k: np.empty(T) for k in ("gross", "mae", "mfe")}
     off = np.empty(T, dtype=np.int64)
@@ -166,7 +167,8 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         gap = np.where(long, ep - op, op - ep)               # adverse move already at the bar's open
         gap[:, 0] = -np.inf                                  # the entry bar opens at (or before) the fill
         fav_t = np.where(cols[None, :] < blind[a:b, None], -np.inf, fav)
-        sh, th = adv >= S, fav_t >= G
+        S, G = S_all[a:b], G_all[a:b]
+        sh, th = adv >= S[:, None], fav_t >= G[:, None]
         fs_ = np.where(sh.any(1), sh.argmax(1), W)
         ft = np.where(th.any(1), th.argmax(1), W)
         stop_first = (fs_ < W) & (fs_ <= ft)
@@ -185,8 +187,8 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         gapf[a:b] = stop_first & (gap_at > S)
     k = ex.contracts
     market_exit = code != 1
-    cost = costs.per_trade(inst, k, (~tr.limit).astype(float), market_exit.astype(float))
-    gross_usd = out["gross"] * inst.usd_per_point * k
+    cost = costs.per_trade(inst, k, (~tr.limit).astype(float), market_exit.astype(float), tick_value=inst.tick * upp)
+    gross_usd = out["gross"] * upp * k
     net = gross_usd - cost
     exit_x = np.minimum(e0 + off, n - 1)
 
@@ -219,6 +221,6 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         "direction": np.where(tr.d[sel] == 1, "long", "short"), "entry": tr.ep[sel],
         "outcome": np.where(code[sel] == -1, "stop", np.where(code[sel] == 1, "target", "time")),
         "bars": off[sel], "gross_usd": gross_usd[sel], "cost_usd": cost[sel], "net_usd": net[sel],
-        "mae_usd": out["mae"][sel] * inst.usd_per_point * k, "mfe_usd": out["mfe"][sel] * inst.usd_per_point * k,
+        "mae_usd": out["mae"][sel] * upp[sel] * k, "mfe_usd": out["mfe"][sel] * upp[sel] * k,
         "day": X.day[exit_x[sel]], "entry_day": X.day[e0[sel]], "start": tr.start[sel], "exit_bar": exit_x[sel],
         "sig": sel, "ambiguous": amb[sel], "gap_fill": gapf[sel]})

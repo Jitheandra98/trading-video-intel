@@ -363,6 +363,8 @@ class MarketDataset(Base):
     has_volume: Mapped[bool] = mapped_column(Boolean, default=False)
     quality: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)  # gaps, duplicates, bad bars...
     imported_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    storage: Mapped[str] = mapped_column(String(16), default="sqlite")      # sqlite (bars table) | lake (Parquet)
+    lake_symbol: Mapped[str | None] = mapped_column(String(32))
 
 
 class Bar(Base):

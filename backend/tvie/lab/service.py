@@ -185,18 +185,30 @@ def _taken(tr: Trades, trades: pd.DataFrame) -> Trades:
     return tr.take(m)
 
 
-def execution_for(db: Session, ds: MarketDataset) -> tuple[Exec | None, str]:
-    """5m bars of the same market and source for coarser signals (resolves stop vs target inside a coarse bar)."""
-    if ds.timeframe in ("1m", "5m"):
+def execution_for(db: Session, ds: MarketDataset, prefer: str = "1m") -> tuple[Exec | None, str]:
+    """The finest bars of the same market to walk exits on: 1-minute from the market lake when available (exact order
+    of stop vs target in almost every case), else 5-minute bars of the same source."""
+    mins = {"1m": 1, "5m": 5, "15m": 15, "30m": 30, "1h": 60, "4h": 240, "1d": 1440}
+    own = mins.get(ds.timeframe, 9999)
+    order = ["1m", "5m"] if prefer == "1m" else ["5m", "1m"]
+    for tf in order:
+        if mins[tf] >= own:
+            continue
+        if tf == "1m":
+            lk = db.scalar(select(MarketDataset).where(MarketDataset.symbol == ds.symbol, MarketDataset.timeframe == "1m",
+                                                       MarketDataset.storage == "lake"))
+            if lk is not None and lk.start and ds.start and lk.start <= ds.start + pd.Timedelta(days=3):
+                return exec_for_dataset(lk.id), "1-minute bars"
+            continue
+        src = (ds.source or "").split(" ")[0]
+        cands = [d for d in db.scalars(select(MarketDataset).where(MarketDataset.symbol == ds.symbol, MarketDataset.timeframe == "5m"))
+                 if (d.source or "").split(" ")[0] == src and d.start and d.end and ds.start and ds.end
+                 and d.start <= ds.start + pd.Timedelta(days=3) and d.end >= ds.end - pd.Timedelta(days=3)]
+        if cands:
+            return exec_for_dataset(max(cands, key=lambda d: d.rows).id), "5-minute bars"
+    if own <= 5:
         return None, f"{ds.timeframe} bars"
-    src = (ds.source or "").split(" ")[0]
-    cands = [d for d in db.scalars(select(MarketDataset).where(MarketDataset.symbol == ds.symbol, MarketDataset.timeframe == "5m"))
-             if (d.source or "").split(" ")[0] == src and d.start and d.end and ds.start and ds.end
-             and d.start <= ds.start + pd.Timedelta(days=3) and d.end >= ds.end - pd.Timedelta(days=3)]
-    if not cands:
-        return None, f"{ds.timeframe} bars (no matching 5m data: stop and target inside one bar count as a loss)"
-    best = max(cands, key=lambda d: d.rows)
-    return exec_for_dataset(best.id), "5-minute bars"
+    return None, f"{ds.timeframe} bars (no finer data: stop and target inside one bar count as a loss)"
 
 
 def _twin_costs(costs: Costs, rule: HypothesisSpec) -> Costs:

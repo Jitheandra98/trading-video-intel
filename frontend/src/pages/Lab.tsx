@@ -256,7 +256,7 @@ export default function Lab() {
   const [variant, setVariant] = useState("auto");
   const [useCustom, setUseCustom] = useState(false);
   const [specText, setSpecText] = useState("");
-  const [dataset, setDataset] = useState("");
+  const [dataset, setDataset] = useState(sp.get("dataset") ?? "");
   const [instrument, setInstrument] = useState("");
   const [f, setF] = useState({ stop: 150, target: 300, time: 48, contracts: 1, comm: "", slipIn: "", slipOut: "", dailyLoss: "", dailyTarget: "", account: 2000 });
   const [oneAtATime, setOneAtATime] = useState(true);

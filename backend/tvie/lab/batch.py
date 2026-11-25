@@ -62,7 +62,7 @@ def run_batch(db: Session, *, dataset_id: str, exit: DollarExit, instrument: str
     costs = costs or Costs.default(inst)
     rules = rule_list(db)[:limit]
     before = trial_counts(db, "", inst.symbol)
-    execution, exec_label = execution_for(db, ds)
+    execution, exec_label = execution_for(db, ds, prefer="5m")   # 5m keeps 390 rules × 40 placebo sets fast
     periods, labels, _ = _periods(_market(dataset_id, 14)[0], False)
     H = exit.time_stop_bars
     kw = dict(execution=execution, one_at_a_time=one_at_a_time)
