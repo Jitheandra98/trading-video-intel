@@ -26,3 +26,18 @@ Build check (`scripts/build_check.py`, writes nothing to the registry): 98 tests
 (282 kB) · 15 API endpoints 200 · end-to-end Lab run, exit map and 3-rule batch OK. Study 012 finished: 0 of 230,346
 rule × timeframe × random-exit cells pass. Round 1 auditors started: A = knowledge → rules fidelity (owner's complaint
 "the rules are not taking all the values"), B = engine / Lab / API / UI / tests / data.
+
+### Round 1 — in progress (2026-11-25)
+First auditor run stopped on an account billing error (HTTP 403, not an engine fault); restarted with the
+`engine-auditor` agent. While the auditors work, two owner requests were started:
+- **Rule values** (owner: "the rules are not taking all the values"): `knowledge/values.py` extracts stop/target sizes,
+  risk:reward, R multiples, retracement %, clock windows with time zone, timeframe roles (bias vs entry), management
+  (break-even, partials, trailing); spoken numbers normalised. 6 tests. Wiring into claims → setups → rules follows
+  the auditor's report.
+- **Every market** (owner: "all the forex and everything stocks data should work"): Parquet market lake
+  (`market/lake.py`, one compressed 1-minute or daily base file per symbol, other timeframes derived; gold 1m = 85 MB,
+  loads in 0.08 s; verified row-for-row against the SQLite 5m gold — 104 bars differ, all in 2026 from re-downloaded
+  HistData monthly files, inside the protected holdout); free universe (`market/universe.py`): 7 FX majors, silver,
+  S&P/Nasdaq index CFDs, dollar index, oil, BTC/ETH (Binance archive), 35 stocks/ETFs daily (Yahoo); per-asset
+  instruments with per-trade FX conversion; Lab walks exits on 1-minute bars when the lake has them; markets page with
+  download buttons; "test this rule on every market" (ATR stop, R target, results in R and each market's $).
