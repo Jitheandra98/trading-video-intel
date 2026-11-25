@@ -69,7 +69,11 @@ export function SignedBars({ data, height = 200, fmt = (v: number) => v.toFixed(
   const [hover, setHover] = useState<number | null>(null);
   const W = 640, H = height, m = { l: 44, r: 10, t: 12, b: 34 };
   const vals = data.map((d) => d.value ?? 0);
-  const ticks = niceTicks(Math.min(0, ...vals), Math.max(0, ...vals));
+  const vmin = Math.min(0, ...vals), vmax = Math.max(0, ...vals);
+  const ticks = niceTicks(vmin, vmax);
+  const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+  while (ticks[0] > vmin + 1e-9) ticks.unshift(+(ticks[0] - step).toFixed(10));
+  while (ticks[ticks.length - 1] < vmax - 1e-9) ticks.push(+(ticks[ticks.length - 1] + step).toFixed(10));
   const y0 = ticks[0], y1 = ticks[ticks.length - 1];
   const sy = (y: number) => m.t + (1 - (y - y0) / Math.max(1e-9, y1 - y0)) * (H - m.t - m.b);
   const bw = (W - m.l - m.r) / Math.max(1, data.length);
@@ -219,5 +223,78 @@ export function ScatterChart({ series, height = 280, xDomain, fmtX = (v) => v.to
       {hp && <div className="tooltip" style={{ left: `${(sx(hp.x) / W) * 100}%`, top: `${(sy(hp.y) / H) * 100}%`, transform: "translate(-50%, calc(-100% - 10px))", whiteSpace: "pre-line" }}>
         <b>{series[hover!.si].name}</b>{"\n"}{hp.tip}</div>}
     </div>
+  );
+}
+
+/** Monte Carlo fan: 5–95% and 25–75% bands of cumulative $ after k trades, median line, zero line, hover readout. */
+export function FanChart({ k, bands, height = 240, fmtY = (v) => `$${Math.round(v).toLocaleString()}` }: {
+  k: number[]; bands: Record<string, number[]>; height?: number; fmtY?: (v: number) => string;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [hover, setHover] = useState<number | null>(null);
+  if (!k.length || !bands["50"]) return <div className="muted">Not enough trades for a Monte Carlo fan.</div>;
+  const W = 640, H = height, m = { l: 64, r: 12, t: 10, b: 30 };
+  const all = [...bands["5"], ...bands["95"], 0];
+  const yt = niceTicks(Math.min(...all), Math.max(...all), 5);
+  const y0 = Math.min(yt[0], ...all), y1 = Math.max(yt[yt.length - 1], ...all);
+  const sx = (x: number) => m.l + ((x - k[0]) / Math.max(1, k[k.length - 1] - k[0])) * (W - m.l - m.r);
+  const sy = (y: number) => m.t + (1 - (y - y0) / Math.max(1e-9, y1 - y0)) * (H - m.t - m.b);
+  const area = (lo: number[], hi: number[]) =>
+    `M${k.map((x, i) => `${sx(x).toFixed(1)},${sy(hi[i]).toFixed(1)}`).join("L")}L${k.map((x, i) => `${sx(x).toFixed(1)},${sy(lo[i]).toFixed(1)}`).reverse().join("L")}Z`;
+  const line = (v: number[]) => k.map((x, i) => `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(v[i]).toFixed(1)}`).join("");
+  const onMove = (e: React.MouseEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    let best = 0, bd = Infinity;
+    k.forEach((x, i) => { const d = Math.abs(sx(x) - px); if (d < bd) { bd = d; best = i; } });
+    setHover(best);
+  };
+  const swatch = (bg: string, h = 9) => <span style={{ display: "inline-block", width: 14, height: h, background: bg, marginRight: 6, verticalAlign: "middle" }} />;
+  return (
+    <div style={{ position: "relative" }}>
+      <div style={{ display: "flex", gap: 14, fontSize: 12, marginBottom: 4 }}>
+        <span className="secondary">{swatch("color-mix(in srgb, var(--series-1) 18%, transparent)")}5–95% of paths</span>
+        <span className="secondary">{swatch("color-mix(in srgb, var(--series-1) 38%, transparent)")}25–75%</span>
+        <span className="secondary">{swatch("var(--series-1)", 2)}median</span>
+      </div>
+      <svg ref={ref} className="viz" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Monte Carlo equity fan"
+           onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        {yt.map((t) => <g key={t}><line className="gridline" x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} />
+          <text x={m.l - 6} y={sy(t) + 4} textAnchor="end">{fmtY(t)}</text></g>)}
+        <path d={area(bands["5"], bands["95"])} fill="color-mix(in srgb, var(--series-1) 18%, transparent)" />
+        <path d={area(bands["25"], bands["75"])} fill="color-mix(in srgb, var(--series-1) 38%, transparent)" />
+        <path d={line(bands["50"])} fill="none" stroke="var(--series-1)" strokeWidth={2} />
+        <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="var(--text-muted)" />
+        <text x={m.l} y={H - 8}>trade 1</text><text x={W - m.r} y={H - 8} textAnchor="end">trade {k[k.length - 1]}</text>
+        {hover != null && <line x1={sx(k[hover])} x2={sx(k[hover])} y1={m.t} y2={H - m.b} stroke="var(--text-muted)" strokeDasharray="3 3" />}
+      </svg>
+      {hover != null && <div className="tooltip" style={{ left: `${(sx(k[hover]) / W) * 100}%`, top: 0, transform: "translate(-50%, -100%)" }}>
+        after {k[hover]} trades: median <b>{fmtY(bands["50"][hover])}</b> · 5% {fmtY(bands["5"][hover])} · 95% {fmtY(bands["95"][hover])}</div>}
+    </div>
+  );
+}
+
+/** Diverging heat table (blue = positive, red = negative, neutral at 0) for stop × target grids. Text stays in ink. */
+export function HeatTable({ rows, cols, value, sub, rowLabel, colLabel, highlight, fmt = (v) => v.toFixed(2) }: {
+  rows: (number | null)[]; cols: (number | null)[]; value: (r: number, c: number) => number | null;
+  sub?: (r: number, c: number) => string; rowLabel: (v: number | null) => string; colLabel: (v: number | null) => string;
+  highlight?: [number, number]; fmt?: (v: number) => string;
+}) {
+  const vals = rows.flatMap((_, i) => cols.map((__, j) => value(i, j))).filter((v): v is number => v != null && isFinite(v));
+  const max = Math.max(1e-9, ...vals.map(Math.abs));
+  const bg = (v: number | null) => v == null || !isFinite(v) ? "var(--surface-2)"
+    : `color-mix(in srgb, ${v >= 0 ? "var(--series-1)" : "var(--series-neg)"} ${Math.round(12 + 48 * Math.min(1, Math.abs(v) / max))}%, var(--surface-1))`;
+  return (
+    <div className="table-wrap"><table>
+      <thead><tr><th>stop ╲ target</th>{cols.map((c, j) => <th key={j} className="num">{colLabel(c)}</th>)}</tr></thead>
+      <tbody>{rows.map((r, i) => <tr key={i}><th className="num">{rowLabel(r)}</th>
+        {cols.map((_, j) => {
+          const v = value(i, j);
+          const hl = highlight && highlight[0] === i && highlight[1] === j;
+          return <td key={j} className="num" style={{ background: bg(v), outline: hl ? "2px solid var(--text-primary)" : "none", outlineOffset: -2 }}
+                     title={v == null ? "no trades" : `${rowLabel(r)} / ${colLabel(cols[j])}: ${fmt(v)}${sub ? " · " + sub(i, j) : ""}`}>
+            <div style={{ fontWeight: 600 }}>{v == null ? "—" : fmt(v)}</div>{sub && <div className="muted" style={{ fontSize: 11 }}>{sub(i, j)}</div>}</td>;
+        })}
+      </tr>)}</tbody></table></div>
   );
 }

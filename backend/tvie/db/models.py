@@ -449,3 +449,29 @@ class CacheEntry(Base):
     kind: Mapped[str] = mapped_column(String(32), index=True)
     value: Mapped[Any] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+# --------------------------------------------------------------------------- strategy lab
+
+
+class LabRun(Base):
+    """Every Strategy Lab evaluation (experiment registry). Counts trials for selection-bias corrections and records
+    when the protected holdout period was read."""
+
+    __tablename__ = "lab_runs"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=lambda: new_id("lab"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    kind: Mapped[str] = mapped_column(String(16))                    # run | exit_map | batch
+    hypothesis_id: Mapped[str | None] = mapped_column(String(32), index=True)
+    rule_label: Mapped[str | None] = mapped_column(String(256))      # faithful / approximate / direction tested
+    spec_hash: Mapped[str] = mapped_column(String(32), index=True)
+    spec: Mapped[dict[str, Any]] = mapped_column(JSON)
+    dataset_id: Mapped[str] = mapped_column(String(32), index=True)
+    instrument: Mapped[str] = mapped_column(String(16))
+    params: Mapped[dict[str, Any]] = mapped_column(JSON)
+    n_variants: Mapped[int] = mapped_column(Integer, default=1)       # exits evaluated in this run (trials)
+    periods_read: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    holdout_opened: Mapped[bool] = mapped_column(Boolean, default=False)
+    dev_sharpe: Mapped[float | None] = mapped_column(Float)           # per-day SR in DEVELOP (for trial variance)
+    summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

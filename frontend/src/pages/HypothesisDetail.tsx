@@ -58,9 +58,12 @@ export default function HypothesisDetail() {
             <Json v={h.approx_spec} /></>}
           <h3 style={{ marginTop: 12 }}>Run historical test</h3>
           <div className="filters">
-            <select value={dataset} onChange={(e) => setDataset(e.target.value)}>{(ds ?? []).map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows} bars · {d.source}</option>)}</select>
-            <button className="primary" disabled={running || !h.test_spec || !ds?.length} onClick={runTest}>{running ? "Running…" : "Test on OHLCV"}</button>
+            <Link className="btn primary" to={`/lab?hypothesis=${h.id}`} style={{ color: "#fff", background: "var(--accent)", borderColor: "var(--accent)" }}>Open in Strategy Lab ($ stops &amp; targets) →</Link>
           </div>
+          {h.test_spec && <div className="filters">
+            <select value={dataset} onChange={(e) => setDataset(e.target.value)}>{(ds ?? []).map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows} bars · {d.source}</option>)}</select>
+            <button disabled={running || !ds?.length} onClick={runTest}>{running ? "Running…" : "Classic R test"}</button>
+          </div>}
           {!ds?.length && <div className="muted">Load OHLCV on the Market Data page first.</div>}
           <h3 style={{ marginTop: 12 }}>Human decision</h3>
           <div className="filters">
