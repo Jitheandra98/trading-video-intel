@@ -235,6 +235,8 @@ class AcrossIn(BaseModel):
     time_stop_bars: int = 48
     contracts: int = 1
     symbols: list[str] | None = None
+    stop_usd: float | None = None        # dollar mode: same $ stop / $ target per contract on every market
+    target_usd: float | None = None
 
 
 @router.post("/across-markets")
@@ -251,7 +253,7 @@ def start_across(req: AcrossIn):
             res = across_markets(s, timeframe=req.timeframe, hypothesis_id=req.hypothesis_id, spec=req.spec,
                                  variant=req.variant, stop_atr=req.stop_atr, target_r=req.target_r,
                                  time_stop_bars=req.time_stop_bars, contracts=req.contracts, symbols=req.symbols,
-                                 progress=progress)
+                                 progress=progress, stop_usd=req.stop_usd, target_usd=req.target_usd)
         return {"run_id": res["run_id"]}
 
     return {"job_id": jobs.submit("cross_market", req.model_dump(), work)}

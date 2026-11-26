@@ -249,6 +249,8 @@ function BatchPanel({ datasets }: { datasets: Json[] }) {
 function AcrossMarkets({ base }: { base: () => Json }) {
   const [tf, setTf] = useState("1h");
   const [stopAtr, setStopAtr] = useState("1"), [targetR, setTargetR] = useState("2"), [time, setTime] = useState("48");
+  const [mode, setMode] = useState<"usd" | "atr">("usd");
+  const [stopUsd, setStopUsd] = useState("1000"), [targetUsd, setTargetUsd] = useState("75");
   const [jobId, setJobId] = useState<string | null>(null);
   const [job, setJob] = useState<Json>(null);
   const [res, setRes] = useState<Json>(null);
@@ -270,7 +272,8 @@ function AcrossMarkets({ base }: { base: () => Json }) {
     try {
       const b = base();
       const r = await api.post("/api/lab/across-markets", { timeframe: tf, hypothesis_id: b.hypothesis_id, spec: b.spec, variant: b.variant,
-        stop_atr: Number(stopAtr), target_r: targetR === "" ? null : Number(targetR), time_stop_bars: Number(time) });
+        stop_atr: Number(stopAtr), target_r: targetR === "" ? null : Number(targetR), time_stop_bars: Number(time),
+        ...(mode === "usd" ? { stop_usd: Number(stopUsd), target_usd: targetUsd === "" ? null : Number(targetUsd) } : {}) });
       setJobId(r.job_id);
     } catch (e: Json) { setErr(e.message); }
   }
@@ -278,14 +281,25 @@ function AcrossMarkets({ base }: { base: () => Json }) {
   return (
     <div className="card">
       <h2>Test this rule on every market</h2>
-      <p className="muted" style={{ marginTop: 0 }}>A rule that captures something real should work in more than one market. Risk is set in
-        volatility (stop = k × ATR, target = R × stop) so markets compare fairly; results are shown in R and in each market's own dollars.
+      <p className="muted" style={{ marginTop: 0 }}>A rule that captures something real should work in more than one market. Set risk in <b>dollars per contract</b> (the same $ stop
+        and $ target on each market's own contract: MGC, SIL, MES, 1 FX lot, MBT…) or in <b>volatility</b> (stop = k × ATR, target = R × stop),
+        which compares markets more fairly because $1,000 is a different distance on each. Results are shown in R and in each market's own dollars.
         Forex, metals, indices, oil and crypto use intraday data; stocks and ETFs use daily bars (pick 1d).</p>
       <div className="filters">
         <label>Timeframe<select value={tf} onChange={(e) => setTf(e.target.value)}>{["5m", "15m", "1h", "4h", "1d"].map((x) => <option key={x}>{x}</option>)}</select></label>
-        <label>Stop (× ATR)<input type="number" step="0.25" value={stopAtr} onChange={(e) => setStopAtr(e.target.value)} style={{ width: 80 }} /></label>
-        <label>Target (× stop, blank = none)<input type="number" step="0.5" value={targetR} onChange={(e) => setTargetR(e.target.value)} style={{ width: 90 }} /></label>
+        <label>Risk set in<select value={mode} onChange={(e) => setMode(e.target.value as "usd" | "atr")}>
+          <option value="usd">Dollars per contract</option><option value="atr">Volatility (ATR)</option></select></label>
+        {mode === "usd" ? <>
+          <label>Stop $ (per contract)<input type="number" value={stopUsd} onChange={(e) => setStopUsd(e.target.value)} style={{ width: 90 }} /></label>
+          <label>Target $ (blank = none)<input type="number" value={targetUsd} onChange={(e) => setTargetUsd(e.target.value)} style={{ width: 90 }} /></label>
+        </> : <>
+          <label>Stop (× ATR)<input type="number" step="0.25" value={stopAtr} onChange={(e) => setStopAtr(e.target.value)} style={{ width: 80 }} /></label>
+          <label>Target (× stop, blank = none)<input type="number" step="0.5" value={targetR} onChange={(e) => setTargetR(e.target.value)} style={{ width: 90 }} /></label>
+        </>}
         <label>Time stop (bars)<input type="number" value={time} onChange={(e) => setTime(e.target.value)} style={{ width: 80 }} /></label>
+        <span className="muted" style={{ fontSize: 11.5, alignSelf: "center" }}>{Number(time) || 0} bars × {tf} = {(() => {
+          const m = ({ "5m": 5, "15m": 15, "1h": 60, "4h": 240, "1d": 1440 } as Record<string, number>)[tf] * (Number(time) || 0);
+          return m >= 1440 ? `${(m / 1440).toFixed(1)} days` : `${(m / 60).toFixed(1)} hours`; })()}</span>
         <button className="primary" disabled={!!jobId} onClick={start}>{jobId ? "Testing…" : "Run on every market"}</button>
       </div>
       {job && job.state !== "done" && <div className="muted" style={{ fontSize: 12 }}>{job.total ? `${job.done} of ${job.total} markets` : "starting…"}</div>}

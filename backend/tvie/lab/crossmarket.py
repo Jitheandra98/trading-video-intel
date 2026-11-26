@@ -39,8 +39,14 @@ def markets_for(db: Session, timeframe: str, symbols: list[str] | None = None) -
 def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | None = None, spec: dict | None = None,
                    variant: str = "auto", stop_atr: float = 1.0, target_r: float | None = 2.0, time_stop_bars: int = 48,
                    contracts: int = 1, placebo_sets: int = 20, symbols: list[str] | None = None, seed: int = 7,
-                   record: bool = True, progress: Callable[[int, int], None] | None = None) -> dict[str, Any]:
-    ex = DollarExit(time_stop_bars=time_stop_bars, contracts=contracts, stop_atr=stop_atr, target_r=target_r)
+                   record: bool = True, progress: Callable[[int, int], None] | None = None,
+                   stop_usd: float | None = None, target_usd: float | None = None) -> dict[str, Any]:
+    # owner 2026-11-26: dollar mode — the SAME $ stop / $ target per contract on every market (each market's own
+    # default contract), instead of volatility units. $ means a different price distance on each market.
+    if stop_usd:
+        ex = DollarExit(stop_usd, target_usd, time_stop_bars, contracts)
+    else:
+        ex = DollarExit(time_stop_bars=time_stop_bars, contracts=contracts, stop_atr=stop_atr, target_r=target_r)
     ex.validate()
     rule0, label = resolve(db, hypothesis_id=hypothesis_id, spec=spec, variant=variant)
     mkts = markets_for(db, timeframe, symbols)
@@ -95,8 +101,10 @@ def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | N
     }
     result = _clean({"rule": {"label": label, "description": rule0.describe(), "spec_hash": spec_hash(rule0),
                               "hypothesis_id": hypothesis_id},
-                     "timeframe": timeframe, "exit": {"stop_atr": stop_atr, "target_r": target_r, "time_stop_bars": time_stop_bars,
-                                                      "contracts": contracts},
+                     "timeframe": timeframe, "exit": ({"stop_usd": stop_usd, "target_usd": target_usd, "time_stop_bars": time_stop_bars,
+                                                       "contracts": contracts, "mode": "usd"} if stop_usd else
+                                                      {"stop_atr": stop_atr, "target_r": target_r, "time_stop_bars": time_stop_bars,
+                                                       "contracts": contracts, "mode": "atr"}),
                      "placebo_sets": placebo_sets, "summary": summary, "rows": rows,
                      "minutes": round((time.time() - t0) / 60, 1)})
     if record:
