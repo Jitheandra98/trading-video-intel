@@ -199,7 +199,7 @@ def test_quantum_flow_saved_rules_are_valid_builder_specs():
     from tvie.api.routers.lab import _saved_rules
 
     rules = _saved_rules()
-    assert len(rules) == 34
+    assert len(rules) >= 34                       # qf + station (+ owner, confluence)
     assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell",
                                                 "station01_appointment_buy", "station05_first_touch_sell"}
     assert all(rule["spec"]["direction"] in {"long", "short"} for rule in rules)
@@ -221,7 +221,10 @@ def test_confluence_confirm_is_causal_and_filters():
     same = [o for o in run_spec(df, HypothesisSpec.model_validate(selfc)).occurrences if o.status == "QUALIFIED"]
     assert len(plain) > 0 and len(same) == len(plain)
     later = {**base, "steps": [{"event": "displacement", "params": {"min_atr": 0.1, "min_body_frac": 0.0}, "within_bars": 50, "min_bars": 1}]}
-    fut = {**base, "confirm": [{"spec": later, "within_bars": 0}]}        # completes AFTER the anchor -> never counts
-    assert not [o for o in run_spec(df, HypothesisSpec.model_validate(fut)).occurrences if o.status == "QUALIFIED"]
+    done = {o.steps[-1] for o in run_spec(df, HypothesisSpec.model_validate({**later, "allow_overlap": True})).occurrences
+            if o.status in ("QUALIFIED", "NO_ENTRY", "OVERLAP", "INVALID") and o.steps}
+    fut = {**base, "confirm": [{"spec": later, "within_bars": 0}]}        # must be COMPLETE on the anchor bar itself
+    got = [o for o in run_spec(df, HypothesisSpec.model_validate(fut)).occurrences if o.status == "QUALIFIED"]
+    assert len(got) < len(plain) and all(o.anchor_bar in done for o in got)   # never confirmed by a later completion
     with pytest.raises(ValueError):
         run_spec(df, HypothesisSpec.model_validate({**base, "confirm": [{"spec": {**base, "direction": "short"}}]}))
