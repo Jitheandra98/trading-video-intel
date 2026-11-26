@@ -79,9 +79,9 @@ class Prepared:
                                          np.array([e.attrs["bottom"] for e in sel]), np.array([e.attrs["top"] for e in sel]))
         # level tables
         self.daily = _table(self.tday, self.h, self.l)
-        h1 = (df.index.asi8 // (3600 * 10**9))
+        h1 = (df.index.as_unit("ns").asi8 // (3600 * 10**9))      # ns explicitly: pandas 3 may store us (R1-B2)
         self.h1 = _table(h1, self.h, self.l)
-        h4 = ((naive + pd.Timedelta(hours=6)).asi8 // (4 * 3600 * 10**9))      # 4H buckets aligned to 18:00 ET
+        h4 = ((naive + pd.Timedelta(hours=6)).as_unit("ns").asi8 // (4 * 3600 * 10**9))      # 4H buckets aligned to 18:00 ET
         self.h4 = _table(h4, self.h, self.l)
         self.sess = {}
         for name, (a, b) in SESSIONS.items():

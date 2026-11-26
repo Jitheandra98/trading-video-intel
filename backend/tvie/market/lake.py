@@ -55,14 +55,15 @@ def _clean(df: pd.DataFrame) -> pd.DataFrame:
     bad = (df["high"] < df[["open", "close"]].max(axis=1)) | (df["low"] > df[["open", "close"]].min(axis=1))
     df.loc[bad, "high"] = df.loc[bad, ["high", "open", "close"]].max(axis=1)      # repair inconsistent ticks
     df.loc[bad, "low"] = df.loc[bad, ["low", "open", "close"]].min(axis=1)
-    return df.astype("float32")
+    return df.astype("float64")          # full precision: exact touches of $-round stops must not flip (R1-B6)
 
 
-def write_base(symbol: str, df: pd.DataFrame, base: str = "1m") -> Path:
-    """Merge new base bars into the symbol's file (dedupe on timestamp; new data wins)."""
+def write_base(symbol: str, df: pd.DataFrame, base: str = "1m", replace: bool = False) -> Path:
+    """Merge new base bars into the symbol's file (dedupe on timestamp; new data wins). replace=True starts the file
+    afresh (used when a source correction changes timestamps, so old bars must not survive)."""
     path = sym_dir(symbol) / f"{base}.parquet"
     new = _clean(df)
-    if path.exists():
+    if path.exists() and not replace:
         old = pd.read_parquet(path)
         new = pd.concat([old[~old.index.isin(new.index)], new]).sort_index()
     tmp = path.with_suffix(".tmp.parquet")

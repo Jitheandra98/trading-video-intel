@@ -246,7 +246,9 @@ def _extra(summary: dict, trades: pd.DataFrame, ex: DollarExit) -> dict:
 def _dsr(daily: np.ndarray, sel: dict) -> dict:
     if len(daily) <= 20:
         return {}
-    sr_var = float(np.var(sel["sr_values"], ddof=1)) if len(sel["sr_values"]) >= 5 else None
+    # V[SR] under "no skill" = sampling variance of the SR estimator (≈ 1/T, adjusted for skew/kurtosis inside
+    # deflated_sharpe). The spread of past registry Sharpes overstated it ~6× and made the 95% gate unreachable (R1-B3).
+    sr_var = None
     n_lab = sel["lab_trials"] + 1
     n_all = n_lab + sel["ledger_prior_trials"]
     d = deflated_sharpe(daily, n_trials=n_all, sr_var=sr_var)

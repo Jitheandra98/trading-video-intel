@@ -51,7 +51,12 @@ def expected_max_sr(n_trials: int, sr_var: float) -> float:
 def deflated_sharpe(x: np.ndarray, n_trials: int, sr_var: float | None = None) -> dict[str, Any]:
     """DSR of the per-period returns x. sr_var defaults to 1/T (the sampling variance of SR under no skill)."""
     st = sharpe_stats(x)
-    var = sr_var if sr_var and sr_var > 0 else (1.0 / st["T"] if st["T"] else 0.0)
+    if sr_var and sr_var > 0:
+        var = sr_var
+    elif st["T"] > 1 and np.isfinite(st["sr"]):
+        var = (1 - st["skew"] * st["sr"] + (st["kurt"] - 1) / 4 * st["sr"] ** 2) / (st["T"] - 1)
+    else:
+        var = 1.0 / st["T"] if st["T"] else 0.0
     sr0 = expected_max_sr(n_trials, var)
     return {**st, "n_trials": int(n_trials), "sr_benchmark": sr0,
             "psr": psr(st["sr"], st["T"], st["skew"], st["kurt"], 0.0),

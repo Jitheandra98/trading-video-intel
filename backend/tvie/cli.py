@@ -348,7 +348,7 @@ def cmd_market(a) -> None:
         if sym == "XAUUSD":
             continue                     # gold comes from the zips we already have: tvie market import-gold
         try:
-            r = U.ingest(sym, start_year=a.start_year,
+            r = U.ingest(sym, start_year=a.start_year, rebuild=a.rebuild,
                          on_progress=lambda s_, y, n: print(f"  {s_} {y}: {n:,} bars", flush=True))
             print(r, flush=True)
         except Exception as exc:  # noqa: BLE001 - one market failing must not stop the rest
@@ -447,6 +447,7 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("market", help="multi-market data lake: status | ingest SYMBOL… | ingest all | import-gold")
     p.add_argument("action", choices=["status", "ingest", "import-gold"]); p.add_argument("symbols", nargs="*", default=["all"])
     p.add_argument("--start-year", type=int, default=2012)
+    p.add_argument("--rebuild", action="store_true", help="replace the lake file instead of merging (after a source fix)")
     p = sub.add_parser("ingest-web", help="ingest public trading web pages / arXiv abstracts (robots.txt obeyed)")
     p.add_argument("what", choices=["sites", "arxiv", "urls", "books", "local-books"]); p.add_argument("urls", nargs="*")
     p.add_argument("--site"); p.add_argument("--max-pages", type=int); p.add_argument("--min-mentions", type=int, default=5)

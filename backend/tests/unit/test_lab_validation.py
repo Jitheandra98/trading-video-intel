@@ -164,3 +164,12 @@ def test_no_edge_random_walk_gives_breakeven_win_rate_and_minus_cost():
         assert abs(win - S / (S + G)) < 0.03, (S, G, win)
         se = t.gross_usd.std() / np.sqrt(len(t))
         assert abs(t.gross_usd.mean()) < 3 * se and np.isclose(t.cost_usd.mean(), 2.0)
+
+
+def test_dsr_can_pass_for_a_real_edge_and_not_for_noise():
+    rng = np.random.default_rng(9)
+    T = 2340
+    edge = rng.normal(2.0 / np.sqrt(252), 1.0, T)        # true annualised Sharpe 2
+    noise = rng.normal(0.0, 1.0, T)
+    assert deflated_sharpe(edge, n_trials=7566)["dsr"] > 0.9
+    assert deflated_sharpe(noise, n_trials=7566)["dsr"] < 0.5

@@ -130,7 +130,7 @@ function MapResult({ m }: { m: Json }) {
       <div className="grid g2">
         <div className="card"><h3>Overfitting checks ({o.n_cells} exits tried)</h3>
           <div className="kv">
-            <div>Probability the best exit is a fluke (PBO)</div><div><b>{fmtPct(o.pbo?.pbo, 0)}</b> <span className="muted">over {o.pbo?.n_splits ?? 0} month splits</span></div>
+            <div>How often the best-looking exit fell to the bottom half on unseen months (PBO)</div><div><b>{fmtPct(o.pbo?.pbo, 0)}</b> <span className="muted">over {o.pbo?.n_splits ?? 0} month splits</span></div>
             <div>Any exit better than no trading? (SPA)</div><div>p = <b>{num(o.spa_dev?.p_spa)}</b> <span className="muted">(Reality Check p = {num(o.spa_dev?.p_rc)})</span></div>
             <div>Best exit beats the luckiest of all tries</div><div>{fmtPct(o.deflated_sharpe_best_dev?.dsr, 0)} confidence <span className="muted">({(o.deflated_sharpe_best_dev?.n_trials ?? 0).toLocaleString()} tries counted)</span></div>
             <div>Exits profitable in both periods</div><div>{fmtPct(o.share_cells_both_positive, 0)}</div>

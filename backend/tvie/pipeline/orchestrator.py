@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 import cv2
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 from tenacity import retry, stop_after_attempt, wait_fixed
 
@@ -165,6 +165,10 @@ class VideoPipeline:
             out = "CACHED"
         else:
             result = retry(stop=stop_after_attempt(2), wait=wait_fixed(2), reraise=True)(provider.transcribe)(wav)
+            dur = (db.get(Video, self.video_id).duration_sec or 0)
+            if not result.segments and dur > 60:
+                # an empty transcript of a long video is a failure, never a cached result (audit R1-A8)
+                raise RuntimeError(f"transcription returned no speech for a {dur/60:.0f}-minute video")
             cache_put(db, key, "transcript", result.to_json())
             out = None
         db.execute(delete(TranscriptSegment).where(TranscriptSegment.video_id == self.video_id))
@@ -539,6 +543,10 @@ def delete_media(video_id: str) -> int:
             # never delete evidence after failed or partial processing (it must stay re-processable)
             log = get_logger("tvie.pipeline", video_id=video_id)
             log.warning("media.kept", status=v.status, reason="processing not COMPLETED")
+            return 0
+        n_seg = db.scalar(select(func.count()).select_from(TranscriptSegment).where(TranscriptSegment.video_id == video_id)) or 0
+        if v.has_audio and n_seg == 0:
+            get_logger("tvie.pipeline", video_id=video_id).warning("media.kept", reason="audio but no transcript (R1-A8)")
             return 0
         for p in [Path(v.stored_path), get_settings().videos_dir / video_id / "audio.wav"]:
             if p.exists():

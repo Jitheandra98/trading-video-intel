@@ -80,9 +80,12 @@ def _parse_histdata_zip(path: Path) -> pd.DataFrame:
         df = pd.read_csv(io.BytesIO(z.read(csv)), sep=";", header=None,
                          names=["ts", "open", "high", "low", "close", "volume"])
     ts = pd.DatetimeIndex(pd.to_datetime(df.pop("ts"), format="%Y%m%d %H%M%S"))
-    # Verified empirically (see module docstring): New York local time WITH daylight saving.
+    # HistData's clock is EET/EEST minus 7 hours (audit R1-B1, 2026-11-25): equal to New York time when the US and
+    # EU are both on summer or both on winter time, but 1 hour behind New York in the ~4 weeks a year when their
+    # clock changes differ. Verified: daily reopen at 18:00 ET on every weekday; same-hour correlation with CME gold
+    # 0.94 in all weeks (was 0.09 in mismatch weeks under the old America/New_York reading).
     # The repeated hour at the autumn change is ambiguous -> dropped (about one hour per year).
-    df.index = ts.tz_localize("America/New_York", ambiguous="NaT", nonexistent="shift_forward")
+    df.index = (ts + pd.Timedelta(hours=7)).tz_localize("Europe/Athens", ambiguous="NaT", nonexistent="shift_forward")
     df = df[df.index.notna()]
     df.index = df.index.tz_convert("UTC")
     df.index.name = "ts"

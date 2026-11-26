@@ -197,14 +197,15 @@ def review_exit_map(r: dict[str, Any]) -> dict[str, Any]:
                        "Picking the best of many always flatters it; the checks below correct for that."))
     pb = o.get("pbo") or {}
     pbo = pb.get("pbo")
-    if pbo is not None:
+    any_pos = (o.get("share_cells_dev_positive") or 0) > 0
+    if pbo is not None and any_pos:                       # PBO says nothing useful when every exit loses (R1-B11)
         oos = pb.get("is_winner_mean_oos")
         lvl = "serious" if pbo > 0.5 else "warn" if pbo > 0.2 else "good"
         extra = ""
         if lvl == "good" and oos is not None and oos <= 0:
             lvl, extra = "info", (" The ranking of exits is stable, but the exit that wins on one half still loses money on the"
                                   f" other half ({_usd(oos, 0)} a month on average): a stable ranking of losing exits.")
-        notes.append(_note(lvl, "Probability the best exit is a fluke (PBO)",
+        notes.append(_note(lvl, "How often the best-looking exit fell to the bottom half on unseen months (PBO)",
                            f"{pbo:.0%}: how often the exit that looked best on one half of the months landed in the bottom "
                            "half on the other months." + extra,
                            "Above 50% means choosing the 'best' exit is worse than choosing at random." if lvl == "serious" else None))

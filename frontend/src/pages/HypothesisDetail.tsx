@@ -14,7 +14,7 @@ export default function HypothesisDetail() {
   const [running, setRunning] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [reviewer, setReviewer] = useState(localStorage.getItem("reviewer") ?? "");
-  const [newStatus, setNewStatus] = useState("SUPPORTED");
+  const [newStatus, setNewStatus] = useState("");
   const [note, setNote] = useState("");
 
   async function runTest() {
@@ -24,6 +24,11 @@ export default function HypothesisDetail() {
   }
   async function setStatus() {
     if (!reviewer) { setMsg("reviewer name required"); return; }
+    if (!newStatus) { setMsg("choose a status"); return; }
+    if (["SUPPORTED", "FORWARD_TEST"].includes(newStatus)) {
+      const latest = data?.forward?.[0]?.verdict ?? "no test yet";
+      if (!window.confirm(`Mark this hypothesis ${newStatus}? Its latest test verdict is: ${latest}. This is your judgement, recorded with your name.`)) return;
+    }
     localStorage.setItem("reviewer", reviewer);
     try { await api.post("/api/reviews", { entity_type: "hypothesis", entity_id: id, action: "set_status", corrected: newStatus, reviewer, note }); reload(); setMsg("Status updated (logged in review history)."); }
     catch (e: any) { setMsg(e.message); }
@@ -68,7 +73,7 @@ export default function HypothesisDetail() {
           <h3 style={{ marginTop: 12 }}>Human decision</h3>
           <div className="filters">
             <input placeholder="reviewer" value={reviewer} onChange={(e) => setReviewer(e.target.value)} size={10} />
-            <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}>{["SUPPORTED", "REJECTED", "INCONCLUSIVE", "FORWARD_TEST", "READY_FOR_TEST", "DISCOVERED"].map((s) => <option key={s}>{s}</option>)}</select>
+            <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}><option value="">— status —</option>{["SUPPORTED", "REJECTED", "INCONCLUSIVE", "FORWARD_TEST", "READY_FOR_TEST", "DISCOVERED"].map((s) => <option key={s}>{s}</option>)}</select>
             <input placeholder="rationale" value={note} onChange={(e) => setNote(e.target.value)} />
             <button onClick={setStatus}>Set status</button>
           </div>

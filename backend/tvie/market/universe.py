@@ -6,8 +6,8 @@ Sources (all public and free; polite, one request at a time):
 * Yahoo Finance (yfinance) — full DAILY history for stocks and ETFs (free intraday stock history is only ~60 days,
   so long intraday stock tests are not possible from free data — stated, not hidden).
 
-Downloads are converted into the Parquet market lake (tvie.market.lake); a downloaded zip is removed once its bars are
-safely in the lake (it can always be downloaded again). Zips that existed before (gold) are never removed.
+Downloads are converted into the Parquet market lake (tvie.market.lake). Raw zips are kept as the originals (charter:
+preserve originals), so the lake can always be rebuilt from them without downloading again.
 """
 from __future__ import annotations
 
@@ -63,14 +63,13 @@ UNIVERSE: dict[str, Market] = {m.symbol: m for m in [
 INTRADAY_TFS = ["1m", "5m", "15m", "1h", "4h"]
 
 
-def _histdata(m: Market, start_year: int, end_year: int | None, on_progress: Callable | None) -> int:
+def _histdata(m: Market, start_year: int, end_year: int | None, on_progress: Callable | None, rebuild: bool = False) -> int:
     from tvie.market.sources import _histdata_file, _parse_histdata_zip
 
     now = datetime.now(timezone.utc)
     end_year = end_year or now.year
     raw_dir = get_settings().path("raw", "histdata", m.ref.lower())
-    pre_existing = {p.name for p in raw_dir.glob("*.zip")}
-    rows = 0
+    rows, first = 0, True
     for y in range(max(start_year, m.since), end_year + 1):
         parts: list[int | None] = [None] if y < now.year else list(range(1, now.month + 1))
         frames = []
@@ -79,14 +78,13 @@ def _histdata(m: Market, start_year: int, end_year: int | None, on_progress: Cal
             try:
                 f = _histdata_file(m.ref, y, mo, 2.0)
                 frames.append(_parse_histdata_zip(f))
-                if f.name not in pre_existing:
-                    f.unlink()                                      # re-downloadable; the bars now live in the lake
             except Exception as exc:  # noqa: BLE001 - e.g. a month not yet published
                 log.warning("universe.histdata_missing", symbol=m.symbol, period=label, error=str(exc)[:120])
             time.sleep(2.0)
         if frames:
             df = pd.concat(frames)
-            lake.write_base(m.symbol, df, "1m")
+            lake.write_base(m.symbol, df, "1m", replace=first and rebuild)
+            first = False
             rows += len(df)
             if on_progress:
                 on_progress(m.symbol, str(y), len(df))
@@ -145,7 +143,7 @@ def _yahoo_daily(m: Market, on_progress: Callable | None) -> int:
 
 
 def ingest(symbol: str, *, start_year: int = 2012, end_year: int | None = None,
-           on_progress: Callable | None = None) -> dict:
+           on_progress: Callable | None = None, rebuild: bool = False) -> dict:
     """Download (or update) one market into the lake and register its datasets."""
     from tvie.db.session import SessionLocal
 
@@ -154,7 +152,7 @@ def ingest(symbol: str, *, start_year: int = 2012, end_year: int | None = None,
         raise ValueError(f"unknown market {symbol}; known: {', '.join(UNIVERSE)}")
     t0 = time.time()
     if m.source == "histdata":
-        rows = _histdata(m, start_year, end_year, on_progress)
+        rows = _histdata(m, start_year, end_year, on_progress, rebuild)
     elif m.source == "binance":
         rows = _binance(m, start_year, end_year, on_progress)
     else:
@@ -174,8 +172,8 @@ def import_existing_xauusd() -> dict:
 
     raw = get_settings().path("raw", "histdata", "xauusd")
     zips = sorted(raw.glob("*.zip"))
-    for z in zips:
-        lake.write_base("XAUUSD", _parse_histdata_zip(z), "1m")
+    for i, z in enumerate(zips):
+        lake.write_base("XAUUSD", _parse_histdata_zip(z), "1m", replace=(i == 0))
     with SessionLocal() as db:
         ids = lake.register(db, "XAUUSD", INTRADAY_TFS, source="histdata XAUUSD (market lake)", asset_class="metal")
     return {"zips": len(zips), "datasets": ids, "lake_mb": round(lake.base_file("XAUUSD").stat().st_size / 1e6, 1)}
