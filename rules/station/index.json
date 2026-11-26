@@ -1,62 +1,74 @@
 [
-  {
-    "file": "station01_appointment_buy.json",
-    "title": "STATION Appointment A: order-block turn \u2014 BUY",
-    "from": "THE_STATION_APPOINTMENT_AUDITED, STATION2_QF_MERGED, STATION3_EVIDENCE",
-    "not_modelled": "Station's route-clear, named-destination and station-quality gates are not modelled."
-  },
-  {
-    "file": "station01_appointment_sell.json",
-    "title": "STATION Appointment A: order-block turn \u2014 SELL (mirror)",
-    "from": "THE_STATION_APPOINTMENT_AUDITED, STATION2_QF_MERGED, STATION3_EVIDENCE",
-    "not_modelled": "Station's route-clear, named-destination and station-quality gates are not modelled."
-  },
-  {
-    "file": "station02_sweep_turn_buy.json",
-    "title": "STATION sweep-and-turn appointment \u2014 BUY",
-    "from": "THE_STATION_v7_QF_STYLE \u2605 BUY/SELL; STATION ENGINE v3",
-    "not_modelled": "The source requires the turn at a named supply/demand station; the builder tests the sweep and structure turn."
-  },
-  {
-    "file": "station02_sweep_turn_sell.json",
-    "title": "STATION sweep-and-turn appointment \u2014 SELL (mirror)",
-    "from": "THE_STATION_v7_QF_STYLE \u2605 BUY/SELL; STATION ENGINE v3",
-    "not_modelled": "The source requires the turn at a named supply/demand station; the builder tests the sweep and structure turn."
-  },
-  {
-    "file": "station03_breaker_buy.json",
-    "title": "STATION breaker: door two retest \u2014 BUY",
-    "from": "STATION2_QF_MERGED / STATION3_EVIDENCE BREAKER door-2",
-    "not_modelled": "The original target is a named route destination, not a fixed R target."
-  },
-  {
-    "file": "station03_breaker_sell.json",
-    "title": "STATION breaker: door two retest \u2014 SELL (mirror)",
-    "from": "STATION2_QF_MERGED / STATION3_EVIDENCE BREAKER door-2",
-    "not_modelled": "The original target is a named route destination, not a fixed R target."
-  },
-  {
-    "file": "station04_london_bos_buy.json",
-    "title": "STATION London continuation: BOS leaves FVG \u2014 BUY",
-    "from": "THE_STATION_v7_QF_STYLE London second-entry; STATION DELIVERY v4",
-    "not_modelled": "The source has a second-entry/freshness count and station route gate that are not modelled."
-  },
-  {
-    "file": "station04_london_bos_sell.json",
-    "title": "STATION London continuation: BOS leaves FVG \u2014 SELL (mirror)",
-    "from": "THE_STATION_v7_QF_STYLE London second-entry; STATION DELIVERY v4",
-    "not_modelled": "The source has a second-entry/freshness count and station route gate that are not modelled."
-  },
-  {
-    "file": "station05_first_touch_buy.json",
-    "title": "STATION First Touch: order block rejection \u2014 BUY",
-    "from": "Station_FirstTouch_Research_v1; STATION2 reaction profile",
-    "not_modelled": "The Station reaction profile uses an ATR race and zone eligibility score; use this as its structural approximation."
-  },
-  {
-    "file": "station05_first_touch_sell.json",
-    "title": "STATION First Touch: order block rejection \u2014 SELL (mirror)",
-    "from": "Station_FirstTouch_Research_v1; STATION2 reaction profile",
-    "not_modelled": "The Station reaction profile uses an ATR race and zone eligibility score; use this as its structural approximation."
-  }
+ {
+  "file": "station01_appointment_buy.json",
+  "title": "STATION Appointment A: order-block turn \u2014 BUY",
+  "from": "THE_STATION_APPOINTMENT_AUDITED, STATION2_QF_MERGED, STATION3_EVIDENCE",
+  "not_modelled": "Station's route-clear, named-destination and station-quality gates are not modelled."
+ },
+ {
+  "file": "station01_appointment_sell.json",
+  "title": "STATION Appointment A: order-block turn \u2014 SELL (mirror)",
+  "from": "THE_STATION_APPOINTMENT_AUDITED, STATION2_QF_MERGED, STATION3_EVIDENCE",
+  "not_modelled": "Station's route-clear, named-destination and station-quality gates are not modelled."
+ },
+ {
+  "file": "station02_sweep_turn_buy.json",
+  "title": "STATION sweep-and-turn appointment \u2014 BUY",
+  "from": "THE_STATION_v7_QF_STYLE \u2605 BUY/SELL; STATION ENGINE v3",
+  "not_modelled": "The source requires the turn at a named supply/demand station; the builder tests the sweep and structure turn."
+ },
+ {
+  "file": "station02_sweep_turn_sell.json",
+  "title": "STATION sweep-and-turn appointment \u2014 SELL (mirror)",
+  "from": "THE_STATION_v7_QF_STYLE \u2605 BUY/SELL; STATION ENGINE v3",
+  "not_modelled": "The source requires the turn at a named supply/demand station; the builder tests the sweep and structure turn."
+ },
+ {
+  "file": "station03_breaker_buy.json",
+  "title": "STATION breaker: door two retest \u2014 BUY",
+  "from": "STATION2_QF_MERGED / STATION3_EVIDENCE BREAKER door-2",
+  "not_modelled": "The original target is a named route destination, not a fixed R target."
+ },
+ {
+  "file": "station03_breaker_sell.json",
+  "title": "STATION breaker: door two retest \u2014 SELL (mirror)",
+  "from": "STATION2_QF_MERGED / STATION3_EVIDENCE BREAKER door-2",
+  "not_modelled": "The original target is a named route destination, not a fixed R target."
+ },
+ {
+  "file": "station04_london_bos_buy.json",
+  "title": "STATION London continuation: BOS leaves FVG \u2014 BUY",
+  "from": "THE_STATION_v7_QF_STYLE London second-entry; STATION DELIVERY v4",
+  "not_modelled": "The source has a second-entry/freshness count and station route gate that are not modelled."
+ },
+ {
+  "file": "station04_london_bos_sell.json",
+  "title": "STATION London continuation: BOS leaves FVG \u2014 SELL (mirror)",
+  "from": "THE_STATION_v7_QF_STYLE London second-entry; STATION DELIVERY v4",
+  "not_modelled": "The source has a second-entry/freshness count and station route gate that are not modelled."
+ },
+ {
+  "file": "station05_first_touch_buy.json",
+  "title": "STATION First Touch: order block rejection \u2014 BUY",
+  "from": "Station_FirstTouch_Research_v1; STATION2 reaction profile",
+  "not_modelled": "The Station reaction profile uses an ATR race and zone eligibility score; use this as its structural approximation."
+ },
+ {
+  "file": "station05_first_touch_sell.json",
+  "title": "STATION First Touch: order block rejection \u2014 SELL (mirror)",
+  "from": "Station_FirstTouch_Research_v1; STATION2 reaction profile",
+  "not_modelled": "The Station reaction profile uses an ATR race and zone eligibility score; use this as its structural approximation."
+ },
+ {
+  "file": "station06_engine_v3_buy.json",
+  "title": "STATION ENGINE v3.0: structure turn at a live FVG station, 10-pt target \u2014 BUY",
+  "from": "THE STATION ENGINE v3.0 (pasted 2026-11-26): 30m cadence, wide-zone ban 2 ATR, London blocked, volatility guard (BE \u2264 65% \u2192 ATR \u2264 12.4), stop far edge \u00b1 1.5 ATR, TP 10 pt, clock 32",
+  "not_modelled": "route gate (unswept pools behind), 15-pt anchor distance, max 2 touches, ADX mixed-regime first-touch rule; London block approximated as 02:00\u201307:00 NY"
+ },
+ {
+  "file": "station06_engine_v3_sell.json",
+  "title": "STATION ENGINE v3.0: structure turn at a live FVG station, 10-pt target \u2014 SELL",
+  "from": "THE STATION ENGINE v3.0 (pasted 2026-11-26): 30m cadence, wide-zone ban 2 ATR, London blocked, volatility guard (BE \u2264 65% \u2192 ATR \u2264 12.4), stop far edge \u00b1 1.5 ATR, TP 10 pt, clock 32",
+  "not_modelled": "route gate (unswept pools behind), 15-pt anchor distance, max 2 touches, ADX mixed-regime first-touch rule; London block approximated as 02:00\u201307:00 NY"
+ }
 ]

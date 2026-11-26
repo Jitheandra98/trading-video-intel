@@ -32,7 +32,7 @@ class Step(BaseModel):
 
 
 class Filter(BaseModel):
-    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window", "atr_ratio", "calendar"]
+    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window", "atr_ratio", "calendar", "atr_abs"]
     op: Literal["eq", "in", "neq"] = "eq"
     value: Any
     params: dict[str, Any] = Field(default_factory=dict)  # e.g. htf_trend: {"tf_mult": 12, "ema": 50}
@@ -55,7 +55,8 @@ class StopSpec(BaseModel):
 
 
 class TargetSpec(BaseModel):
-    type: Literal["r_multiple", "prior_swing"] = "r_multiple"
+    type: Literal["r_multiple", "prior_swing", "points"] = "r_multiple"
+    points: float = 10.0      # "points" target: fixed price distance
     r: float = 2.0
     min_r: float = 1.0        # prior_swing targets closer than this (in R) are rejected -> no trade
 
@@ -89,7 +90,8 @@ class HypothesisSpec(BaseModel):
         parts += [f"-> within {s.within_bars} bars: {st(s)}" for s in self.steps]
         flt = "; ".join(f"{f.feature} {f.op} {f.value}" + (f" {f.params}" if f.feature in ("time_window", "htf_trend") and f.params else "")
                         for f in self.filters) or "none"
-        tgt = f"{self.target.r}R" if self.target.type == "r_multiple" else f"prior swing (min {self.target.min_r}R)"
+        tgt = (f"{self.target.r}R" if self.target.type == "r_multiple" else f"{self.target.points:g} pts" if self.target.type == "points"
+               else f"prior swing (min {self.target.min_r}R)")
         cost = f" | cost: {self.cost_points}" if self.cost_points else ""
         if self.entry.type in ("ote", "leg_retrace"):
             cost += f" | entry level {self.entry.level:g}"

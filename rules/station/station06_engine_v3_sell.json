@@ -1,0 +1,57 @@
+{
+  "direction": "short",
+  "anchor": {
+    "event": "fvg_created",
+    "params": {
+      "direction": "bearish",
+      "max_atr": 2.0
+    }
+  },
+  "steps": [
+    {
+      "event": "bos",
+      "params": {
+        "direction": "bearish"
+      },
+      "within_bars": 32
+    }
+  ],
+  "filters": [
+    {
+      "feature": "time_window",
+      "op": "eq",
+      "value": true,
+      "params": {
+        "windows": [
+          {
+            "start": "07:00",
+            "end": "02:00",
+            "tz": "NY"
+          }
+        ]
+      }
+    },
+    {
+      "feature": "atr_abs",
+      "op": "eq",
+      "value": [
+        null,
+        12.38
+      ]
+    }
+  ],
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "fvg_far_edge",
+    "buffer_atr": 1.5
+  },
+  "target": {
+    "type": "points",
+    "points": 10.0
+  },
+  "horizon_bars": 32,
+  "entry_tf": "30m",
+  "cost_points": 0.5
+}

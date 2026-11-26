@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.3.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.4.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -77,6 +77,8 @@ def _passes(ev: MEvent, step: Step) -> bool:
     elif ev.kind == "fvg_created":
         sz = ev.attrs.get("size_atr")
         if p.get("min_atr") and (sz is None or sz < p["min_atr"]):
+            return False
+        if p.get("max_atr") and (sz is None or sz > p["max_atr"]):      # Station wide-zone ban
             return False
     return True
 
@@ -142,6 +144,12 @@ def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) 
             from tvie.detectors import signals
             x = signals.atr_ratio(fs, df, f.params.get("fast", 14), f.params.get("slow", 100))[i]
             lo, hi = (f.value if isinstance(f.value, (list, tuple)) else (None, f.value))
+            if not np.isfinite(x) or (lo is not None and x < lo) or (hi is not None and x > hi):
+                return False
+            continue
+        elif f.feature == "atr_abs":          # absolute ATR(14) in price units, value [lo, hi] (Station volatility guard)
+            x = fs.atr[i]
+            lo, hi = f.value
             if not np.isfinite(x) or (lo is not None and x < lo) or (hi is not None and x > hi):
                 return False
             continue
@@ -379,6 +387,8 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
                 occ.append(oc)
                 continue
             target = min(ok_t) if long else max(ok_t)
+        elif spec.target.type == "points":       # fixed distance in price (Station v3: 10 pt = $100 / MGC)
+            target = entry + spec.target.points if long else entry - spec.target.points
         else:
             target = entry + spec.target.r * risk if long else entry - spec.target.r * risk
         sim_start = entry_bar if spec.entry.type != "close" else entry_bar_sim
