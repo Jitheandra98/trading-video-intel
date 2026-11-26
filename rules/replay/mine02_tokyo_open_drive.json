@@ -1,0 +1,20 @@
+{
+  "direction": "both",
+  "both_mode": "independent",
+  "steps": [],
+  "filters": [],
+  "horizon_bars": 96,
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "opening_range_break",
+      "start": "20:00",
+      "minutes": 30,
+      "end": "23:00"
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  }
+}

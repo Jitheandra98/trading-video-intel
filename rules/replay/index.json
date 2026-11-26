@@ -16,5 +16,17 @@
   "title": "REPLAY: Seen 21 May, 4\u20135 Jun, 29 May: NY open drives with the 4H trend \u2014 first 15m close outside the 08:30\u201308:45 range, WITH the 4H trend \u2014 BUY AND SELL",
   "from": "my notes from watching your replays (Sep 30 \u2013 Nov 7 2026)",
   "not_modelled": ""
+ },
+ {
+  "file": "mine01_session_open_zone_touch.json",
+  "title": "MINE 1: fresh order block (formed in the 6 h before), first touch inside a session-open window \u2014 Tokyo 19:00\u201321:00 or NY 08:30\u201310:30 NY time; London 02\u201305 skipped \u2014 BUY AND SELL",
+  "from": "Claude's own observations watching the replays",
+  "not_modelled": ""
+ },
+ {
+  "file": "mine02_tokyo_open_drive.json",
+  "title": "MINE 2: Tokyo / China open is not quiet \u2014 first 15m close outside the 20:00\u201320:30 NY range, trade the break (until 23:00) \u2014 BUY AND SELL",
+  "from": "Claude's own observations watching the replays",
+  "not_modelled": ""
  }
 ]

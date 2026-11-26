@@ -362,8 +362,14 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         # For first-touch entries an earlier touch outside the window already used the zone -> no trade.
         if spec.entry.window:
             m = int(fs.zone("et_minutes", df)[entry_bar])
-            a, b = _hm(spec.entry.window["start"]), _hm(spec.entry.window["end"])
-            if not ((a <= m < b) if a <= b else (m >= a or m < b)):
+            ws = spec.entry.window.get("windows") or [spec.entry.window]      # one window or several (any of them)
+            inside = False
+            for w in ws:
+                a, b = _hm(w["start"]), _hm(w["end"])
+                if (a <= m < b) if a <= b else (m >= a or m < b):
+                    inside = True
+                    break
+            if not inside:
                 oc.status = "NO_ENTRY"
                 oc.features["reason"] = "entry outside the entry window"
                 occ.append(oc)
