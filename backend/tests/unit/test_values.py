@@ -69,3 +69,30 @@ def test_timeframe_words_are_not_directions():
                  "as long as the fair value gap holds the order block is valid"):
         dirs = {m.direction for m in extract_mentions(text)}
         assert "BEARISH" not in dirs and "BULLISH" not in dirs, (text, dirs)
+
+
+def _setup(conds, values):
+    return {"direction": "long", "context": [], "trigger": [{"concept": "LIQUIDITY_SWEEP", "direction": "SELL_SIDE", "negated": False}],
+            "confirmation": [{"concept": c, "direction": "BULLISH", "negated": False} for c in conds], "entry": [],
+            "invalidation": [], "target": [], "unassigned": [], "values": values}
+
+
+def test_stated_values_reach_the_compiled_rule():
+    from tvie.hypotheses.generator import operationalize_full
+
+    v = extract_values("After the sweep I take a 1:3 risk to reward trade between 10 and 11 am New York time.")
+    r = operationalize_full(_setup(["DISPLACEMENT"], v))
+    spec = r.faithful
+    assert spec.target.r == 3.0
+    tw = [f for f in spec.filters if f.feature == "time_window"]
+    assert tw and tw[0].params["start"] == "10:00" and tw[0].params["end"] == "11:00"
+    assert not any("2R" in a for a in r.assumptions)
+
+
+def test_unassigned_concepts_block_the_faithful_rule_but_keep_a_variant():
+    from tvie.hypotheses.generator import operationalize_full
+
+    s = _setup(["CHOCH"], {})
+    s["unassigned"] = [{"concept": "SUPPORT", "direction": None, "negated": False}]
+    r = operationalize_full(s)
+    assert r.faithful is None and "SUPPORT" in r.unsupported and r.approx is not None

@@ -95,12 +95,39 @@ def _index(events: list[MEvent]) -> tuple[np.ndarray, list[MEvent]]:
     return np.array([e.known_bar for e in evs], dtype=int), evs
 
 
+_TFM = {"m": 1, "h": 60, "d": 1440, "w": 10080, "M": 43200}
+
+
+def _tf_minutes(tf: str) -> int:
+    return int(tf[:-1] or 1) * _TFM[tf[-1]]
+
+
+def _bar_minutes(df: pd.DataFrame) -> float:
+    ns = df.index.as_unit("ns").asi8[:2000]
+    return float(np.median(np.diff(ns))) / 60e9 if len(ns) > 1 else 1.0
+
+
+def _hm(s: str) -> int:
+    h, m = s.split(":")
+    return int(h) * 60 + int(m)
+
+
 def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) -> bool:
     for f in spec.filters:
         if f.feature == "session":
             val = fs.session[i]
         elif f.feature == "htf_trend":
-            val = fs.htf(df, f.params.get("tf_mult", 12), f.params.get("ema", 50))[i]
+            mult = f.params.get("tf_mult", 12)
+            if f.params.get("tf"):        # a stated timeframe ("daily bias") -> multiple of this dataset's bars
+                mult = max(1, int(round(_tf_minutes(f.params["tf"]) / _bar_minutes(df))))
+            val = fs.htf(df, mult, f.params.get("ema", 50))[i]
+        elif f.feature == "time_window":
+            m = int(fs.zone("et_minutes", df)[i])
+            a, b = _hm(f.params["start"]), _hm(f.params["end"])
+            val = (a <= m < b) if a <= b else (m >= a or m < b)
+            if not val:
+                return False
+            continue
         elif f.feature == "weekday":
             val = int(fs.weekday[i])
         elif f.feature == "range_regime":

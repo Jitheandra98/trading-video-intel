@@ -161,4 +161,7 @@ def compute(kind: str, df: pd.DataFrame, fs) -> list[MEvent] | np.ndarray:
         return suspension_blocks(df)
     if kind == "range_regime":
         return range_regime(df, fs.atr)
+    if kind == "et_minutes":
+        et = df.index.tz_convert("America/New_York")
+        return (et.hour * 60 + et.minute).to_numpy()
     raise KeyError(kind)

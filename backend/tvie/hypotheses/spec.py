@@ -32,7 +32,7 @@ class Step(BaseModel):
 
 
 class Filter(BaseModel):
-    feature: Literal["session", "htf_trend", "weekday", "range_regime"]
+    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window"]
     op: Literal["eq", "in", "neq"] = "eq"
     value: Any
     params: dict[str, Any] = Field(default_factory=dict)  # e.g. htf_trend: {"tf_mult": 12, "ema": 50}
@@ -72,6 +72,9 @@ class HypothesisSpec(BaseModel):
     atr_period: int = 14
     allow_overlap: bool = False   # False: one open trade at a time (independence of samples)
     cost_points: float = 0.0      # round-trip spread + commission + slippage in PRICE units, charged on every trade
+    entry_tf: str | None = None   # timeframe the source says to enter on (informational: chooses the Lab dataset)
+    source_exit: dict[str, Any] | None = None   # stop/target sizes the source stated (unit as stated) -> Lab defaults
+    unused_values: list[str] = Field(default_factory=list)   # values the source stated that the engine cannot execute yet
 
     def describe(self) -> str:
         def st(s: Step) -> str:
@@ -80,9 +83,16 @@ class HypothesisSpec(BaseModel):
 
         parts = [f"[{self.direction.upper()}] {st(self.anchor)}"]
         parts += [f"-> within {s.within_bars} bars: {st(s)}" for s in self.steps]
-        flt = "; ".join(f"{f.feature} {f.op} {f.value}" for f in self.filters) or "none"
+        flt = "; ".join(f"{f.feature} {f.op} {f.value}" + (f" {f.params}" if f.feature in ("time_window", "htf_trend") and f.params else "")
+                        for f in self.filters) or "none"
         tgt = f"{self.target.r}R" if self.target.type == "r_multiple" else f"prior swing (min {self.target.min_r}R)"
         cost = f" | cost: {self.cost_points}" if self.cost_points else ""
+        if self.entry.type in ("ote", "leg_retrace"):
+            cost += f" | entry level {self.entry.level:g}"
+        if self.entry_tf:
+            cost += f" | entry tf {self.entry_tf}"
+        if self.source_exit:
+            cost += f" | stated exit {self.source_exit}"
         return (f"{' '.join(parts)} | filters: {flt} | entry: {self.entry.type} | stop: {self.stop.type} | "
                 f"target: {tgt} | horizon: {self.horizon_bars} bars{cost}")
 

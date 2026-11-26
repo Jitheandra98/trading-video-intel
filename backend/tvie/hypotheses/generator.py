@@ -159,6 +159,18 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
             return anchor, steps
         return (steps[0], steps[1:]) if steps else (None, [])
 
+    vals = setup.get("values") or {}
+    unused: list[str] = []
+    # concepts the slot builder could not place, and invalidation conditions, are part of the stated rule:
+    # a faithful compile must not silently drop them (audit R1-A4)
+    for i in setup.get("unassigned", []):
+        if not i.get("negated") and i["concept"] not in NEUTRAL:
+            unsupported.add(i["concept"])
+            approximations.append(f"dropped {i['concept']} (stated, no slot / detector yet)")
+    for i in setup.get("invalidation", []):
+        if i["concept"] not in ("STOP_LOSS", "INVALIDATION"):
+            unsupported.add(f"invalidation:{i['concept']}")
+            approximations.append(f"dropped invalidation condition {i['concept']}")
     filters: list[Filter] = []
     for i in setup.get("context", []):
         if i["negated"]:
@@ -176,14 +188,28 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
     if any(i["concept"] == "KILLZONE" for i in ctx) and not sessions:
         sessions = ["london", "ny_am"]
         assumptions.append("killzone without a named session read as London or NY AM")
+    windows = [t for t in vals.get("times", []) if t.get("start") and t.get("end")]
+    if windows:          # a stated clock window is more precise than a whole session (R1-A2)
+        w = windows[0]
+        filters.append(Filter(feature="time_window", op="eq", value=True,
+                              params={"start": w["start"], "end": w["end"], "tz": w.get("tz") or "NY"}))
+        assumptions.append(f"time window {w['start']}–{w['end']} {'New York time' if (w.get('tz') or 'NY') == 'NY' else w.get('tz')} "
+                           f"from \"{w['text']}\"" + ("" if w.get("tz") else " (time zone not stated: New York assumed)"))
+        sessions = []
+        unused += [f"time window {t['start']}–{t['end']}" for t in windows[1:]]
     if sessions:
         filters.append(Filter(feature="session", op="in", value=sessions))
     for i in ctx:
         if i["concept"] in ("HTF_BIAS", "TREND"):
             d = i.get("direction")
             want = d.lower() if d in ("BULLISH", "BEARISH") else mdir
-            filters.append(Filter(feature="htf_trend", op="eq", value=want, params={"tf_mult": 12, "ema": 50}))
-            assumptions.append("higher-timeframe trend = close vs EMA50 of 1h bars (definition chosen, not stated)")
+            bias_tf = next((t["tf"] for t in vals.get("timeframes", []) if t.get("role") == "bias"), None)
+            if bias_tf:
+                filters.append(Filter(feature="htf_trend", op="eq", value=want, params={"tf": bias_tf, "ema": 50}))
+                assumptions.append(f"trend on the stated {bias_tf} timeframe = close vs its EMA50")
+            else:
+                filters.append(Filter(feature="htf_trend", op="eq", value=want, params={"tf_mult": 12, "ema": 50}))
+                assumptions.append("higher-timeframe trend = close vs EMA50 of 1h bars (definition chosen, not stated)")
             if d not in ("BULLISH", "BEARISH"):
                 assumptions.append(f"{i['concept']} without a direction read as trend in the trade direction")
             break
@@ -222,6 +248,14 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         unsupported.add(k)
         approximations.append(f"dropped entry zone {k} (no deterministic detector)")
 
+    pcts = [x["value"] for x in vals.get("levels_pct", [])]
+    if faithful_entry.type in ("ote", "leg_retrace") and pcts:
+        lv = round(pcts[0] / 100.0, 4)
+        faithful_entry = approx_entry = faithful_entry.model_copy(update={"level": lv})
+        assumptions.append(f"entry level {pcts[0]:g}% stated by the source")
+    elif pcts:
+        unused += [f"{p:g}% level" for p in pcts]
+
     tgt_concepts = {i["concept"] for i in setup.get("target", [])}
     if tgt_concepts & (set(POOL_FROM_CONCEPT) | {"LIQUIDITY_RUN", "EXTERNAL_LIQUIDITY"}):
         target = TargetSpec(type="prior_swing", min_r=1.0)
@@ -229,6 +263,17 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
     else:
         target = TargetSpec(type="r_multiple", r=2.0)
         assumptions.append("no explicit target in source -> 2R (assumption)")
+    rr = [x["ratio"] for x in vals.get("risk_reward", [])] + [x["value"] for x in vals.get("r_multiples", [])]
+    if rr:                    # a stated risk:reward wins over any default (R1-A2: "1:3" used to compile to 2R)
+        target = TargetSpec(type="r_multiple", r=float(rr[0]))
+        assumptions = [a for a in assumptions if "2R" not in a and "prior swing" not in a]
+        assumptions.append(f"target {rr[0]:g}R stated by the source")
+    entry_tf = next((t["tf"] for t in vals.get("timeframes", []) if t.get("role") == "entry"), None)
+    source_exit = None
+    if vals.get("stops") or vals.get("targets"):
+        source_exit = {"stop": vals["stops"][0] if vals.get("stops") else None,
+                       "target": vals["targets"][0] if vals.get("targets") else None}
+    unused += [f"management: {m['action']}" for m in vals.get("management", [])]
 
     def build(steps: list[Step], entry: EntrySpec) -> HypothesisSpec | None:
         a, rest = first_and_rest(steps)
@@ -243,7 +288,8 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         else:
             stop = StopSpec(type="atr", atr_mult=1.0)
         return HypothesisSpec(direction=direction, anchor=a, steps=rest, filters=filters, entry=entry, stop=stop,
-                              target=target, horizon_bars=48)
+                              target=target, horizon_bars=48, entry_tf=entry_tf, source_exit=source_exit,
+                              unused_values=sorted(set(unused)))
 
     faithful = None if unsupported else build(faithful_steps, faithful_entry)
     approx = build(approx_steps, approx_entry) if unsupported else None
