@@ -151,7 +151,8 @@ const STATUS_COLOR: Record<string, string> = { passes: "var(--good)", unproven: 
 
 /** Test every hypothesis (every runnable version) with one dollar exit; ranked leaderboard with luck checks. */
 function BatchPanel({ datasets }: { datasets: Json[] }) {
-  const preferred = datasets.find((d) => d.symbol === "XAUUSD" && d.timeframe === "1h" && d.rows > 50000) ?? datasets[0];
+  const preferred = datasets.find((d) => d.symbol === "XAUUSD" && d.timeframe === "1h" && d.storage === "lake")
+    ?? datasets.find((d) => d.symbol === "XAUUSD" && d.timeframe === "1h" && d.rows > 50000) ?? datasets[0];
   const [dataset, setDataset] = useState("");
   const [stop, setStop] = useState("150"), [target, setTarget] = useState("300"), [time, setTime] = useState("48"), [contracts, setContracts] = useState("1");
   const [jobId, setJobId] = useState<string | null>(null);
@@ -332,7 +333,8 @@ export default function Lab() {
   const [run, setRun] = useState<Json>(null);
   const [map, setMap] = useState<Json>(null);
 
-  const longData = (ds ?? []).find((d) => d.symbol === "XAUUSD" && d.timeframe === "15m" && d.rows > 100000) ?? (ds ?? [])[0];
+  const longData = (ds ?? []).find((d) => d.symbol === "XAUUSD" && d.timeframe === "15m" && d.storage === "lake")
+    ?? (ds ?? []).find((d) => d.symbol === "XAUUSD" && d.timeframe === "15m" && d.rows > 100000) ?? (ds ?? [])[0];
   const list = useMemo(() => (hyps ?? []).filter((h) => !filter || h.title.toLowerCase().includes(filter.toLowerCase())).slice(0, 400), [hyps, filter]);
   useEffect(() => { setVariant(urlVariant ?? "auto"); setRun(null); setMap(null); }, [hid, urlVariant]);
   useEffect(() => {
@@ -340,6 +342,8 @@ export default function Lab() {
     if (v) setSpecText(JSON.stringify(v.spec, null, 2));
   }, [variants, variant]);
 
+  const dsId = dataset || longData?.id;
+  const { data: stated } = useApi<Json>(hid && dsId && !useCustom ? `/api/lab/stated-exit?hypothesis_id=${hid}&dataset_id=${dsId}&variant=${variant}` : null);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   const numOrNull = (v: string | number) => (v === "" || v == null ? null : Number(v));
   function base() {
@@ -411,7 +415,7 @@ export default function Lab() {
           <h2>2 · Money and exits</h2>
           <div className="filters">
             <Field label="Data"><select value={dataset || longData?.id || ""} onChange={(e) => setDataset(e.target.value)}>
-              {(ds ?? []).map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows.toLocaleString()} bars</option>)}</select></Field>
+              {(ds ?? []).map((d) => <option key={d.id} value={d.id}>{d.symbol} {d.timeframe} · {d.rows.toLocaleString()} bars{d.storage === "lake" ? "" : " · old copy (clock-flagged)"}</option>)}</select></Field>
             <Field label="Contract"><select value={instrument} onChange={(e) => setInstrument(e.target.value)}>
               <option value="">default for the data</option>
               {(meta?.instruments ?? []).map((i: Json) => <option key={i.symbol} value={i.symbol}>{i.symbol} · ${i.usd_per_point}/pt · tick ${i.tick_value}</option>)}</select></Field>
@@ -434,6 +438,13 @@ export default function Lab() {
             <label style={{ flexDirection: "row", gap: 6, alignItems: "center", color: "var(--text-primary)" }}>
               <input type="checkbox" checked={oneAtATime} onChange={(e) => setOneAtATime(e.target.checked)} /> one position at a time</label>
           </div>
+          {stated?.available && <div className="notice" style={{ borderColor: "var(--accent)" }}>
+            The source states an exit: <i>{stated.texts.filter(Boolean).join(" · ")}</i> → stop <b>{money(stated.stop_usd)}</b>
+            {stated.target_usd ? <> · target <b>{money(stated.target_usd)}</b></> : null} per {stated.instrument} contract.
+            {stated.notes.map((n: string) => <div key={n} className="muted" style={{ fontSize: 12 }}>{n}</div>)}
+            <div><button onClick={() => setF({ ...f, stop: stated.stop_usd, target: stated.target_usd ?? "" })}>Use the source's exit</button></div>
+          </div>}
+          {stated?.unused_values?.length > 0 && <div className="muted" style={{ fontSize: 12 }}>Stated by the source but not executable yet: {stated.unused_values.join(", ")}</div>}
           <div className="filters">
             <button className="primary" disabled={!!busy || (!hid && !useCustom)} onClick={() => go("run")}>{busy === "run" ? "Running…" : "Run backtest"}</button>
           </div>

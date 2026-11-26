@@ -96,3 +96,11 @@ def test_unassigned_concepts_block_the_faithful_rule_but_keep_a_variant():
     s["unassigned"] = [{"concept": "SUPPORT", "direction": None, "negated": False}]
     r = operationalize_full(s)
     assert r.faithful is None and "SUPPORT" in r.unsupported and r.approx is not None
+
+
+def test_a_long_or_short_trade_keeps_its_direction():
+    from tvie.ontology.normalizer import extract_mentions
+
+    m = extract_mentions("Once price retraces to the order block, take a short entry with the stop above the zone.")
+    assert any(x.concept_key == "SHORT" for x in m)
+    assert not any(x.concept_key == "LONG" for x in extract_mentions("this can take a long time to form"))

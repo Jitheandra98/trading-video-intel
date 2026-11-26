@@ -100,3 +100,21 @@ class Costs:
 
     def plus_ticks(self, ticks: float) -> "Costs":
         return Costs(self.commission_side, self.slip_entry_ticks + ticks, self.slip_exit_ticks + ticks)
+
+
+def stated_to_usd(value: float, unit: str, inst: Instrument, price: float | None = None) -> tuple[float | None, str | None]:
+    """A stop/target size as the source stated it -> $ per contract on this instrument (+ any assumption made)."""
+    upp = float(inst.usd_per_point_at(price if price else 1.0)) if inst.usd_base and price else inst.usd_per_point
+    u = (unit or "").lower()
+    if u == "usd":
+        return value, None
+    if u in ("points", "handles"):
+        return value * upp, None
+    if u == "ticks":
+        return value * inst.tick * upp, None
+    if u == "pips":
+        if inst.asset_class == "fx":
+            pip = 0.01 if inst.symbol.endswith("JPY") else 0.0001
+            return value * pip * upp, None
+        return value * 0.10 * upp, "a 'pip' on gold/metals taken as $0.10 of price (broker convention varies)"
+    return None, f"unit '{unit}' cannot be converted to dollars"

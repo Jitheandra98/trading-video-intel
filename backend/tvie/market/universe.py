@@ -165,6 +165,26 @@ def ingest(symbol: str, *, start_year: int = 2012, end_year: int | None = None,
             "lake_mb": round(base.stat().st_size / 1e6, 1) if base else 0}
 
 
+def rebuild_from_zips(symbol: str) -> dict:
+    """Rebuild a HistData market's lake file from the raw zips on disk (no download) — e.g. after a clock fix."""
+    from tvie.db.session import SessionLocal
+    from tvie.market.sources import _parse_histdata_zip
+
+    m = UNIVERSE[symbol.upper()]
+    raw = get_settings().path("raw", "histdata", m.ref.lower())
+    zips = sorted(raw.glob("*.zip"))
+    if not zips:
+        raise ValueError(f"no raw zips for {symbol}")
+    clocks = {}
+    for i, z in enumerate(zips):
+        df = _parse_histdata_zip(z)
+        clocks[z.name] = df.attrs.get("clock")
+        lake.write_base(m.symbol, df, "1m", replace=(i == 0))
+    with SessionLocal() as db:
+        ids = lake.register(db, m.symbol, INTRADAY_TFS, source=f"histdata {m.ref} (market lake)", asset_class=m.asset_class)
+    return {"symbol": m.symbol, "zips": len(zips), "clocks": clocks, "datasets": ids}
+
+
 def import_existing_xauusd() -> dict:
     """Move the gold 1-minute history we already have (raw HistData zips, kept) into the lake — no download."""
     from tvie.db.session import SessionLocal

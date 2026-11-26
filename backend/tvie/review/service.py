@@ -54,6 +54,17 @@ def submit_review(db: Session, *, entity_type: str, entity_id: str, action: str,
             field = "status"
             if corrected not in HYP_STATUSES:
                 raise ReviewError(f"status must be one of {sorted(HYP_STATUSES)}")
+            if corrected in ("SUPPORTED", "FORWARD_TEST"):
+                # a positive status is a claim about evidence: it needs a written reason, and it may not silently
+                # contradict the tests (audit R2-8). It stays the owner's decision — an explained override is allowed.
+                if not (note or "").strip():
+                    raise ReviewError(f"{corrected} needs a note explaining the evidence")
+                from tvie.db.models import Backtest
+
+                latest = db.scalar(select(Backtest.verdict).where(Backtest.hypothesis_id == entity_id)
+                                   .order_by(Backtest.created_at.desc()).limit(1))
+                if latest in ("EVIDENCE_AGAINST", "NO_DETECTABLE_EDGE") and "override" not in (note or "").lower():
+                    raise ReviewError(f"the latest test says {latest}; to set {corrected} anyway, write 'override' and why in the note")
         if field not in CORRECTABLE[entity_type]:
             raise ReviewError(f"field {field!r} is not correctable on {entity_type}")
         original = effective(db, entity_type, obj).get(field)

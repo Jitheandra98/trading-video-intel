@@ -195,6 +195,8 @@ def execution_for(db: Session, ds: MarketDataset, prefer: str = "1m") -> tuple[E
         if mins[tf] >= own:
             continue
         if tf == "1m":
+            if ds.storage != "lake":      # never walk exits on a series with a different clock (audit R2-1)
+                continue
             lk = db.scalar(select(MarketDataset).where(MarketDataset.symbol == ds.symbol, MarketDataset.timeframe == "1m",
                                                        MarketDataset.storage == "lake"))
             if lk is not None and lk.start and ds.start and lk.start <= ds.start + pd.Timedelta(days=3):
@@ -202,7 +204,7 @@ def execution_for(db: Session, ds: MarketDataset, prefer: str = "1m") -> tuple[E
             continue
         src = (ds.source or "").split(" ")[0]
         cands = [d for d in db.scalars(select(MarketDataset).where(MarketDataset.symbol == ds.symbol, MarketDataset.timeframe == "5m"))
-                 if (d.source or "").split(" ")[0] == src and d.start and d.end and ds.start and ds.end
+                 if (d.source or "").split(" ")[0] == src and d.storage == ds.storage and d.start and d.end and ds.start and ds.end
                  and d.start <= ds.start + pd.Timedelta(days=3) and d.end >= ds.end - pd.Timedelta(days=3)]
         if cands:
             return exec_for_dataset(max(cands, key=lambda d: d.rows).id), "5-minute bars"

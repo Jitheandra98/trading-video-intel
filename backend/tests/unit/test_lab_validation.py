@@ -173,3 +173,13 @@ def test_dsr_can_pass_for_a_real_edge_and_not_for_noise():
     noise = rng.normal(0.0, 1.0, T)
     assert deflated_sharpe(edge, n_trials=7566)["dsr"] > 0.9
     assert deflated_sharpe(noise, n_trials=7566)["dsr"] < 0.5
+
+
+def test_stated_exit_conversion_and_fx_dollars():
+    from tvie.lab.instruments import INSTRUMENTS, stated_to_usd
+
+    assert stated_to_usd(3, "points", INSTRUMENTS["MGC"])[0] == 30
+    assert stated_to_usd(10, "ticks", INSTRUMENTS["MGC"])[0] == 10
+    assert abs(stated_to_usd(20, "pips", INSTRUMENTS["EURUSD"])[0] - 200) < 1e-9          # 20 pips × $10
+    # USD/JPY: a 0.10 move on 100,000 units at 150 = $66.67
+    assert abs(float(INSTRUMENTS["USDJPY"].usd_per_point_at(150.0)) * 0.10 - 66.6667) < 1e-3

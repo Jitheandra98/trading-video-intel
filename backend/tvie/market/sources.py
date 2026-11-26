@@ -19,6 +19,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from tvie.config import get_settings
@@ -74,21 +75,51 @@ def _histdata_download(pair: str, year: int, month: int | None, pause: float, de
     return dest
 
 
+def _mismatch_mask(naive: pd.DatetimeIndex) -> np.ndarray:
+    """Dates in the weeks when New York is on summer time but Europe is not (and the autumn twin)."""
+    us = naive.tz_localize("America/New_York", ambiguous="NaT", nonexistent="NaT")
+    eu = naive.tz_localize("Europe/Athens", ambiguous="NaT", nonexistent="NaT")
+    us_dst = np.asarray([bool(t.dst()) if t is not pd.NaT else False for t in us[::60]])
+    eu_dst = np.asarray([bool(t.dst()) if t is not pd.NaT else False for t in eu[::60]])
+    m = np.repeat(us_dst != eu_dst, 60)[: len(naive)]
+    return m
+
+
+def _reopen_share_at_18(utc: pd.DatetimeIndex, mask: np.ndarray) -> float:
+    et = pd.Series(utc.tz_convert("America/New_York"))
+    gap = et.diff() > pd.Timedelta(minutes=45)
+    pick = gap.to_numpy() & mask & (et.dt.dayofweek < 5).to_numpy()
+    hrs = et[pick].dt.hour
+    return float((hrs == 18).mean()) if len(hrs) else float("nan")
+
+
 def _parse_histdata_zip(path: Path) -> pd.DataFrame:
+    """HistData clock, calibrated PER FILE (audit R2-1): the files use New York time up to ~2018 and EET−7h from
+    ~2019. The two readings differ only in the ~4 weeks a year when US and EU daylight saving disagree; we pick the
+    reading that puts the daily reopen at 18:00 New York in those weeks (CME Globex), and record which one was used."""
+    import numpy as np  # noqa: F811
+
     with zipfile.ZipFile(path) as z:
         csv = next(n for n in z.namelist() if n.lower().endswith(".csv"))
         df = pd.read_csv(io.BytesIO(z.read(csv)), sep=";", header=None,
                          names=["ts", "open", "high", "low", "close", "volume"])
     ts = pd.DatetimeIndex(pd.to_datetime(df.pop("ts"), format="%Y%m%d %H%M%S"))
-    # HistData's clock is EET/EEST minus 7 hours (audit R1-B1, 2026-11-25): equal to New York time when the US and
-    # EU are both on summer or both on winter time, but 1 hour behind New York in the ~4 weeks a year when their
-    # clock changes differ. Verified: daily reopen at 18:00 ET on every weekday; same-hour correlation with CME gold
-    # 0.94 in all weeks (was 0.09 in mismatch weeks under the old America/New_York reading).
-    # The repeated hour at the autumn change is ambiguous -> dropped (about one hour per year).
-    df.index = (ts + pd.Timedelta(hours=7)).tz_localize("Europe/Athens", ambiguous="NaT", nonexistent="shift_forward")
+    ny = ts.tz_localize("America/New_York", ambiguous="NaT", nonexistent="shift_forward")
+    eet = (ts + pd.Timedelta(hours=7)).tz_localize("Europe/Athens", ambiguous="NaT", nonexistent="shift_forward")
+    mask = _mismatch_mask(ts)
+    s_ny = _reopen_share_at_18(ny[ny.notna()], mask[np.asarray(ny.notna())])
+    s_eet = _reopen_share_at_18(eet[eet.notna()], mask[np.asarray(eet.notna())])
+    if np.isfinite(s_eet) or np.isfinite(s_ny):
+        use_eet = np.isfinite(s_eet) and (not np.isfinite(s_ny) or s_eet > s_ny)
+    else:                                  # no mismatch week in this file (e.g. a January monthly file): era rule
+        use_eet = int(ts[len(ts) // 2].year) >= 2019
+    idx = eet if use_eet else ny
+    df.index = idx
     df = df[df.index.notna()]
     df.index = df.index.tz_convert("UTC")
     df.index.name = "ts"
+    df.attrs["clock"] = "EET-7h" if use_eet else "America/New_York"
+    df.attrs["clock_scores"] = {"ny": s_ny, "eet": s_eet}
     return df
 
 

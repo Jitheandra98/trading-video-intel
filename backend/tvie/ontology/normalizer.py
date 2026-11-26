@@ -103,8 +103,9 @@ def _clause_bounds(text: str, pos: int) -> tuple[int, int]:
     return start, end
 
 
-_AFTER_NOT_DIR = re.compile(r"\s*-?\s*(?:time\s*-?\s*frames?|tf\b|term\b|run\b|than\b|wicks?\b|highs?\b|lows?\b)", re.I)
-_BEFORE_NOT_DIR = re.compile(r"(?:\bas|\bbefore|\bso|\bno|\bhow|\btoo|\bthat|\ba)\s+$", re.I)
+_AFTER_NOT_DIR = re.compile(r"\s*-?\s*(?:time\s*-?\s*frames?|tf\b|term\b|run\b|than\b|wicks?\b|highs?\b|lows?\b|"
+                            r"time\b|while\b|way\b|period\b|decline\b|number\b|little\b|sale\b|story\b|list\b)", re.I)
+_BEFORE_NOT_DIR = re.compile(r"(?:\bas|\bbefore|\bso|\bno|\bhow|\btoo)\s+$", re.I)   # NOT "a": "a short entry" is a trade (R2-2)
 
 
 def _false_direction(text: str, a: int, b: int) -> bool:

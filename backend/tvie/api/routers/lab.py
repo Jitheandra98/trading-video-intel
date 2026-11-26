@@ -230,3 +230,36 @@ def across_result(run_id: str):
         return load_cross(run_id)
     except ValueError as exc:
         raise HTTPException(404, str(exc)) from exc
+
+
+@router.get("/stated-exit")
+def stated_exit(hypothesis_id: str, dataset_id: str, variant: str = "auto", db: Session = Depends(get_db)):
+    """The exit the SOURCE stated for this rule, converted to $ per contract on the dataset's instrument (R2-5)."""
+    from tvie.db.models import MarketDataset
+    from tvie.lab.instruments import stated_to_usd
+    from tvie.lab.service import resolve
+
+    ds = db.get(MarketDataset, dataset_id)
+    if ds is None:
+        raise HTTPException(404, "unknown dataset")
+    try:
+        spec, label = resolve(db, hypothesis_id=hypothesis_id, spec=None, variant=variant)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    inst = instrument_for(ds.symbol)
+    out: dict[str, Any] = {"stop_usd": None, "target_usd": None, "notes": [], "texts": [], "instrument": inst.symbol}
+    se = spec.source_exit or {}
+    for key, slot in (("stop_usd", "stop"), ("target_usd", "target")):
+        v = se.get(slot)
+        if v:
+            usd, note = stated_to_usd(float(v["value"]), v.get("unit", ""), inst)
+            out[key] = round(usd, 2) if usd is not None else None
+            out["texts"].append(v.get("text"))
+            if note:
+                out["notes"].append(note)
+    if out["stop_usd"] and not out["target_usd"] and spec.target.type == "r_multiple":
+        out["target_usd"] = round(out["stop_usd"] * spec.target.r, 2)
+        out["notes"].append(f"target = {spec.target.r:g} × stop (rule's R target)")
+    out["available"] = bool(out["stop_usd"])
+    out["unused_values"] = spec.unused_values
+    return out
