@@ -1,0 +1,122 @@
+{
+ "qf01_zone_ob_retest_buy.json": {
+  "trades": 1100,
+  "win": 0.361,
+  "avg_r": 0.06
+ },
+ "qf01_zone_ob_retest_sell.json": {
+  "trades": 928,
+  "win": 0.348,
+  "avg_r": 0.031
+ },
+ "qf02_fvg_ce_buy.json": {
+  "trades": 2608,
+  "win": 0.419,
+  "avg_r": 0.219
+ },
+ "qf02_fvg_ce_sell.json": {
+  "trades": 2211,
+  "win": 0.412,
+  "avg_r": 0.197
+ },
+ "qf03_breaker_retest_buy.json": {
+  "trades": 961,
+  "win": 0.33,
+  "avg_r": -0.03
+ },
+ "qf03_breaker_retest_sell.json": {
+  "trades": 854,
+  "win": 0.361,
+  "avg_r": 0.054
+ },
+ "qf04_ifvg_retest_buy.json": {
+  "trades": 2328,
+  "win": 0.357,
+  "avg_r": 0.049
+ },
+ "qf04_ifvg_retest_sell.json": {
+  "trades": 2190,
+  "win": 0.364,
+  "avg_r": 0.069
+ },
+ "qf05_asia_sweep_shift_buy.json": {
+  "trades": 48,
+  "win": 0.333,
+  "avg_r": -0.085
+ },
+ "qf05_asia_sweep_shift_sell.json": {
+  "trades": 34,
+  "win": 0.324,
+  "avg_r": -0.169
+ },
+ "qf06_swing_sweep_shift_buy.json": {
+  "trades": 269,
+  "win": 0.379,
+  "avg_r": -0.003
+ },
+ "qf06_swing_sweep_shift_sell.json": {
+  "trades": 241,
+  "win": 0.328,
+  "avg_r": -0.109
+ },
+ "qf07_pdl_sweep_reclaim_buy.json": {
+  "trades": 29,
+  "win": 0.172,
+  "avg_r": -0.476
+ },
+ "qf07_pdl_sweep_reclaim_sell.json": {
+  "trades": 23,
+  "win": 0.391,
+  "avg_r": -0.02
+ },
+ "qf08_any_sweep_reclaim_buy.json": {
+  "trades": 1526,
+  "win": 0.33,
+  "avg_r": -0.033
+ },
+ "qf08_any_sweep_reclaim_sell.json": {
+  "trades": 1345,
+  "win": 0.32,
+  "avg_r": -0.055
+ },
+ "qf09_sweep_ote_buy.json": {
+  "trades": 219,
+  "win": 0.301,
+  "avg_r": -0.102
+ },
+ "qf09_sweep_ote_sell.json": {
+  "trades": 181,
+  "win": 0.221,
+  "avg_r": -0.359
+ },
+ "qf10_choch_at_zone_buy.json": {
+  "trades": 431,
+  "win": 0.343,
+  "avg_r": 0.014
+ },
+ "qf10_choch_at_zone_sell.json": {
+  "trades": 364,
+  "win": 0.352,
+  "avg_r": 0.052
+ },
+ "qf11_bos_fvg_retest_buy.json": {
+  "trades": 723,
+  "win": 0.346,
+  "avg_r": 0.019
+ },
+ "qf11_bos_fvg_retest_sell.json": {
+  "trades": 636,
+  "win": 0.341,
+  "avg_r": 0.006
+ },
+ "qf12_killzone_choch_buy.json": {
+  "trades": 373,
+  "win": 0.346,
+  "avg_r": 0.018
+ },
+ "qf12_killzone_choch_sell.json": {
+  "trades": 306,
+  "win": 0.34,
+  "avg_r": 0.022
+ }
+}

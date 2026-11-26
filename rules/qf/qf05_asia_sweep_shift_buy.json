@@ -1,0 +1,37 @@
+{
+  "direction": "long",
+  "anchor": {
+    "event": "sweep",
+    "params": {
+      "pool": "asia",
+      "side": "SELL_SIDE"
+    }
+  },
+  "steps": [
+    {
+      "event": "displacement",
+      "params": {
+        "min_atr": 1.0,
+        "min_body_frac": 0.6,
+        "direction": "bullish"
+      },
+      "within_bars": 3
+    }
+  ],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry": {
+    "type": "next_open"
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

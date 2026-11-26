@@ -1,0 +1,27 @@
+{
+  "direction": "short",
+  "anchor": {
+    "event": "sweep",
+    "params": {
+      "pool": "pdh",
+      "side": "BUY_SIDE"
+    }
+  },
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bearish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry": {
+    "type": "close"
+  },
+  "steps": [],
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

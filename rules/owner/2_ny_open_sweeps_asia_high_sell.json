@@ -1,0 +1,49 @@
+{
+  "direction": "short",
+  "anchor": {
+    "event": "sweep",
+    "params": {
+      "pool": "asia",
+      "side": "BUY_SIDE"
+    }
+  },
+  "steps": [
+    {
+      "event": "displacement",
+      "params": {
+        "min_atr": 0.8,
+        "min_body_frac": 0.5
+      },
+      "within_bars": 6
+    }
+  ],
+  "filters": [
+    {
+      "feature": "time_window",
+      "op": "eq",
+      "value": true,
+      "params": {
+        "windows": [
+          {
+            "start": "07:00",
+            "end": "08:30",
+            "tz": "NY"
+          }
+        ]
+      }
+    }
+  ],
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "sweep_extreme",
+    "buffer_atr": 0.1
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 2.0
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

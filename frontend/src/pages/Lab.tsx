@@ -312,6 +312,7 @@ export default function Lab() {
   const { data: meta } = useApi("/api/lab/meta");
   const { data: ds } = useApi<Json[]>("/api/datasets");
   const { data: hyps } = useApi<Json[]>("/api/hypotheses");
+  const { data: savedRules } = useApi<Json[]>("/api/lab/saved-rules");
   const hid = sp.get("hypothesis") ?? "";
   const mode = sp.get("mode") ?? "one";
   const urlVariant = sp.get("variant");
@@ -320,6 +321,7 @@ export default function Lab() {
   const [variant, setVariant] = useState("auto");
   const [useCustom, setUseCustom] = useState(false);
   const [specText, setSpecText] = useState("");
+  const [savedRule, setSavedRule] = useState("");
   const [dataset, setDataset] = useState(sp.get("dataset") ?? "");
   const [instrument, setInstrument] = useState("");
   const [f, setF] = useState({ stop: 150, target: 300, time: 48, contracts: 1, comm: "", slipIn: "", slipOut: "", dailyLoss: "", dailyTarget: "", account: 2000 });
@@ -403,6 +405,20 @@ export default function Lab() {
           </div> : <div className="notice">The engine cannot detect this hypothesis's conditions yet. Use the rule builder below to choose the events by hand.</div>)}
           <details style={{ marginTop: 10 }} open={useCustom}>
             <summary className="secondary">Rule builder (edit the rule itself)</summary>
+            {(savedRules ?? []).length > 0 && <Field label="Load a saved rule"><select value={savedRule} onChange={(e) => {
+              const selected = (savedRules ?? []).find((rule) => rule.id === e.target.value);
+              setSavedRule(e.target.value);
+              if (selected) { setSpecText(JSON.stringify(selected.spec, null, 2)); setUseCustom(true); }
+            }}>
+              <option value="">— Quantum Flow and other saved rules —</option>
+              {(savedRules ?? []).map((rule) => <option key={rule.id} value={rule.id}>{rule.title}</option>)}
+            </select></Field>}
+            {savedRule && (() => {
+              const selected = (savedRules ?? []).find((rule) => rule.id === savedRule);
+              return selected ? <div className="muted" style={{ fontSize: 11.5, margin: "4px 0" }}>
+                From: {selected.source}{selected.not_modelled ? ` · Not modelled: ${selected.not_modelled}` : ""}
+              </div> : null;
+            })()}
             <label style={{ flexDirection: "row", gap: 6, alignItems: "center", margin: "6px 0", color: "var(--text-primary)" }}>
               <input type="checkbox" checked={useCustom} onChange={(e) => setUseCustom(e.target.checked)} /> run this edited rule instead</label>
             <textarea value={specText} onChange={(e) => setSpecText(e.target.value)} rows={12} className="mono" style={{ width: "100%", fontSize: 12 }}

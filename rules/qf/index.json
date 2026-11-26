@@ -1,0 +1,146 @@
+[
+ {
+  "file": "qf01_zone_ob_retest_buy.json",
+  "title": "Order block retest with HTF bias (QF setupA / v16 OB-retest) \u2014 BUY",
+  "from": "v12.4\u2013v17 INSTITUTIONAL GOLD/FUTURES ENGINE setupA, v16.2 obRetestBull, QF CORE OB/FVG",
+  "not_modelled": "QF also waits for a shift candle inside the zone before entering; the builder enters on the first touch."
+ },
+ {
+  "file": "qf01_zone_ob_retest_sell.json",
+  "title": "Order block retest with HTF bias (QF setupA / v16 OB-retest) \u2014 SELL (mirror)",
+  "from": "v12.4\u2013v17 INSTITUTIONAL GOLD/FUTURES ENGINE setupA, v16.2 obRetestBull, QF CORE OB/FVG",
+  "not_modelled": "QF also waits for a shift candle inside the zone before entering; the builder enters on the first touch."
+ },
+ {
+  "file": "qf02_fvg_ce_buy.json",
+  "title": "FVG consequent-encroachment (50%) entry with HTF bias (v23 FVG CE) \u2014 BUY",
+  "from": "v23 FVG CE + TP TIERS fvgCEBuyTrigger, v25 RSI EDGE MERGED",
+  "not_modelled": "QF's first-touch-only and chop/streak pauses are not modelled."
+ },
+ {
+  "file": "qf02_fvg_ce_sell.json",
+  "title": "FVG consequent-encroachment (50%) entry with HTF bias (v23 FVG CE) \u2014 SELL (mirror)",
+  "from": "v23 FVG CE + TP TIERS fvgCEBuyTrigger, v25 RSI EDGE MERGED",
+  "not_modelled": "QF's first-touch-only and chop/streak pauses are not modelled."
+ },
+ {
+  "file": "qf03_breaker_retest_buy.json",
+  "title": "Breaker block retest with HTF bias (v18 breakerBullR) \u2014 BUY",
+  "from": "v18 DISCIPLINED / v18.1 FIXED / v19 CONFIGURABLE (breakerBullR in anyBullZone)",
+  "not_modelled": "QF's premium/discount gate and 'not near an opposite OB' guard are not modelled."
+ },
+ {
+  "file": "qf03_breaker_retest_sell.json",
+  "title": "Breaker block retest with HTF bias (v18 breakerBullR) \u2014 SELL (mirror)",
+  "from": "v18 DISCIPLINED / v18.1 FIXED / v19 CONFIGURABLE (breakerBullR in anyBullZone)",
+  "not_modelled": "QF's premium/discount gate and 'not near an opposite OB' guard are not modelled."
+ },
+ {
+  "file": "qf04_ifvg_retest_buy.json",
+  "title": "Inverse FVG retest with HTF bias (QF setupC) \u2014 BUY",
+  "from": "v12.4\u2013v17 setupC (ifvBullR + bias + shift)",
+  "not_modelled": "Shift candle after the touch not modelled."
+ },
+ {
+  "file": "qf04_ifvg_retest_sell.json",
+  "title": "Inverse FVG retest with HTF bias (QF setupC) \u2014 SELL (mirror)",
+  "from": "v12.4\u2013v17 setupC (ifvBullR + bias + shift)",
+  "not_modelled": "Shift candle after the touch not modelled."
+ },
+ {
+  "file": "qf05_asia_sweep_shift_buy.json",
+  "title": "Asia (previous Tokyo) low sweep + shift candle + HTF bias (QF setupB) \u2014 BUY",
+  "from": "v12.4\u2013v17 setupB, v25 ULTIMATE swpSource 'Prev TK Lo', v17.2 SWEEP & TURN",
+  "not_modelled": "QF also requires a rejection wick on the sweep bar (lower wick > 30%); approximated by the shift candle."
+ },
+ {
+  "file": "qf05_asia_sweep_shift_sell.json",
+  "title": "Asia (previous Tokyo) low sweep + shift candle + HTF bias (QF setupB) \u2014 SELL (mirror)",
+  "from": "v12.4\u2013v17 setupB, v25 ULTIMATE swpSource 'Prev TK Lo', v17.2 SWEEP & TURN",
+  "not_modelled": "QF also requires a rejection wick on the sweep bar (lower wick > 30%); approximated by the shift candle."
+ },
+ {
+  "file": "qf06_swing_sweep_shift_buy.json",
+  "title": "Swing-low sweep + shift candle + HTF bias (QF LEAN) \u2014 BUY",
+  "from": "quantum_flow_lean BUY (bias + displacement + swept low), v22 ENGINE BAY eng_swpBuy",
+  "not_modelled": "LEAN also needs price inside a zone; not combined here."
+ },
+ {
+  "file": "qf06_swing_sweep_shift_sell.json",
+  "title": "Swing-low sweep + shift candle + HTF bias (QF LEAN) \u2014 SELL (mirror)",
+  "from": "quantum_flow_lean BUY (bias + displacement + swept low), v22 ENGINE BAY eng_swpBuy",
+  "not_modelled": "LEAN also needs price inside a zone; not combined here."
+ },
+ {
+  "file": "qf07_pdl_sweep_reclaim_buy.json",
+  "title": "Previous-day low swept and closed back above (QF PRO v2 MEASURED) \u2014 BUY",
+  "from": "QUANTUM_FLOW_PRO_v2_MEASURED sweepPdl, sweep reclaim family",
+  "not_modelled": "PRO v2 adds a score (VWAP, volume, regime) that the builder cannot compute."
+ },
+ {
+  "file": "qf07_pdl_sweep_reclaim_sell.json",
+  "title": "Previous-day low swept and closed back above (QF PRO v2 MEASURED) \u2014 SELL (mirror)",
+  "from": "QUANTUM_FLOW_PRO_v2_MEASURED sweepPdl, sweep reclaim family",
+  "not_modelled": "PRO v2 adds a score (VWAP, volume, regime) that the builder cannot compute."
+ },
+ {
+  "file": "qf08_any_sweep_reclaim_buy.json",
+  "title": "Any liquidity sweep (PDL, Asia, swing) reclaimed (QF PRO v2 bullSweep) \u2014 BUY",
+  "from": "QUANTUM_FLOW_PRO_v2_MEASURED bullSweep = PDL or Asia low or swing low",
+  "not_modelled": "Score gate not modelled."
+ },
+ {
+  "file": "qf08_any_sweep_reclaim_sell.json",
+  "title": "Any liquidity sweep (PDL, Asia, swing) reclaimed (QF PRO v2 bullSweep) \u2014 SELL (mirror)",
+  "from": "QUANTUM_FLOW_PRO_v2_MEASURED bullSweep = PDL or Asia low or swing low",
+  "not_modelled": "Score gate not modelled."
+ },
+ {
+  "file": "qf09_sweep_ote_buy.json",
+  "title": "Sweep + displacement, enter at the 70.5% OTE retrace in discount (QF setupD / oteReaction) \u2014 BUY",
+  "from": "v12.4\u2013v17 setupD (extDisc + sweep + shift), oteReaction zone, v18 ENTRY MODELS oteB",
+  "not_modelled": ""
+ },
+ {
+  "file": "qf09_sweep_ote_sell.json",
+  "title": "Sweep + displacement, enter at the 70.5% OTE retrace in discount (QF setupD / oteReaction) \u2014 SELL (mirror)",
+  "from": "v12.4\u2013v17 setupD (extDisc + sweep + shift), oteReaction zone, v18 ENTRY MODELS oteB",
+  "not_modelled": ""
+ },
+ {
+  "file": "qf10_choch_at_zone_buy.json",
+  "title": "CHoCH after an order block forms (v17.x 'CHoCH@ZONE') \u2014 BUY",
+  "from": "v17.1 RESEARCH / v17.2 DELIVERY / v18 DELIVERY ENGINE setupName CHoCH@ZONE",
+  "not_modelled": "QF requires price to be INSIDE the zone when the CHoCH prints; the builder only orders the events."
+ },
+ {
+  "file": "qf10_choch_at_zone_sell.json",
+  "title": "CHoCH after an order block forms (v17.x 'CHoCH@ZONE') \u2014 SELL (mirror)",
+  "from": "v17.1 RESEARCH / v17.2 DELIVERY / v18 DELIVERY ENGINE setupName CHoCH@ZONE",
+  "not_modelled": "QF requires price to be INSIDE the zone when the CHoCH prints; the builder only orders the events."
+ },
+ {
+  "file": "qf11_bos_fvg_retest_buy.json",
+  "title": "BOS that leaves an FVG, enter on the FVG retest (QF 'BOS RETEST') \u2014 BUY",
+  "from": "v17.x retestBullR 'BOS RETEST', v22 eng_bosBuy",
+  "not_modelled": "QF retests the broken level itself; the builder uses the FVG the break left."
+ },
+ {
+  "file": "qf11_bos_fvg_retest_sell.json",
+  "title": "BOS that leaves an FVG, enter on the FVG retest (QF 'BOS RETEST') \u2014 SELL (mirror)",
+  "from": "v17.x retestBullR 'BOS RETEST', v22 eng_bosBuy",
+  "not_modelled": "QF retests the broken level itself; the builder uses the FVG the break left."
+ },
+ {
+  "file": "qf12_killzone_choch_buy.json",
+  "title": "CHoCH in the London / NY killzone (QF 10/10 OPTIMIZED buyS) \u2014 BUY",
+  "from": "104 Ultimate Trading System 10/10 (COC_UP/BOS_UP + killzone), 130 ALL-SESSION MASTER",
+  "not_modelled": "Pressure / SIGNAL_SCORE (volume based) not modelled."
+ },
+ {
+  "file": "qf12_killzone_choch_sell.json",
+  "title": "CHoCH in the London / NY killzone (QF 10/10 OPTIMIZED buyS) \u2014 SELL (mirror)",
+  "from": "104 Ultimate Trading System 10/10 (COC_UP/BOS_UP + killzone), 130 ALL-SESSION MASTER",
+  "not_modelled": "Pressure / SIGNAL_SCORE (volume based) not modelled."
+ }
+]

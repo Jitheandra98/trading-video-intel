@@ -1,0 +1,38 @@
+{
+  "direction": "short",
+  "anchor": {
+    "event": "sweep",
+    "params": {
+      "side": "BUY_SIDE"
+    }
+  },
+  "steps": [
+    {
+      "event": "displacement",
+      "params": {
+        "min_atr": 1.0,
+        "min_body_frac": 0.6,
+        "direction": "bearish"
+      },
+      "within_bars": 6
+    }
+  ],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bearish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry": {
+    "type": "ote",
+    "level": 0.705,
+    "within_bars": 12
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

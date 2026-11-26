@@ -193,3 +193,12 @@ def test_trades_across_missing_data_are_skipped():
     df = pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx)
     t = simulate_dollar(df, _tr([1], [100.0], [1], [False], df), MGC, DollarExit(50, 50, 4), Costs(0, 0, 0))
     assert len(t) == 0 and t.attrs["skipped_data_holes"] == 1
+
+
+def test_quantum_flow_saved_rules_are_valid_builder_specs():
+    from tvie.api.routers.lab import _saved_rules
+
+    rules = _saved_rules()
+    assert len(rules) == 24
+    assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell"}
+    assert all(rule["spec"]["direction"] in {"long", "short"} for rule in rules)

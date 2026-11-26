@@ -10,6 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tvie.api.deps import row
+from tvie.config import PROJECT_ROOT
 from tvie.db.models import Hypothesis, LabRun
 from tvie.db.session import get_db
 from tvie.hypotheses.spec import EntrySpec, Filter, Primitive, StopSpec, TargetSpec
@@ -18,6 +19,34 @@ from tvie.lab.instruments import INSTRUMENTS, Costs, instrument_for
 from tvie.lab.service import HOLDOUT_CONFIRM, LEDGER_PRIOR_TRIALS, exit_map, run_lab, variants_for
 
 router = APIRouter(prefix="/api/lab", tags=["lab"])
+
+
+def _saved_rules() -> list[dict[str, Any]]:
+    """Load curated, versioned builder presets that ship with the project."""
+    from tvie.hypotheses.spec import HypothesisSpec
+    import json
+
+    directory = PROJECT_ROOT / "rules" / "qf"
+    manifest = directory / "index.json"
+    if not manifest.exists():
+        return []
+    try:
+        entries = json.loads(manifest.read_text())
+    except (OSError, json.JSONDecodeError):
+        return []
+    result: list[dict[str, Any]] = []
+    for entry in entries:
+        filename = entry.get("file", "")
+        if not filename.endswith(".json") or "/" in filename or "\\" in filename:
+            continue
+        try:
+            spec = HypothesisSpec.model_validate_json((directory / filename).read_text()).model_dump()
+        except (OSError, ValueError):
+            continue
+        result.append({"id": filename.removesuffix(".json"), "title": entry.get("title", filename),
+                       "source": entry.get("from", ""), "not_modelled": entry.get("not_modelled", ""),
+                       "spec": spec})
+    return result
 
 
 class CostIn(BaseModel):
@@ -85,6 +114,11 @@ def meta(db: Session = Depends(get_db)):
                         "stops": list(typing.get_args(StopSpec.model_fields["type"].annotation)),
                         "targets": list(typing.get_args(TargetSpec.model_fields["type"].annotation)),
                         "filters": list(typing.get_args(Filter.model_fields["feature"].annotation))}}
+
+
+@router.get("/saved-rules")
+def saved_rules():
+    return _saved_rules()
 
 
 @router.get("/variants/{hypothesis_id}")

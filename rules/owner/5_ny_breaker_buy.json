@@ -1,0 +1,39 @@
+{
+  "direction": "long",
+  "anchor": {
+    "event": "breaker_created",
+    "params": {
+      "direction": "bullish"
+    }
+  },
+  "filters": [
+    {
+      "feature": "time_window",
+      "op": "eq",
+      "value": true,
+      "params": {
+        "windows": [
+          {
+            "start": "07:00",
+            "end": "11:00",
+            "tz": "NY"
+          }
+        ]
+      }
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 16
+  },
+  "stop": {
+    "type": "fvg_far_edge",
+    "buffer_atr": 0.1
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 2.0
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

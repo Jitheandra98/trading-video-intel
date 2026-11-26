@@ -1,0 +1,34 @@
+{
+  "direction": "long",
+  "anchor": {
+    "event": "ob_created",
+    "params": {
+      "direction": "bullish"
+    }
+  },
+  "steps": [
+    {
+      "event": "choch",
+      "params": {
+        "direction": "bullish"
+      },
+      "within_bars": 16
+    }
+  ],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry": {
+    "type": "next_open"
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}
