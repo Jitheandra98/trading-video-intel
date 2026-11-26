@@ -31,7 +31,9 @@ def tests():
 
 def frontend():
     fe = ROOT / "frontend"
-    r = subprocess.run("npx tsc -b && node build.mjs", cwd=fe, shell=True, capture_output=True, text=True)
+    import os
+    env = {**os.environ, "PATH": f"{Path.home()}/anaconda3/bin:" + os.environ.get("PATH", "")}   # node lives here
+    r = subprocess.run("npx tsc -b && node build.mjs", cwd=fe, shell=True, capture_output=True, text=True, env=env)
     if r.returncode:
         raise RuntimeError(r.stdout[-1500:] + r.stderr[-800:])
     return {"bundle_kb": round((fe / "dist/assets/main.js").stat().st_size / 1024)}
