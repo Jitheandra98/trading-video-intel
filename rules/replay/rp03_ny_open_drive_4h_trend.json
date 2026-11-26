@@ -1,0 +1,30 @@
+{
+  "direction": "both",
+  "both_mode": "independent",
+  "steps": [],
+  "horizon_bars": 96,
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "opening_range_break",
+      "start": "08:30",
+      "minutes": 15,
+      "end": "11:00"
+    }
+  },
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "4h",
+        "ema": 100
+      }
+    }
+  ],
+  "entry": {
+    "type": "next_open"
+  }
+}

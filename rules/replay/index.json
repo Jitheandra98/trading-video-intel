@@ -1,0 +1,20 @@
+[
+ {
+  "file": "rp01_ny_open_ob_touch_4h_trend.json",
+  "title": "REPLAY: Seen 6 & 11 May: NY-open dip into a with-trend zone, then out \u2014 overnight order block, first touch 07:00\u201311:00 NY, only WITH the 4H trend (EMA100) \u2014 BUY AND SELL",
+  "from": "my notes from watching your replays (Sep 30 \u2013 Nov 7 2026)",
+  "not_modelled": "zones are 15m order blocks, not the 4H STATION boxes; 5m close-back trigger not modelled"
+ },
+ {
+  "file": "rp02_ny_grab_and_reverse.json",
+  "title": "REPLAY: Seen 7 May: NY open takes the previous session's high/low, then turns (CHoCH within 6 bars) \u2014 trade the reversal \u2014 BUY AND SELL",
+  "from": "my notes from watching your replays (Sep 30 \u2013 Nov 7 2026)",
+  "not_modelled": ""
+ },
+ {
+  "file": "rp03_ny_open_drive_4h_trend.json",
+  "title": "REPLAY: Seen 21 May, 4\u20135 Jun, 29 May: NY open drives with the 4H trend \u2014 first 15m close outside the 08:30\u201308:45 range, WITH the 4H trend \u2014 BUY AND SELL",
+  "from": "my notes from watching your replays (Sep 30 \u2013 Nov 7 2026)",
+  "not_modelled": ""
+ }
+]
