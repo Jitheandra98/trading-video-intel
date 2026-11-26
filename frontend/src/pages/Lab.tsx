@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, fmtPct } from "../api";
-import { FanChart, HeatTable, LineChart, SignedBars } from "../components/charts";
+import { FanChart, HeatTable, LineChart, SignedBars, WholeChart } from "../components/charts";
 import { Err, useApi } from "../components/ui";
 
 type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -70,6 +70,15 @@ function RunResult({ r }: { r: Json }) {
             {keys.map((k) => <td key={k} className="num">{r.periods[k].summary.n ? f(r.periods[k].summary, r.periods[k]) : "—"}</td>)}</tr>)}</tbody>
         </table></div>
       </div>
+      {r.whole?.history?.length > 0 && <div className="card">
+        <h3>Whole history and forecast · {r.whole.history[0].t.slice(0, 4)} → {(r.whole.forecast?.end ?? r.whole.history[r.whole.history.length - 1].t).slice(0, 4)}</h3>
+        <WholeChart whole={r.whole} fmtY={(v) => money(v)} />
+        {r.whole.forecast && <div className="muted" style={{ fontSize: 12 }}>
+          Forecast: 2,000 Monte Carlo paths of {r.whole.forecast.trades.toLocaleString()} trades ({r.whole.forecast.trades_per_year}/year) from {r.whole.forecast.start} to {r.whole.forecast.end},
+          resampled from the develop + validate trades only. {fmtPct(r.whole.forecast.p_end_below_start, 0)} of paths end below where they start.
+          It assumes the past edge continues; it cannot know the future, and after many tries the real edge is usually smaller.
+          {!keys.includes("holdout") && " Open the protected holdout below to draw the ACTUAL Jul 2023 → 2026 line over this fan."}</div>}
+      </div>}
       <div className="grid g2">
         {keys.map((k) => <div className="card" key={k}><h3>Equity · {r.periods[k].label}</h3>
           <LineChart points={r.periods[k].equity.map((e: Json) => ({ x: e.i, y: e.equity, label: e.t }))} fmtY={(v) => money(v)} yLabel="cumulative $" /></div>)}

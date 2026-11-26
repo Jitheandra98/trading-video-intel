@@ -288,6 +288,7 @@ def run_lab(db: Session, *, dataset_id: str, exit: DollarExit, hypothesis_id: st
     tw_costs = _twin_costs(costs, rule)
 
     out_periods: dict[str, Any] = {}
+    seq: list = []
     all_trades, all_daily = [], []
     for key, (lo, hi) in periods.items():
         ps = _period_signals(sig, df, exit.time_stop_bars, lo, hi)
@@ -303,6 +304,7 @@ def run_lab(db: Session, *, dataset_id: str, exit: DollarExit, hypothesis_id: st
             "placebo": pl, "twins": {"avg_trade_usd": pl.get("twin_mean"), "win_rate": pl.get("twin_win_rate")},
             "by_year": by_year(trades), "equity": equity_points(trades),
         }
+        seq.append((key, trades))
         if key != "holdout":
             all_trades.append(trades)
             all_daily.append(dpl)
@@ -329,7 +331,7 @@ def run_lab(db: Session, *, dataset_id: str, exit: DollarExit, hypothesis_id: st
         "instrument": inst.to_dict(), "costs": costs.__dict__, "exit": exit.__dict__,
         "rules": {"one_at_a_time": one_at_a_time, "daily_loss_usd": daily_loss_usd, "daily_target_usd": daily_target_usd,
                   "account_usd": account_usd},
-        "periods": out_periods, "monte_carlo": mc, "stress": stress,
+        "periods": out_periods, "monte_carlo": mc, "stress": stress, "whole": _whole(seq, labels, pnl, per_year, seed),
         "selection": {**{k: v for k, v in before.items() if k != "sr_values"},
                       "n_trials_used": (before["lab_trials"] + 1 + before["ledger_prior_trials"]), "deflated_sharpe_dev": dsr},
         "holdout_note": None if include_holdout or not long_history else
@@ -475,3 +477,45 @@ def _walk_forward_exit(Mm: np.ndarray, months: list[str], stops, targets, train_
                      "oos_net_usd": round(pnl, 2), "best_possible_usd": round(float(Mm[test].sum(0).max()), 2)})
     return {"years": rows, "total_oos_usd": round(float(np.sum(oos)), 2) if oos else None,
             "share_years_positive": float(np.mean(np.array(oos) > 0)) if oos else None}
+
+
+def _whole(seq: list, labels: dict, pnl: np.ndarray, per_year: float, seed: int = 7) -> dict[str, Any]:
+    """One timeline (owner 2026-11-26): the running $ of every period read, in date order, and a Monte Carlo forecast
+    that starts where the NON-holdout history ends and runs to the end of 2026 (at least one year). The forecast
+    resamples develop+validate trades only, so if the holdout is opened its actual line can be judged against the fan."""
+    parts = [t.assign(period=k) for k, t in seq if len(t)]
+    if not parts:
+        return {}
+    allt = pd.concat(parts, ignore_index=True).sort_values("exit_time", kind="stable")
+    eq = np.cumsum(allt["net_usd"].to_numpy(float))
+    step = max(1, len(eq) // 600)
+    keep = np.unique(np.r_[np.arange(0, len(eq), step), len(eq) - 1])
+    times = allt["exit_time"]
+    hist = [{"t": times.iloc[i].strftime("%Y-%m-%d"), "y": round(float(eq[i]), 2), "p": allt["period"].iloc[i]} for i in keep]
+    bounds = [{"t": allt.loc[allt["period"] == k, "exit_time"].min().strftime("%Y-%m-%d"), "label": labels.get(k, k), "key": k}
+              for k, _ in seq if (allt["period"] == k).any()]
+    out: dict[str, Any] = {"history": hist, "bounds": bounds}
+    ins = allt[allt["period"] != "holdout"]
+    if len(pnl) >= 20 and len(ins):
+        t0 = ins["exit_time"].max()
+        y0 = float(ins["net_usd"].sum())
+        end = max(pd.Timestamp("2026-12-31", tz=t0.tz), t0 + pd.Timedelta(days=365))
+        years = (end - t0).days / 365.25
+        H = int(max(5, min(50_000, round(per_year * years))))
+        iters = int(min(2000, max(200, 40_000_000 // H)))
+        rng = np.random.default_rng(seed)
+        ks = np.unique(np.linspace(0, H, min(80, H + 1)).astype(int))
+        cum = np.zeros((iters, len(ks)))
+        acc = np.zeros(iters)
+        prev = 0
+        for j, k in enumerate(ks):                       # walk forward in chunks (memory-light)
+            if k > prev:
+                acc += pnl[rng.integers(0, len(pnl), (iters, k - prev))].sum(axis=1)
+                prev = k
+            cum[:, j] = acc
+        dates = [(t0 + pd.Timedelta(days=float(k) / per_year * 365.25)).strftime("%Y-%m-%d") for k in ks]
+        out["forecast"] = {"start": t0.strftime("%Y-%m-%d"), "start_equity": round(y0, 2), "end": end.strftime("%Y-%m-%d"),
+                           "trades": H, "trades_per_year": round(per_year, 1), "t": dates,
+                           "bands": {str(q): [round(y0 + float(v), 2) for v in np.quantile(cum, q / 100, axis=0)] for q in (5, 25, 50, 75, 95)},
+                           "p_end_below_start": float((cum[:, -1] < 0).mean())}
+    return out

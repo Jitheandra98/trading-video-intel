@@ -298,3 +298,86 @@ export function HeatTable({ rows, cols, value, sub, rowLabel, colLabel, highligh
       </tr>)}</tbody></table></div>
   );
 }
+
+/** Whole history on one time axis + Monte Carlo forecast fan to the end of 2026 (owner 2026-11-26). */
+export function WholeChart({ whole, height = 300, fmtY = (v) => `$${Math.round(v).toLocaleString()}` }: {
+  whole: { history: { t: string; y: number; p: string }[]; bounds: { t: string; label: string; key: string }[];
+           forecast?: { t: string[]; bands: Record<string, number[]>; start: string; end: string } };
+  height?: number; fmtY?: (v: number) => string;
+}) {
+  const ref = useRef<SVGSVGElement>(null);
+  const [hover, setHover] = useState<{ x: number; text: string } | null>(null);
+  const h = whole?.history ?? [];
+  if (!h.length) return <div className="muted">No trades to draw.</div>;
+  const f = whole.forecast;
+  const ms = (t: string) => Date.parse(t);
+  const xs = [...h.map((p) => ms(p.t)), ...(f ? f.t.map(ms) : [])];
+  const ys = [...h.map((p) => p.y), 0, ...(f ? [...f.bands["5"], ...f.bands["95"]] : [])];
+  const W = 760, H = height, m = { l: 66, r: 14, t: 18, b: 30 };
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const yt = niceTicks(Math.min(...ys), Math.max(...ys), 5);
+  const y0 = Math.min(yt[0], ...ys), y1 = Math.max(yt[yt.length - 1], ...ys);
+  const sx = (x: number) => m.l + ((x - x0) / Math.max(1, x1 - x0)) * (W - m.l - m.r);
+  const sy = (y: number) => m.t + (1 - (y - y0) / Math.max(1e-9, y1 - y0)) * (H - m.t - m.b);
+  const valColor = "color-mix(in srgb, var(--series-1) 60%, var(--text-primary))";
+  const color = (p: string) => p === "holdout" ? "var(--text-primary)" : p === "val" ? valColor : "var(--series-1)";
+  const segs: { p: string; pts: { t: string; y: number }[] }[] = [];
+  h.forEach((pt, i) => {
+    const last = segs[segs.length - 1];
+    if (!last || last.p !== pt.p) segs.push({ p: pt.p, pts: i ? [h[i - 1], pt] : [pt] }); else last.pts.push(pt);
+  });
+  const path = (pts: { t: string; y: number }[]) => pts.map((p, i) => `${i ? "L" : "M"}${sx(ms(p.t)).toFixed(1)},${sy(p.y).toFixed(1)}`).join("");
+  const fx = f ? f.t.map(ms) : [];
+  const area = (lo: number[], hi: number[]) =>
+    `M${fx.map((x, i) => `${sx(x).toFixed(1)},${sy(hi[i]).toFixed(1)}`).join("L")}L${fx.map((x, i) => `${sx(x).toFixed(1)},${sy(lo[i]).toFixed(1)}`).reverse().join("L")}Z`;
+  const years: number[] = [];
+  for (let y = new Date(x0).getUTCFullYear() + 1; y <= new Date(x1).getUTCFullYear(); y++) years.push(y);
+  const yearStep = years.length > 10 ? 2 : 1;
+  const onMove = (e: React.MouseEvent) => {
+    const r = ref.current!.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * W;
+    const xv = x0 + ((px - m.l) / (W - m.l - m.r)) * (x1 - x0);
+    if (f && xv > fx[0]) {
+      let j = 0; fx.forEach((x, i) => { if (Math.abs(x - xv) < Math.abs(fx[j] - xv)) j = i; });
+      setHover({ x: sx(fx[j]), text: `${f.t[j]} · forecast median ${fmtY(f.bands["50"][j])} (5%: ${fmtY(f.bands["5"][j])}, 95%: ${fmtY(f.bands["95"][j])})` });
+    } else {
+      let j = 0; h.forEach((p, i) => { if (Math.abs(ms(p.t) - xv) < Math.abs(ms(h[j].t) - xv)) j = i; });
+      const per = h[j].p === "dev" ? "develop" : h[j].p === "val" ? "validate" : h[j].p;
+      setHover({ x: sx(ms(h[j].t)), text: `${h[j].t} · ${fmtY(h[j].y)} (${per})` });
+    }
+  };
+  const sw = (bg: string, hh = 9) => <span style={{ display: "inline-block", width: 14, height: hh, background: bg, marginRight: 6, verticalAlign: "middle" }} />;
+  return (
+    <div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 14, fontSize: 12, marginBottom: 4 }}>
+        <span className="secondary">{sw("var(--series-1)", 2)}develop</span>
+        <span className="secondary">{sw(valColor, 2)}validate</span>
+        {h.some((p) => p.p === "holdout") && <span className="secondary">{sw("var(--text-primary)", 2)}holdout (actual)</span>}
+        {f && <><span className="secondary">{sw("color-mix(in srgb, var(--series-1) 16%, transparent)")}forecast 5–95%</span>
+          <span className="secondary">{sw("color-mix(in srgb, var(--series-1) 34%, transparent)")}25–75%</span>
+          <span className="secondary">{sw("var(--text-muted)", 2)}forecast median</span></>}
+      </div>
+      <svg ref={ref} className="viz" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Whole-history equity with forecast"
+           onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
+        {yt.map((t) => <g key={t}><line className="gridline" x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} />
+          <text x={m.l - 6} y={sy(t) + 4} textAnchor="end">{fmtY(t)}</text></g>)}
+        {years.filter((_, i) => i % yearStep === 0).map((y) => <text key={y} x={sx(Date.UTC(y, 0, 1))} y={H - 8} textAnchor="middle">{y}</text>)}
+        <line x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} stroke="var(--text-muted)" />
+        {whole.bounds.slice(1).map((b) => <g key={b.key}>
+          <line x1={sx(ms(b.t))} x2={sx(ms(b.t))} y1={m.t} y2={H - m.b} stroke="var(--text-muted)" strokeDasharray="4 4" />
+          <text x={sx(ms(b.t)) + 4} y={m.t + 2} fontSize={11}>{b.key === "val" ? "validate →" : b.key === "holdout" ? "holdout →" : b.label}</text></g>)}
+        {f && <>
+          <line x1={sx(fx[0])} x2={sx(fx[0])} y1={m.t} y2={H - m.b} stroke="var(--text-muted)" strokeDasharray="2 3" />
+          <text x={sx(fx[0]) + 4} y={H - m.b - 6} fontSize={11}>forecast →</text>
+          <path d={area(f.bands["5"], f.bands["95"])} fill="color-mix(in srgb, var(--series-1) 16%, transparent)" />
+          <path d={area(f.bands["25"], f.bands["75"])} fill="color-mix(in srgb, var(--series-1) 34%, transparent)" />
+          <path d={fx.map((x, i) => `${i ? "L" : "M"}${sx(x).toFixed(1)},${sy(f.bands["50"][i]).toFixed(1)}`).join("")}
+                fill="none" stroke="var(--text-muted)" strokeWidth={2} strokeDasharray="6 4" />
+        </>}
+        {segs.map((s, i) => <path key={i} d={path(s.pts)} fill="none" stroke={color(s.p)} strokeWidth={2} strokeLinejoin="round" />)}
+        {hover && <line x1={hover.x} x2={hover.x} y1={m.t} y2={H - m.b} stroke="var(--text-muted)" strokeDasharray="3 3" />}
+      </svg>
+      <div className="muted" style={{ fontSize: 12, minHeight: 16 }}>{hover ? hover.text : "Hover the chart for dates and values."}</div>
+    </div>
+  );
+}
