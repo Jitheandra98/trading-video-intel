@@ -1,3 +1,5 @@
+> **2026-11-25 — results invalid, rerun needed (audit R1-B2).** A pandas-3 time-unit bug made the "last completed 1H / 4H candle" levels into ~41-day and ~167-day highs/lows; this study tested a different model from the registered one. Fixed in `models/key_level_sweep.py`; the verdict is not evidence about the stated model.
+
 # Study 006 — report (owner's key-level sweep strategy as a trading model)
 
 Protocol: `docs/studies/STUDY_006_PROTOCOL.md`. Model: `backend/tvie/models/key_level_sweep.py`. Run 2026-10-03.
