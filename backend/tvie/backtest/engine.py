@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.0.1"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.1.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -186,6 +186,14 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
     long = spec.direction == "long"
     step_idx = [_index(_events_for(fs, s, df)) for s in spec.steps]
     swings_sorted = sorted(fs.swings, key=lambda e: e.known_bar)
+    confirms = []          # (completion bars of the confirming rule, window)  -- confluence
+    for cf in spec.confirm:
+        sub = HypothesisSpec.model_validate({**cf["spec"], "allow_overlap": True, "confirm": []})
+        if sub.direction != spec.direction:
+            raise ValueError("a confirming rule must trade the same direction")
+        done = sorted({o.steps[-1] for o in run_spec(df, sub, fs).occurrences
+                       if o.status in ("QUALIFIED", "NO_ENTRY", "OVERLAP", "INVALID") and o.steps})
+        confirms.append((np.array(done, dtype=int), int(cf.get("within_bars", 16))))
     occ: list[Occurrence] = []
     busy_until = -1
     for a_ev in sorted(_events_for(fs, spec.anchor, df), key=lambda e: e.known_bar):
@@ -198,6 +206,12 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
             continue  # ATR warm-up
         if not _filters_ok(spec, fs, df, ab):
             oc.status = "FILTERED"
+            occ.append(oc)
+            continue
+        # every confirming rule must have COMPLETED (its last step known) in [ab - window, ab]: no look-ahead
+        if confirms and not all(np.searchsorted(cb, ab, "right") > np.searchsorted(cb, ab - w, "left") for cb, w in confirms):
+            oc.status = "FILTERED"
+            oc.features["reason"] = "confluence not met"
             occ.append(oc)
             continue
         if not spec.allow_overlap and ab <= busy_until:

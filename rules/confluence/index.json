@@ -1,0 +1,26 @@
+[
+ {
+  "file": "confluence01_station_turn_ifvg_buy.json",
+  "title": "CONFLUENCE: Station sweep-and-turn + QF inverse-FVG retest \u2014 BUY",
+  "from": "qf04_ifvg_retest (Quantum Flow) confirmed by station02 (THE STATION v7) within 4 h",
+  "not_modelled": "Station's named supply/demand 'station'; QF's shift candle after the touch"
+ },
+ {
+  "file": "confluence01_station_turn_ifvg_sell.json",
+  "title": "CONFLUENCE: Station sweep-and-turn + QF inverse-FVG retest \u2014 SELL",
+  "from": "qf04_ifvg_retest (Quantum Flow) confirmed by station02 (THE STATION v7) within 4 h",
+  "not_modelled": "Station's named supply/demand 'station'; QF's shift candle after the touch"
+ },
+ {
+  "file": "confluence02_station_turn_fvg_ce_buy.json",
+  "title": "CONFLUENCE: Station sweep-and-turn + QF FVG 50% (CE) entry \u2014 BUY",
+  "from": "qf02_fvg_ce (Quantum Flow) confirmed by station02 (THE STATION v7) within 4 h",
+  "not_modelled": "Station's named supply/demand 'station'; QF's shift candle after the touch"
+ },
+ {
+  "file": "confluence02_station_turn_fvg_ce_sell.json",
+  "title": "CONFLUENCE: Station sweep-and-turn + QF FVG 50% (CE) entry \u2014 SELL",
+  "from": "qf02_fvg_ce (Quantum Flow) confirmed by station02 (THE STATION v7) within 4 h",
+  "not_modelled": "Station's named supply/demand 'station'; QF's shift candle after the touch"
+ }
+]

@@ -75,6 +75,9 @@ class HypothesisSpec(BaseModel):
     entry_tf: str | None = None   # timeframe the source says to enter on (informational: chooses the Lab dataset)
     source_exit: dict[str, Any] | None = None   # stop/target sizes the source stated (unit as stated) -> Lab defaults
     unused_values: list[str] = Field(default_factory=list)   # values the source stated that the engine cannot execute yet
+    # confluence (owner 2026-11-26): only take a trade if each of these OTHER rules completed its own pattern, same
+    # direction, within the last `within_bars` bars before this rule's anchor: [{"spec": {...}, "within_bars": 16, "name": ""}]
+    confirm: list[dict[str, Any]] = Field(default_factory=list)
 
     def describe(self) -> str:
         def st(s: Step) -> str:
@@ -93,6 +96,9 @@ class HypothesisSpec(BaseModel):
             cost += f" | entry tf {self.entry_tf}"
         if self.source_exit:
             cost += f" | stated exit {self.source_exit}"
+        if self.confirm:
+            cost += " | confirmed by " + "; ".join(f"{c.get('name') or HypothesisSpec.model_validate(c['spec']).anchor.event}"
+                                                  f" within {c.get('within_bars', 16)} bars" for c in self.confirm)
         return (f"{' '.join(parts)} | filters: {flt} | entry: {self.entry.type} | stop: {self.stop.type} | "
                 f"target: {tgt} | horizon: {self.horizon_bars} bars{cost}")
 

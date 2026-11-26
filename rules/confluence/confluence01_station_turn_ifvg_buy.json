@@ -1,0 +1,75 @@
+{
+  "direction": "long",
+  "anchor": {
+    "event": "ifvg_created",
+    "params": {
+      "direction": "bullish"
+    }
+  },
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 32
+  },
+  "steps": [],
+  "horizon_bars": 32,
+  "entry_tf": "15m",
+  "confirm": [
+    {
+      "name": "Station sweep-and-turn",
+      "within_bars": 16,
+      "spec": {
+        "direction": "long",
+        "anchor": {
+          "event": "sweep",
+          "params": {
+            "side": "SELL_SIDE"
+          }
+        },
+        "steps": [
+          {
+            "event": "choch",
+            "params": {
+              "direction": "bullish"
+            },
+            "within_bars": 8
+          }
+        ],
+        "filters": [
+          {
+            "feature": "htf_trend",
+            "op": "eq",
+            "value": "bullish",
+            "params": {
+              "tf": "1h",
+              "ema": 50
+            }
+          },
+          {
+            "feature": "session",
+            "op": "in",
+            "value": [
+              "london",
+              "ny_am"
+            ]
+          }
+        ],
+        "entry": {
+          "type": "next_open"
+        },
+        "horizon_bars": 32,
+        "entry_tf": "15m"
+      }
+    }
+  ]
+}

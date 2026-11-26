@@ -203,3 +203,25 @@ def test_quantum_flow_saved_rules_are_valid_builder_specs():
     assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell",
                                                 "station01_appointment_buy", "station05_first_touch_sell"}
     assert all(rule["spec"]["direction"] in {"long", "short"} for rule in rules)
+
+
+def test_confluence_confirm_is_causal_and_filters():
+    import numpy as np
+    import pytest
+    from tvie.backtest.engine import run_spec
+    from tvie.hypotheses.spec import HypothesisSpec
+    rng = np.random.default_rng(3)
+    c = 100 + np.cumsum(rng.normal(0, 0.3, 3000))
+    idx = pd.date_range("2021-01-04", periods=3000, freq="15min", tz="UTC")
+    df = pd.DataFrame({"open": c, "high": c + rng.uniform(0, .4, 3000), "low": c - rng.uniform(0, .4, 3000), "close": c + rng.normal(0, .1, 3000)}, index=idx)
+    df["high"] = df[["open", "high", "close"]].max(axis=1); df["low"] = df[["open", "low", "close"]].min(axis=1)
+    base = {"direction": "long", "anchor": {"event": "sweep", "params": {"side": "SELL_SIDE"}}, "entry": {"type": "next_open"}}
+    plain = [o for o in run_spec(df, HypothesisSpec.model_validate(base)).occurrences if o.status == "QUALIFIED"]
+    selfc = {**base, "confirm": [{"spec": base, "within_bars": 0}]}       # a rule confirms itself on its own bar
+    same = [o for o in run_spec(df, HypothesisSpec.model_validate(selfc)).occurrences if o.status == "QUALIFIED"]
+    assert len(plain) > 0 and len(same) == len(plain)
+    later = {**base, "steps": [{"event": "displacement", "params": {"min_atr": 0.1, "min_body_frac": 0.0}, "within_bars": 50, "min_bars": 1}]}
+    fut = {**base, "confirm": [{"spec": later, "within_bars": 0}]}        # completes AFTER the anchor -> never counts
+    assert not [o for o in run_spec(df, HypothesisSpec.model_validate(fut)).occurrences if o.status == "QUALIFIED"]
+    with pytest.raises(ValueError):
+        run_spec(df, HypothesisSpec.model_validate({**base, "confirm": [{"spec": {**base, "direction": "short"}}]}))
