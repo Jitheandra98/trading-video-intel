@@ -52,5 +52,11 @@
   "title": "Your rule 7: any order block, first touch, $50\u201360 target, $1,500 stop \u2014 SELL",
   "from": "your description, 2026-11-26",
   "not_modelled": ""
+ },
+ {
+  "file": "6_asia_london_ob_ny_touch_both.json",
+  "title": "Your rule 6: Asia+London order block, first touch in the NY open \u2014 BUY AND SELL (day-trade, one position at a time)",
+  "from": "your description, 2026-11-26",
+  "not_modelled": ""
  }
 ]

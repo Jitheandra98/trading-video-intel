@@ -67,7 +67,7 @@ def extract_trades(df: pd.DataFrame, fs: FeatureSet, spec: HypothesisSpec) -> Tr
     return Trades(
         start=start,
         ep=np.array([o.entry for o in occ], dtype=float),
-        d=np.full(len(occ), 1 if spec.direction == "long" else -1, dtype=np.int8),
+        d=np.array([1 if o.direction == "long" else -1 for o in occ], dtype=np.int8),    # per trade ("both" rules)
         atr=np.array([fs.atr[o.steps[-1]] for o in occ], dtype=float),     # decision bar = last matched step
         limit=np.full(len(occ), spec.entry.type in LIMIT_ENTRIES),
         t_entry=tns[start], t_end=tns[np.minimum(start + H, n - 1)],

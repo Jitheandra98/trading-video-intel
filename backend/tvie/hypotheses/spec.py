@@ -63,7 +63,7 @@ class TargetSpec(BaseModel):
 
 class HypothesisSpec(BaseModel):
     spec_version: str = "1"
-    direction: Literal["long", "short"]
+    direction: Literal["long", "short", "both"]   # both = buy AND sell (mirror), one position at a time
     anchor: Step
     steps: list[Step] = Field(default_factory=list)
     filters: list[Filter] = Field(default_factory=list)
@@ -126,3 +126,33 @@ def get_param(spec: HypothesisSpec, path: str) -> Any:
     for k in path.split("."):
         cur = cur[int(k)] if isinstance(cur, list) else cur[k]
     return cur
+
+
+_FLIP = {"bullish": "bearish", "bearish": "bullish", "SELL_SIDE": "BUY_SIDE", "BUY_SIDE": "SELL_SIDE",
+         "pdl": "pdh", "pdh": "pdl", "pwl": "pwh", "pwh": "pwl", "long": "short", "short": "long"}
+
+
+def mirror(spec: "HypothesisSpec | dict", direction: str) -> "HypothesisSpec":
+    """The same rule for one side (owner 2026-11-26: "it can either buy or sell"). A rule written as one side (or as
+    'both' with long-side parameters) is turned into `direction`: every bullish/bearish, buy-side/sell-side and
+    PDH/PDL word in its steps, filters and confirming rules is flipped when the side changes."""
+    d = spec.model_dump() if isinstance(spec, HypothesisSpec) else dict(spec)
+    base = d.get("direction", "long")
+    base = "long" if base == "both" else base
+    flip = base != direction
+
+    def fx(v):
+        if isinstance(v, dict):
+            return {k: fx(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [fx(x) for x in v]
+        if isinstance(v, str) and flip:
+            return _FLIP.get(v, v)
+        return v
+
+    out = {**d, "direction": direction}
+    for k in ("anchor", "steps", "filters"):
+        if k in d:
+            out[k] = fx(d[k])
+    out["confirm"] = [{**c, "spec": mirror(c["spec"], direction).model_dump()} for c in d.get("confirm", [])]
+    return HypothesisSpec.model_validate(out)

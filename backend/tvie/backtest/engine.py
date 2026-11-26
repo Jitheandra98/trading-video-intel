@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.4.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.5.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -212,6 +212,23 @@ def _simulate(df: pd.DataFrame, spec: HypothesisSpec, direction: str, entry_bar:
 
 def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = None) -> RunResult:
     fs = fs or compute_features(df, atr_period=spec.atr_period)
+    if spec.direction == "both":                 # buy AND sell: run both sides, merge, one position at a time
+        from tvie.hypotheses.spec import mirror
+        parts = [o for side in ("long", "short") for o in run_spec(df, mirror(spec, side), fs).occurrences]
+        parts.sort(key=lambda x: (x.entry_bar if x.entry_bar is not None else x.anchor_bar, x.anchor_bar))
+        if not spec.allow_overlap:
+            busy = -1
+            for x in parts:
+                if x.status == "QUALIFIED":
+                    if x.entry_bar is not None and x.entry_bar <= busy:
+                        x.status = "OVERLAP"
+                        x.features["reason"] = "other side already in a trade"
+                    else:
+                        busy = x.exit_bar if x.exit_bar is not None else busy
+        counts: dict[str, int] = {}
+        for x in parts:
+            counts[x.status] = counts.get(x.status, 0) + 1
+        return RunResult(parts, counts, spec)
     o = df["open"].to_numpy()
     c = df["close"].to_numpy()
     h, l = df["high"].to_numpy(), df["low"].to_numpy()
@@ -433,6 +450,15 @@ def baseline(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet, stop_atr: f
     """Unconditional comparison: same direction, same stop distance (in ATR) and same R target,
     entered at the next open of every ``every``-th bar that passes only the spec's *filters*.
     Answers: is the setup better than random entries with identical geometry and context?"""
+    if spec.direction == "both":                 # compare each side with its own random entries, pooled
+        from tvie.hypotheses.spec import mirror
+        a, b = (baseline(df, mirror(spec, s), fs, stop_atr, target_r, every) for s in ("long", "short"))
+        rs_arr = np.r_[a["r_values"], b["r_values"]]
+        res = (a["resolved"] or 0) + (b["resolved"] or 0)
+        wins = (a["target_first_rate"] or 0) * (a["resolved"] or 0) + (b["target_first_rate"] or 0) * (b["resolved"] or 0)
+        return {"n": len(rs_arr), "target_first_rate": wins / res if res else None, "resolved": res,
+                "mean_r": float(rs_arr.mean()) if len(rs_arr) else None, "r_values": rs_arr, "stop_atr": stop_atr,
+                "target_r": target_r, "every_bars": a["every_bars"]}
     n = len(df)
     o = df["open"].to_numpy()
     every = every or max(1, spec.horizon_bars // 4)

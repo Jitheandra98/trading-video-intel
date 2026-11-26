@@ -202,7 +202,7 @@ def test_quantum_flow_saved_rules_are_valid_builder_specs():
     assert len(rules) >= 34                       # qf + station (+ owner, confluence)
     assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell",
                                                 "station01_appointment_buy", "station05_first_touch_sell"}
-    assert all(rule["spec"]["direction"] in {"long", "short"} for rule in rules)
+    assert all(rule["spec"]["direction"] in {"long", "short", "both"} for rule in rules)
 
 
 def test_confluence_confirm_is_causal_and_filters():
@@ -249,3 +249,26 @@ def test_new_signals_are_causal():
         part = {(e.bar, e.direction) for e in compute(kind, params.get(kind, {}), df.iloc[:k]) if e.bar < k - 1}
         assert full == part, kind
     assert any(e.bar == 1500 and e.direction == "bullish" for e in compute("jump", {"k": 4}, df))
+
+
+
+def test_both_directions_merge_one_position_at_a_time():
+    import numpy as np
+    from tvie.backtest.engine import run_spec
+    from tvie.hypotheses.spec import HypothesisSpec, mirror
+    rng = np.random.default_rng(11)
+    n = 3000
+    c = 100 + np.cumsum(rng.normal(0, 0.3, n))
+    idx = pd.date_range("2021-01-04", periods=n, freq="15min", tz="UTC")
+    df = pd.DataFrame({"open": np.r_[c[0], c[:-1]], "close": c}, index=idx)
+    df["high"] = df[["open", "close"]].max(axis=1) + rng.uniform(0, .3, n)
+    df["low"] = df[["open", "close"]].min(axis=1) - rng.uniform(0, .3, n)
+    base = {"direction": "long", "anchor": {"event": "sweep", "params": {"side": "SELL_SIDE"}}, "entry": {"type": "next_open"}}
+    m = mirror(base, "short")
+    assert m.anchor.params["side"] == "BUY_SIDE" and m.direction == "short"
+    q = lambda sp: [o for o in run_spec(df, HypothesisSpec.model_validate(sp)).occurrences if o.status == "QUALIFIED"]
+    L, S, B = q(base), q(m.model_dump()), q({**base, "direction": "both"})
+    assert {o.direction for o in B} == {"long", "short"}
+    assert len(B) <= len(L) + len(S) and len(B) > max(len(L), len(S))
+    B.sort(key=lambda o: o.entry_bar)
+    assert all(b.entry_bar > a.exit_bar for a, b in zip(B, B[1:]))          # never two positions at once
