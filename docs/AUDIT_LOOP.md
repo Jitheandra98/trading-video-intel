@@ -62,3 +62,25 @@ R1-A6 grouping that keeps differing values apart · R1-A7 ontology gaps (silver 
 SMT, opening price, NWOG/NDOG, units…) · R1-A9 OCR trade labels → rules · R1-A10 "stated vs default" in UI ·
 R1-B4 data-hole mask · R1-B8 persistent jobs · R1-B9 feature memory/speed · R1-B10 prior-swing 1-bar look-ahead ·
 sequence-event timeframes · rebuild the other HistData markets with the clock fix.
+
+### Round 2 — findings and fixes (2026-11-25)
+Regression check of round 1: most fixes PASS; R1-B1 clock fix **moved** the error (HistData used New York time up to
+2018 and EET−7h from 2019); "a short entry" regression from R1-A3; values still reached almost no rule (only 3).
+Funnel found: 81,009 sentences → 4,428 with values → 140 claims with values → 38 setups → 0 rules changed by a value.
+
+Fixed (116 tests): **R2-1** clock calibrated per file (NY ≤2018 / EET−7h ≥2019; FOMC spike test 2016/18/22/24 at
+14:00 NY), no exit walking across clocks, Lab prefers lake data, `rebuild_from_zips` · **R2-2** "a long/short entry"
+keeps its direction · **R2-3/R2-4** procedure assembler: each article recipe section ("How to trade…", #1…#7, stop step,
+target step) becomes ONE setup with values taken from their own step and per-paragraph provenance (267 procedure
+setups) · **R2-5** stated exits → $ per contract with a "use the source's exit" button · **R2-6** extractor: ranges,
+break-even triggers, risk size from R:R, bias role to nearest timeframe, % zones, window unions · **R2-7** stop-step
+concepts become a stop anchor, not a trigger · **R2-8** backend refuses SUPPORTED/FORWARD_TEST without a reason or
+against negative tests (explained override allowed) · **R2-10** value-rich group representatives · **R2-11** FX $ tests.
+
+Result: setups carrying values 38 → **198**; compiled rules using a stated bias timeframe 40, stated R:R or entry
+level 23, stated clock window 17, stated stop/target 10 (all were 0–3). Hypotheses: 633 (140 faithful, 493 blocked —
+mostly direction not stated; the Lab runs those long and short).
+
+Open: mirrored compile for direction-less rules (R2-2b) · stop-anchor → executable stop (R2-7b) · data-hole mask
+(R2-9) · rebuild FX/index lake from zips with the calibrated clock (running) · retire/rebuild the old SQLite gold sets ·
+speech: attach stop/target sentences within ±2 of a claim · ontology gaps (R1-A7) · OCR trade labels (R1-A9).
