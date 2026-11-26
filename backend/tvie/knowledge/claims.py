@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from tvie.knowledge.transcript_doc import TranscriptDoc
+from tvie.knowledge.values import extract_values
 from tvie.ontology.normalizer import Mention, _cue_regex, parse_timeframes
 from tvie.ontology.registry import load_ontology
 
@@ -119,6 +120,7 @@ def extract_claims(doc: TranscriptDoc, mentions: list[Mention]) -> list[ClaimCan
             "then": [c for c in expectation if not c["negated"]],
             "then_not": [c for c in expectation if c["negated"]],
             "timeframes": sorted({t for t, _ in tfs}),
+            "values": extract_values(sent),   # numbers, times, timeframe roles, management (knowledge/values.py)
         }
         out.append(ClaimCandidate(
             start_sec=round(doc.time_at(s0), 2), end_sec=round(segs[-1].end_sec if segs else doc.time_at(s1), 2),

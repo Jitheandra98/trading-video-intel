@@ -36,6 +36,7 @@ from tvie.db.session import SessionLocal
 from tvie.frames.sampler import materialize, select_frames
 from tvie.knowledge import claims as claims_mod
 from tvie.knowledge import events as ev_mod
+from tvie.knowledge.values import extract_values
 from tvie.knowledge.setups import sequence_is_setup, setup_from_parts, setup_from_sequence, setup_is_meaningful
 from tvie.knowledge.transcript_doc import TranscriptDoc
 from tvie.log import get_logger
@@ -496,6 +497,9 @@ class VideoPipeline:
                 continue
             ce = effective(db, "claim", c)  # human corrections (if any) override AI conditions/expectation
             s = setup_from_parts(ce["conditions"], ce["expectation"])
+            vals = (c.normalized_rule or {}).get("values") or extract_values(c.quote)
+            if vals.get("n_values"):
+                s["values"] = vals            # stated numbers / times / roles travel with the setup to the rule compiler
             if setup_is_meaningful(s):
                 db.add(Setup(video_id=self.video_id, claim_id=c.id, direction=s["direction"], setup=s,
                              confidence=round(c.confidence * (0.9 if s["direction"] else 0.6), 3)))
