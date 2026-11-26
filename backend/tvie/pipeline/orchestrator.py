@@ -517,7 +517,18 @@ class VideoPipeline:
                 db.add(Setup(video_id=self.video_id, sequence_id=sq.id, direction=s["direction"], setup=s,
                              confidence=round(sq.confidence * 0.8, 3)))
                 n_seq += 1
-        info.update(from_claims=n_claim, from_sequences=n_seq)
+        n_proc = 0
+        v = db.get(Video, self.video_id)
+        if (v.meta or {}).get("kind") == "web":       # written articles: assemble recipes (audit R2-3)
+            from tvie.knowledge.procedures import assemble
+
+            segs = [{"id": g.id, "text": g.text} for g in db.scalars(select(TranscriptSegment)
+                    .where(TranscriptSegment.video_id == self.video_id).order_by(TranscriptSegment.idx))]
+            for s in assemble(segs, v.title or ""):
+                db.add(Setup(video_id=self.video_id, direction=s["direction"], setup=s,
+                             confidence=0.6 if s["direction"] else 0.4))
+                n_proc += 1
+        info.update(from_claims=n_claim, from_sequences=n_seq, from_procedures=n_proc)
 
     def stage_hypotheses(self, db: Session, info: dict) -> None:
         from tvie.hypotheses.service import regenerate_hypotheses

@@ -31,7 +31,8 @@ def regenerate_hypotheses(db: Session) -> dict:
     for fp_text, setups in groups.items():
         fp = fingerprint(fp_text)
         live_fps.add(fp)
-        rep = max(setups, key=lambda s: s.confidence).setup
+        # representative: the member that states the most values, then the most confident (audit R2-10)
+        rep = max(setups, key=lambda s: ((s.setup.get("values") or {}).get("n_values", 0), s.confidence)).setup
         op = operationalize_full(rep)
         spec, unop, notes = op.faithful, op.unsupported, op.notes
         videos = sorted({s.video_id for s in setups})
