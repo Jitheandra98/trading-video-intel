@@ -47,3 +47,25 @@ def test_timeframe_roles_and_management():
 def test_plain_sentence_has_no_values():
     v = extract_values("Price swept the sell-side liquidity and displaced higher.")
     assert v["n_values"] == 0
+
+
+def test_then_merge_only_joins_the_very_next_sentence():
+    from tvie.knowledge.claims import extract_claims
+    from tvie.knowledge.transcript_doc import TranscriptDoc
+    from tvie.ontology.normalizer import extract_mentions
+
+    text = ("If price sweeps the sell side liquidity then I look for a bullish fair value gap. "
+            "The weather was nice today and the market was quiet. "
+            "Then I target the buy side liquidity above the old high.")
+    doc = TranscriptDoc([{"id": "s1", "start": 0.0, "end": 30.0, "text": text, "confidence": 1.0, "words": None}])
+    claims = extract_claims(doc, extract_mentions(doc.text))
+    assert claims and "target" not in claims[0].quote.lower()
+
+
+def test_timeframe_words_are_not_directions():
+    from tvie.ontology.normalizer import extract_mentions
+
+    for text in ("price swept liquidity on the lower timeframe, wait for a market structure shift",
+                 "as long as the fair value gap holds the order block is valid"):
+        dirs = {m.direction for m in extract_mentions(text)}
+        assert "BEARISH" not in dirs and "BULLISH" not in dirs, (text, dirs)

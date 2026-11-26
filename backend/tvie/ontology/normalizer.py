@@ -103,12 +103,30 @@ def _clause_bounds(text: str, pos: int) -> tuple[int, int]:
     return start, end
 
 
+_AFTER_NOT_DIR = re.compile(r"\s*-?\s*(?:time\s*-?\s*frames?|tf\b|term\b|run\b|than\b|wicks?\b|highs?\b|lows?\b)", re.I)
+_BEFORE_NOT_DIR = re.compile(r"(?:\bas|\bbefore|\bso|\bno|\bhow|\btoo|\bthat|\ba)\s+$", re.I)
+
+
+def _false_direction(text: str, a: int, b: int) -> bool:
+    """'lower timeframe', 'higher time frame', 'as long as', 'before long', 'short-term', 'higher highs' are not
+    trade directions (audit R1-A3)."""
+    word = text[a:b].lower()
+    if word in ("higher", "lower", "long", "short", "high", "low") or word.endswith(("er", "ong", "ort")):
+        if _AFTER_NOT_DIR.match(text, b):
+            return True
+        if word in ("long", "short") and _BEFORE_NOT_DIR.search(text[max(0, a - 12):a]):
+            return True
+    return False
+
+
 def _nearest_direction(onto: Ontology, text: str, m_start: int, m_end: int, families: tuple[str, ...]) -> tuple[str | None, str | None]:
     c0, c1 = _clause_bounds(text, m_start)
     best: tuple[int, str, str] | None = None
     for fam in families:
         rx = _cue_regex(tuple(onto.directions[fam]))
         for dm in rx.finditer(text, c0, c1):
+            if _false_direction(text, dm.start(), dm.end()):
+                continue
             if dm.start() < m_end and dm.end() > m_start:  # inside the mention itself counts (e.g. "sell side liquidity")
                 dist = 0
             else:
@@ -164,6 +182,8 @@ def extract_mentions(text: str, version: str = "1") -> list[Mention]:
             mention.hypothetical = _is_hypothetical(onto, text, s)
             c0, c1 = _clause_bounds(text, s)
             mention.clause = text[c0:c1].strip()
+            if concept.key in ("LONG", "SHORT") and _false_direction(text, s, e):
+                continue                      # "as long as", "short-term", "before long" are not trades (R1-A3)
             out.append(mention)
     out.sort(key=lambda m: m.start)
     return out

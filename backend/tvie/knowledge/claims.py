@@ -62,23 +62,25 @@ def extract_claims(doc: TranscriptDoc, mentions: list[Mention]) -> list[ClaimCan
     onto = load_ontology()
     cond_rx = _cue_regex(tuple(onto.conditional_markers))
     out: list[ClaimCandidate] = []
-    prev_end = -1
+    last_claim_end, last_claim_start, merges = -1, -1, 0
     for s0, s1 in doc.sentences():
         sent = doc.text[s0:s1]
         idx = [i for i, m in enumerate(mentions) if s0 <= m.start < s1 and m.confidence >= 0.5]
         ms = [mentions[i] for i in idx]
-        # "Then I target X." directly after a rule extends that rule's expectation
-        if out and prev_end == s0 and _CONTINUATION.match(sent) and ms and out[-1].claim_type == "conditional_rule":
+        # "Then I target X." IMMEDIATELY after a rule extends that rule's expectation (audit R1-A1: only the very next
+        # sentence of the last CLAIM, at most 2 extensions, at most 80 words in total)
+        if (out and s0 == last_claim_end and _CONTINUATION.match(sent) and ms and out[-1].claim_type == "conditional_rule"
+                and merges < 2 and len(out[-1].quote.split()) + len(sent.split()) <= 80):
             last = out[-1]
             last.expectation += [_mdict(m) for m in ms]
             last.normalized_rule["then"] += [_mdict(m) for m in ms if not m.negated]
-            last.quote = doc.text[doc.text.find(last.quote):s1].strip()
+            last.quote = doc.text[last_claim_start:s1].strip()
+            last.normalized_rule["values"] = extract_values(last.quote)
             last.segment_ids = sorted(set(last.segment_ids) | {g.id for g in doc.segments_between(s0, s1)})
             last.end_sec = round(doc.segments_between(s0, s1)[-1].end_sec, 2)
             last.mention_idx += idx
-            prev_end = _next_start(doc, s1)
+            last_claim_end, merges = _next_start(doc, s1), merges + 1
             continue
-        prev_end = _next_start(doc, s1)
         concepts = {m.concept_key for m in ms if m.concept_key not in TRADE_MECHANICS}
         if len(concepts) < 2 or len(sent.split()) > MAX_CLAIM_WORDS:
             continue  # very long spans are not a single stated rule (usually unpunctuated ASR)
@@ -122,6 +124,7 @@ def extract_claims(doc: TranscriptDoc, mentions: list[Mention]) -> list[ClaimCan
             "timeframes": sorted({t for t, _ in tfs}),
             "values": extract_values(sent),   # numbers, times, timeframe roles, management (knowledge/values.py)
         }
+        last_claim_start, last_claim_end, merges = s0, _next_start(doc, s1), 0
         out.append(ClaimCandidate(
             start_sec=round(doc.time_at(s0), 2), end_sec=round(segs[-1].end_sec if segs else doc.time_at(s1), 2),
             quote=sent.strip(), claim_type=ctype, conditions=conditions, expectation=expectation,
