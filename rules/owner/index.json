@@ -1,7 +1,44 @@
 [
- {"file": "1_ny_open_sweeps_asia_low_buy.json", "title": "Your rule 1: NY open (7:00-8:30) sweeps the Asia low, strong candle, BUY", "from": "your description, 2026-11-25", "not_modelled": ""},
- {"file": "2_ny_open_sweeps_asia_high_sell.json", "title": "Your rule 2: NY open (7:00-8:30) sweeps the Asia high, strong candle, SELL", "from": "your description, 2026-11-25", "not_modelled": ""},
- {"file": "3_asia_fvg_retested_buy.json", "title": "Your rule 3: Asia bullish FVG retested, BUY", "from": "your description, 2026-11-25", "not_modelled": "the retest is not forced to happen in New York"},
- {"file": "4_asia_ob_retested_buy.json", "title": "Your rule 4: Asia bullish order block retested, BUY", "from": "your description, 2026-11-25", "not_modelled": "the retest is not forced to happen in New York"},
- {"file": "5_ny_breaker_buy.json", "title": "Your rule 5: NY morning breaker block retest, BUY", "from": "your description, 2026-11-25", "not_modelled": "the broken order block is not required to come from Asia"}
+ {
+  "file": "1_ny_open_sweeps_asia_low_buy.json",
+  "title": "Your rule 1: NY open (7:00-8:30) sweeps the Asia low, strong candle, BUY",
+  "from": "your description, 2026-11-25",
+  "not_modelled": ""
+ },
+ {
+  "file": "2_ny_open_sweeps_asia_high_sell.json",
+  "title": "Your rule 2: NY open (7:00-8:30) sweeps the Asia high, strong candle, SELL",
+  "from": "your description, 2026-11-25",
+  "not_modelled": ""
+ },
+ {
+  "file": "3_asia_fvg_retested_buy.json",
+  "title": "Your rule 3: Asia bullish FVG retested, BUY",
+  "from": "your description, 2026-11-25",
+  "not_modelled": "the retest is not forced to happen in New York"
+ },
+ {
+  "file": "4_asia_ob_retested_buy.json",
+  "title": "Your rule 4: Asia bullish order block retested, BUY",
+  "from": "your description, 2026-11-25",
+  "not_modelled": "the retest is not forced to happen in New York"
+ },
+ {
+  "file": "5_ny_breaker_buy.json",
+  "title": "Your rule 5: NY morning breaker block retest, BUY",
+  "from": "your description, 2026-11-25",
+  "not_modelled": "the broken order block is not required to come from Asia"
+ },
+ {
+  "file": "6_asia_london_ob_ny_touch_buy.json",
+  "title": "Your rule 6: Asia+London order block, first touch in the NY open (07:00\u201311:00), take $100 \u2014 BUY",
+  "from": "your description, 2026-11-26",
+  "not_modelled": "stop not stated: choose your $ stop in the Lab"
+ },
+ {
+  "file": "6_asia_london_ob_ny_touch_sell.json",
+  "title": "Your rule 6: Asia+London order block, first touch in the NY open (07:00\u201311:00), take $100 \u2014 SELL",
+  "from": "your description, 2026-11-26",
+  "not_modelled": "stop not stated: choose your $ stop in the Lab"
+ }
 ]

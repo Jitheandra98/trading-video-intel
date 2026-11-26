@@ -44,6 +44,7 @@ class EntrySpec(BaseModel):
     type: Literal["next_open", "fvg_first_touch", "fvg_ce", "close", "ote", "leg_retrace"] = "next_open"
     within_bars: int = 6      # bars after the zone creation / last step allowed for the retrace
     level: float = 0.705      # ote / leg_retrace retracement fraction
+    window: dict[str, Any] | None = None   # {"start": "07:00", "end": "11:00", "tz": "NY"}: the entry must fill in it
 
 
 class StopSpec(BaseModel):

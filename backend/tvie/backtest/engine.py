@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.2.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.3.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -333,6 +333,16 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
                 occ.append(oc)
                 continue
             entry_bar, entry = last + 1, float(o[last + 1])
+        # ---- entry window (owner 2026-11-26): the fill / first touch must happen inside this clock window.
+        # For first-touch entries an earlier touch outside the window already used the zone -> no trade.
+        if spec.entry.window:
+            m = int(fs.zone("et_minutes", df)[entry_bar])
+            a, b = _hm(spec.entry.window["start"]), _hm(spec.entry.window["end"])
+            if not ((a <= m < b) if a <= b else (m >= a or m < b)):
+                oc.status = "NO_ENTRY"
+                oc.features["reason"] = "entry outside the entry window"
+                occ.append(oc)
+                continue
         # ---- stop
         a_now = fs.atr[last]
         if spec.stop.type == "sweep_extreme" and sweep is not None:
