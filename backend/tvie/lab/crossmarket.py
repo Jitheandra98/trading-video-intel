@@ -61,7 +61,8 @@ def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | N
         sig = signals(df, fs, rule, data_key=ds.sha256)
         execution, exec_label = execution_for(db, ds, prefer="5m")
         periods, labels, long_history = _periods(df, False)
-        kw = dict(execution=execution, one_at_a_time=True)
+        from tvie.lab.dollar import oat
+        kw = dict(execution=execution, one_at_a_time=oat(rule, True))
         row = {"symbol": ds.symbol, "asset_class": UNIVERSE[ds.symbol].asset_class if ds.symbol in UNIVERSE else "?",
                "instrument": inst.symbol, "dataset_id": ds.id, "execution": exec_label, "long_history": long_history}
         for key, (lo, hi) in periods.items():

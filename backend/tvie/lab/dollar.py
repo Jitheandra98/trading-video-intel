@@ -29,7 +29,7 @@ from tvie.detectors.zones import ZONE_VERSION
 from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.instruments import Costs, Instrument
 
-SIGNALS_VERSION = "8"           # 2: exit-independent extraction
+SIGNALS_VERSION = "9"           # 2: exit-independent extraction
 PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 GB machine
 
 
@@ -246,6 +246,9 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
     pending: list[tuple[int, int, float]] = []               # (exit_x, exit_day, net) of taken, still-open trades
     realised: dict[int, float] = {}
     last_exit = -1
+    per_side = one_at_a_time == "per_side"                   # 'both' rules with independent sides
+    side_exit = {1: -1, -1: -1}
+    dl = tr.d.tolist()
     e0l, exl, netl, dayx = e0.tolist(), exit_x.tolist(), net.tolist(), X.day[exit_x].tolist()
     day_entry = X.day[e0].tolist()
     crossl = crossed.tolist()
@@ -256,7 +259,10 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         while pending and pending[0][0] < s:
             _, dday, pnl = heapq.heappop(pending)
             realised[dday] = realised.get(dday, 0.0) + pnl
-        if one_at_a_time and s <= last_exit:
+        if per_side:
+            if s <= side_exit[dl[i]]:
+                continue
+        elif one_at_a_time and s <= last_exit:
             continue
         today = realised.get(day_entry[i], 0.0)
         if daily_loss_usd is not None and today <= -daily_loss_usd:
@@ -265,6 +271,8 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
             continue
         take[i] = True
         last_exit = max(last_exit, exl[i])
+        if per_side:
+            side_exit[dl[i]] = max(side_exit[dl[i]], exl[i])
         heapq.heappush(pending, (exl[i], dayx[i], netl[i]))
     sel = order[take[order]]
     out_df = pd.DataFrame({
@@ -278,3 +286,10 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         "stop_usd": S_all[sel] * upp[sel] * k, "r": net[sel] / (S_all[sel] * upp[sel] * k)})
     out_df.attrs["skipped_data_holes"] = int(crossed.sum())
     return out_df
+
+
+def oat(rule: HypothesisSpec, one_at_a_time):
+    """Position rule for the simulator: 'per_side' for a both-sides rule whose sides are independent."""
+    if one_at_a_time and rule.direction == "both" and rule.both_mode == "independent":
+        return "per_side"
+    return one_at_a_time

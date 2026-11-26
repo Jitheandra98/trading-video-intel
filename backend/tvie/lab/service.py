@@ -284,7 +284,8 @@ def run_lab(db: Session, *, dataset_id: str, exit: DollarExit, hypothesis_id: st
     sig = signals(df, fs, rule, data_key=ds.sha256)
     execution, exec_label = execution_for(db, ds)
     periods, labels, long_history = _periods(df, include_holdout)
-    kw = dict(execution=execution, one_at_a_time=one_at_a_time, daily_loss_usd=daily_loss_usd, daily_target_usd=daily_target_usd)
+    from tvie.lab.dollar import oat
+    kw = dict(execution=execution, one_at_a_time=oat(rule, one_at_a_time), daily_loss_usd=daily_loss_usd, daily_target_usd=daily_target_usd)
     tw_costs = _twin_costs(costs, rule)
 
     out_periods: dict[str, Any] = {}
@@ -408,8 +409,9 @@ def exit_map(db: Session, *, dataset_id: str, stops_usd: list[float], targets_us
     for s in stops_usd:
         for t in targets_usd:
             ex = DollarExit(float(s), None if t in (None, 0) else float(t), time_stop_bars, contracts)
-            trades = simulate_dollar(df, ps_all, inst, ex, costs, execution=execution, one_at_a_time=one_at_a_time)
-            twins = simulate_dollar(df, tw, inst, ex, tw_costs, execution=execution, one_at_a_time=one_at_a_time)
+            from tvie.lab.dollar import oat
+            trades = simulate_dollar(df, ps_all, inst, ex, costs, execution=execution, one_at_a_time=oat(rule, one_at_a_time))
+            twins = simulate_dollar(df, tw, inst, ex, tw_costs, execution=execution, one_at_a_time=oat(rule, one_at_a_time))
             row = {"stop_usd": s, "target_usd": ex.target_usd}
             for key in keys:
                 lo, hi = periods[key]

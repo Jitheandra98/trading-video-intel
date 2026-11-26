@@ -216,7 +216,7 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         from tvie.hypotheses.spec import mirror
         parts = [o for side in ("long", "short") for o in run_spec(df, mirror(spec, side), fs).occurrences]
         parts.sort(key=lambda x: (x.entry_bar if x.entry_bar is not None else x.anchor_bar, x.anchor_bar))
-        if not spec.allow_overlap:
+        if not spec.allow_overlap and spec.both_mode == "one_position":
             busy = -1
             for x in parts:
                 if x.status == "QUALIFIED":

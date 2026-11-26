@@ -293,3 +293,34 @@ def test_signal_cache_is_keyed_on_the_bars_not_only_the_market(tmp_path, monkeyp
     b = dollar.signals(df15, compute_features(df15), spec, data_key="same-sha")
     assert len(b.start) == 0 or b.start.max() < len(df15)
     assert len(a.start) != len(b.start) or not np.array_equal(a.start, b.start)
+
+
+
+def test_both_independent_sides_can_overlap_but_each_side_is_one_at_a_time():
+    import numpy as np
+    from tvie.backtest.engine import run_spec
+    from tvie.hypotheses.spec import HypothesisSpec
+    from tvie.lab.dollar import DollarExit, Exec, oat, simulate_dollar
+    from tvie.lab.instruments import INSTRUMENTS, Costs
+    from tvie.backtest.random_exits import extract_trades
+    from tvie.detectors.core import compute_features
+    rng = np.random.default_rng(13)
+    n = 4000
+    c = 100 + np.cumsum(rng.normal(0, 0.3, n))
+    idx = pd.date_range("2021-01-04", periods=n, freq="15min", tz="UTC")
+    df = pd.DataFrame({"open": np.r_[c[0], c[:-1]], "close": c}, index=idx)
+    df["high"] = df[["open", "close"]].max(axis=1) + rng.uniform(0, .3, n)
+    df["low"] = df[["open", "close"]].min(axis=1) - rng.uniform(0, .3, n)
+    base = {"direction": "both", "anchor": {"event": "sweep", "params": {}}, "entry": {"type": "next_open"}, "horizon_bars": 40}
+    one = HypothesisSpec.model_validate(base)
+    ind = HypothesisSpec.model_validate({**base, "both_mode": "independent"})
+    q = lambda sp: [o for o in run_spec(df, sp).occurrences if o.status == "QUALIFIED"]
+    assert len(q(ind)) > len(q(one))
+    fs = compute_features(df)
+    ex = DollarExit(200, 200, 40)
+    t = simulate_dollar(df, extract_trades(df, fs, ind), INSTRUMENTS["MGC"], ex, Costs(0, 0, 0), one_at_a_time=oat(ind, True))
+    for side in ("long", "short"):
+        s_ = t[t.direction == side].sort_values("entry_time")
+        assert (s_.entry_time.iloc[1:].to_numpy() > s_.exit_time.iloc[:-1].to_numpy()).all()   # one per side
+    t = t.sort_values("entry_time")
+    assert (t.entry_time.iloc[1:].to_numpy() <= t.exit_time.iloc[:-1].to_numpy()).any()           # sides overlap

@@ -63,7 +63,10 @@ class TargetSpec(BaseModel):
 
 class HypothesisSpec(BaseModel):
     spec_version: str = "1"
-    direction: Literal["long", "short", "both"]   # both = buy AND sell (mirror), one position at a time
+    direction: Literal["long", "short", "both"]   # both = buy AND sell (mirror)
+    # "one_position": one trade at a time across both sides; "independent": a buy and a sell may be open together
+    # (each side still one trade at a time)
+    both_mode: Literal["one_position", "independent"] = "one_position"
     anchor: Step
     steps: list[Step] = Field(default_factory=list)
     filters: list[Filter] = Field(default_factory=list)
