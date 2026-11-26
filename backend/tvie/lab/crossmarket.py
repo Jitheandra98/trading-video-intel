@@ -87,7 +87,8 @@ def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | N
     summary = {
         "markets": len(rows), "markets_traded": len(traded), "positive_in_validate": pos_val, "positive_both": both,
         "beat_random_both": beat,
-        # under "no edge anywhere" each market is ~a coin flip in validate: how surprising is this many positives?
+        # under "no edge anywhere" each market is ~a coin flip in validate. Markets share factors (USD, risk),
+        # so this p-value is optimistic — shown as a rough guide only (R1-B7)
         "sign_test_p_validate": float(sps.binomtest(pos_val, len(traded), 0.5, alternative="greater").pvalue) if traded else None,
         "median_dev_r": float(np.median([r["dev"]["avg_r"] for r in traded])) if traded else None,
         "median_val_r": float(np.median([r["val"]["avg_r"] for r in traded])) if traded else None,
@@ -99,14 +100,19 @@ def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | N
                      "placebo_sets": placebo_sets, "summary": summary, "rows": rows,
                      "minutes": round((time.time() - t0) / 60, 1)})
     if record:
-        run = LabRun(kind="cross_market", hypothesis_id=hypothesis_id, rule_label=label, spec_hash=spec_hash(rule0),
-                     spec=rule0.model_dump(), dataset_id=mkts[0].id, instrument="MULTI",
-                     params={"timeframe": timeframe, "exit": result["exit"]}, n_variants=len(rows),
-                     periods_read=["dev", "val"], holdout_opened=False, dev_sharpe=None, summary=summary)
-        db.add(run)
+        # one registry row per market, under that market's instrument -> trials count in each market family (R1-B7)
+        first = None
+        for row in rows:
+            run = LabRun(kind="cross_market", hypothesis_id=hypothesis_id, rule_label=label, spec_hash=spec_hash(rule0),
+                         spec=rule0.model_dump(), dataset_id=row["dataset_id"], instrument=row["instrument"],
+                         params={"timeframe": timeframe, "exit": result["exit"]}, n_variants=1,
+                         periods_read=["dev", "val"], holdout_opened=False, dev_sharpe=None,
+                         summary={"dev": row["dev"], "val": row["val"]})
+            db.add(run)
+            first = first or run
         db.commit()
-        result["run_id"] = run.id
-        (get_settings().path("lab") / f"xmkt_{run.id}.json").write_text(json.dumps(result))
+        result["run_id"] = first.id
+        (get_settings().path("lab") / f"xmkt_{first.id}.json").write_text(json.dumps(result))
     return result
 
 

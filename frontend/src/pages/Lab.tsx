@@ -292,7 +292,7 @@ function AcrossMarkets({ base }: { base: () => Json }) {
       {res && <>
         <p style={{ margin: "6px 0" }}>Made money in the later (validate) years on <b>{res.summary.positive_in_validate} of {res.summary.markets_traded}</b> markets
           — in both periods on <b>{res.summary.positive_both}</b>, and clearly better than random entries on <b>{res.summary.beat_random_both}</b>.
-          {res.summary.sign_test_p_validate != null && <> If the rule had no edge anywhere, a result this good or better would happen {(res.summary.sign_test_p_validate * 100).toFixed(0)}% of the time.</>}</p>
+          {res.summary.sign_test_p_validate != null && <> If the rule had no edge anywhere, a result this good or better would happen about {(res.summary.sign_test_p_validate * 100).toFixed(0)}% of the time (a rough guide: markets such as the USD pairs move together, so the real chance is higher).</>}</p>
         <div className="table-wrap"><table>
           <thead><tr><th>Market</th><th className="num">develop: trades · avg</th><th className="num">validate: trades · avg</th><th className="num">avg $ / trade (develop)</th><th>Result</th></tr></thead>
           <tbody>{res.rows.map((x: Json) => <tr key={x.symbol}>

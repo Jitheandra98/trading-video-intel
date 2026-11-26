@@ -162,7 +162,13 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
             return pd.DataFrame(columns=COLS)
     e0 = np.searchsorted(X.ns, tr.t_entry, side="left")      # first execution bar of the entry bar
     e0 = np.minimum(e0, n - 1)
-    blind = np.where(tr.limit, ratio, 0)                      # limit fills: no target credit inside the fill bar
+    if ratio > 1 and tr.limit.any():                          # locate the execution bar where the limit filled (R1-B5)
+        li = np.flatnonzero(tr.limit)
+        idxr = np.minimum(e0[li, None] + np.arange(ratio)[None, :], n - 1)
+        long_ = (tr.d[li] == 1)[:, None]
+        hit = np.where(long_, X.l[idxr] <= tr.ep[li, None], X.h[idxr] >= tr.ep[li, None])
+        e0[li] = e0[li] + np.where(hit.any(1), hit.argmax(1), 0)
+    blind = np.where(tr.limit, 1, 0)                          # no target credit inside the fill bar itself
     T = len(tr)
     out = {k: np.empty(T) for k in ("gross", "mae", "mfe")}
     off = np.empty(T, dtype=np.int64)
