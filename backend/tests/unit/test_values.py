@@ -85,7 +85,8 @@ def test_stated_values_reach_the_compiled_rule():
     spec = r.faithful
     assert spec.target.r == 3.0
     tw = [f for f in spec.filters if f.feature == "time_window"]
-    assert tw and tw[0].params["start"] == "10:00" and tw[0].params["end"] == "11:00"
+    w = tw[0].params["windows"][0]
+    assert w["start"] == "10:00" and w["end"] == "11:00"
     assert not any("2R" in a for a in r.assumptions)
 
 
@@ -104,3 +105,26 @@ def test_a_long_or_short_trade_keeps_its_direction():
     m = extract_mentions("Once price retraces to the order block, take a short entry with the stop above the zone.")
     assert any(x.concept_key == "SHORT" for x in m)
     assert not any(x.concept_key == "LONG" for x in extract_mentions("this can take a long time to form"))
+
+
+def test_round2_extractor_misreads():
+    v = extract_values("Place the stop loss 10 to 20 pips below the last swing low.")
+    assert v["stops"][0]["min"] == 10 and v["stops"][0]["max"] == 20
+    m = extract_values("Move the stop to break even at 1R.")
+    assert not m["stops"] and m["management"][0]["action"] == "breakeven"
+    r = extract_values("I risk 10 points to make 30.")
+    assert r["stops"][0]["value"] == 10 and r["risk_reward"][0]["ratio"] == 3
+    t = extract_values("Trade the 9:30 to 10 window on the 1 minute chart with a 15 minute bias.")
+    roles = {x["tf"]: x["role"] for x in t["timeframes"]}
+    assert roles.get("15m") == "bias" and roles.get("1m") != "bias"
+    z = extract_values("enter in the OTE zone between 62% to 79% of the leg")
+    assert z["levels_pct"][0]["min"] == 62 and z["levels_pct"][0]["max"] == 79
+
+
+def test_two_windows_become_one_filter():
+    from tvie.hypotheses.generator import operationalize_full
+
+    v = extract_values("The sweep should happen in London (3 to 6 am) or New York (8:30 to 11:30 am).")
+    spec = operationalize_full(_setup(["DISPLACEMENT"], v)).faithful
+    tw = [f for f in spec.filters if f.feature == "time_window"][0]
+    assert len(tw.params["windows"]) == 2

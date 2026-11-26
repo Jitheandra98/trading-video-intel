@@ -86,6 +86,11 @@ _RX = {
     "target_after": re.compile(rf"\b{_TARGET_WORDS}\b[^.;]{{0,30}}?(?:\$\s?{_NUM}|{_NUM}\s*{_UNIT_RX})", re.I),
     "target_before": re.compile(rf"(?:\$\s?{_NUM}|{_NUM}\s*{_UNIT_RX})\s*(?:-\s*)?(?:target|take\s*profit|tp|profit)\b", re.I),
     "rr_colon": re.compile(rf"\b{_NUM}\s*:\s*{_NUM}\b"),
+    "stop_range": re.compile(rf"\b{_STOP_WORDS}\b[^.;]{{0,30}}?{_NUM}\s*(?:to|-|–)\s*{_NUM}\s*{_UNIT_RX}", re.I),
+    "target_range": re.compile(rf"\b{_TARGET_WORDS}\b[^.;]{{0,30}}?{_NUM}\s*(?:to|-|–)\s*{_NUM}\s*{_UNIT_RX}", re.I),
+    "pct_range": re.compile(rf"\b{_NUM}\s*%?\s*(?:to|-|–|and)\s*{_NUM}\s*(?:%|percent)", re.I),
+    "mgmt_phrase": re.compile(r"\b(?:move|moving|put)\s+(?:my|the|your)?\s*stop\s+(?:loss\s+)?to\s+break\s*-?\s*even[^.;]{0,25}|"
+                              r"\bbreak\s*-?\s*even\s+(?:at|after|once)\s+[^.;]{0,20}", re.I),
     "rr_words": re.compile(rf"\b(?:risk[\s-]*(?:to|vs\.?|-)?[\s-]*reward|r\s*:\s*r|rr|r/r|risk\s+reward)\b[^.;]{{0,25}}?{_NUM}\s*(?:to|:|/|-)\s*{_NUM}", re.I),
     "rr_risk_make": re.compile(rf"\brisk(?:ing)?\s+{_NUM}\s*(?:{_UNIT_RX})?\s+to\s+(?:make|gain|get|earn)\s+{_NUM}", re.I),
     "r_multiple": re.compile(rf"\b{_NUM}\s*(?:r|rr|r\s*multiple|times\s+(?:my|the|your)\s+risk)\b(?!\s*:)", re.I),
@@ -151,6 +156,21 @@ def extract_values(sentence: str) -> dict[str, Any]:
     def free(m: re.Match) -> bool:
         return not any(a < m.end() and m.start() < b for a, b in seen_spans)
 
+    for m in _RX["mgmt_phrase"].finditer(t):        # management first: "stop to break even at 1R" is not a stop size
+        trig = re.search(rf"{_NUM}\s*({_UNIT_RX})", m.group(0), re.I)
+        out["management"].append({"action": "breakeven", "text": m.group(0).strip(),
+                                  "trigger": {"value": float(trig.group(1)), "unit": _unit(trig.group(2))} if trig else None})
+        seen_spans.append(m.span())
+    for key, kind in (("stop_range", "stops"), ("target_range", "targets")):
+        for m in _RX[key].finditer(t):
+            if not free(m):
+                continue
+            lo, hi, u = float(m.group(1)), float(m.group(2)), _unit(m.group(3))
+            if u == "percent":
+                continue
+            out[kind].append({"value": hi, "min": lo, "max": hi, "unit": u or "unspecified", "text": m.group(0).strip(),
+                              "range": True})
+            seen_spans.append(m.span())
     for key in ("rr_words", "rr_risk_make", "rr_colon"):
         for m in _RX[key].finditer(t):
             if not free(m):
@@ -167,6 +187,10 @@ def extract_values(sentence: str) -> dict[str, Any]:
             if a <= 0 or b <= 0 or max(a, b) > 50:
                 continue
             out["risk_reward"].append({"risk": a, "reward": b, "ratio": round(b / a, 3), "text": m.group(0).strip()})
+            if key == "rr_risk_make":                     # "risk 10 points to make 30" also states the stop size
+                u = next((g for g in m.groups()[1:-1] if g and not re.fullmatch(r"\d+(?:\.\d+)?", g)), None)
+                out["stops"].append({"value": a, "unit": _unit(u) or "unspecified", "text": m.group(0).strip()})
+                out["targets"].append({"value": b, "unit": _unit(u) or "unspecified", "text": m.group(0).strip()})
             seen_spans.append(m.span())
     for key, kind in (("stop_after", "stops"), ("stop_before", "stops"), ("target_after", "targets"), ("target_before", "targets")):
         for m in _RX[key].finditer(t):
@@ -183,6 +207,13 @@ def extract_values(sentence: str) -> dict[str, Any]:
     for m in _RX["r_multiple"].finditer(t):
         if free(m) and 0 < float(m.group(1)) <= 20:
             out["r_multiples"].append({"value": float(m.group(1)), "text": m.group(0).strip()})
+            seen_spans.append(m.span())
+    for m in _RX["pct_range"].finditer(t):           # "62% to 79%" is a zone, not one level
+        if not free(m):
+            continue
+        a, b = float(m.group(1)), float(m.group(2))
+        if 0 < a < b <= 100:
+            out["levels_pct"].append({"value": a, "min": a, "max": b, "text": m.group(0).strip(), "context": "zone", "range": True})
             seen_spans.append(m.span())
     for m in _RX["percent"].finditer(t):
         if not free(m):
@@ -260,7 +291,22 @@ def extract_values(sentence: str) -> dict[str, Any]:
                         [(abs(m.start() - centre), "entry") for m in _ROLE_ENTRY.finditer(win)]
                 role = min(cands)[1] if cands else None
         out["timeframes"].append({"tf": tf, "role": role, "text": surface})
+    tfs = out["timeframes"]
+    biased = [x for x in tfs if x["role"] == "bias"]
+    if len(tfs) > 1 and len(biased) > 1:
+        low = raw.lower()
+        cues = [m.start() for m in _ROLE_BIAS.finditer(raw)]
+        def dist(x):
+            i = low.find(x["text"].lower())
+            return min((abs(c - i) for c in cues), default=10**9)
+        keep = min(biased, key=dist)
+        for x in biased:
+            if x is not keep:
+                x["role"] = "entry" if re.search(r"\bchart\b|\benter|\bentry|\bexecut", raw, re.I) else None
+    have = {x["action"] for x in out["management"]}
     for action, rx in _MGMT:
+        if action in have:
+            continue
         for m in rx.finditer(raw):
             out["management"].append({"action": action, "text": m.group(0)})
     out["n_values"] = sum(len(v) for k, v in out.items() if isinstance(v, list))

@@ -123,8 +123,13 @@ def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) 
             val = fs.htf(df, mult, f.params.get("ema", 50))[i]
         elif f.feature == "time_window":
             m = int(fs.zone("et_minutes", df)[i])
-            a, b = _hm(f.params["start"]), _hm(f.params["end"])
-            val = (a <= m < b) if a <= b else (m >= a or m < b)
+            ws = f.params.get("windows") or [f.params]
+            val = False
+            for w in ws:
+                a, b = _hm(w["start"]), _hm(w["end"])
+                if (a <= m < b) if a <= b else (m >= a or m < b):
+                    val = True
+                    break
             if not val:
                 return False
             continue

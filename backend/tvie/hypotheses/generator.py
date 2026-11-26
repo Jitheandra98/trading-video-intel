@@ -189,14 +189,13 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         sessions = ["london", "ny_am"]
         assumptions.append("killzone without a named session read as London or NY AM")
     windows = [t for t in vals.get("times", []) if t.get("start") and t.get("end")]
-    if windows:          # a stated clock window is more precise than a whole session (R1-A2)
-        w = windows[0]
-        filters.append(Filter(feature="time_window", op="eq", value=True,
-                              params={"start": w["start"], "end": w["end"], "tz": w.get("tz") or "NY"}))
-        assumptions.append(f"time window {w['start']}–{w['end']} {'New York time' if (w.get('tz') or 'NY') == 'NY' else w.get('tz')} "
-                           f"from \"{w['text']}\"" + ("" if w.get("tz") else " (time zone not stated: New York assumed)"))
+    if windows:          # stated clock windows (several = any of them) beat a whole-session guess (R1-A2, R2-6)
+        ws = [{"start": w["start"], "end": w["end"], "tz": w.get("tz") or "NY"} for w in windows]
+        filters.append(Filter(feature="time_window", op="eq", value=True, params={"windows": ws}))
+        assumptions.append("time window(s) " + ", ".join(f"{w['start']}–{w['end']}" for w in ws) + " New York time, from \""
+                           + "; ".join(w["text"] for w in windows) + "\""
+                           + ("" if all(w.get("tz") for w in windows) else " (time zone not stated: New York assumed)"))
         sessions = []
-        unused += [f"time window {t['start']}–{t['end']}" for t in windows[1:]]
     if sessions:
         filters.append(Filter(feature="session", op="in", value=sessions))
     for i in ctx:
@@ -250,9 +249,11 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
 
     pcts = [x["value"] for x in vals.get("levels_pct", [])]
     if faithful_entry.type in ("ote", "leg_retrace") and pcts:
+        z = vals["levels_pct"][0]
         lv = round(pcts[0] / 100.0, 4)
         faithful_entry = approx_entry = faithful_entry.model_copy(update={"level": lv})
-        assumptions.append(f"entry level {pcts[0]:g}% stated by the source")
+        assumptions.append(f"entry level {pcts[0]:g}% stated by the source"
+                           + (f" (zone {z['min']:g}–{z['max']:g}%: entry at its first edge)" if z.get("range") else ""))
     elif pcts:
         unused += [f"{p:g}% level" for p in pcts]
 
