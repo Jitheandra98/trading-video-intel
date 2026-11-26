@@ -1,0 +1,7 @@
+[
+ {"file": "1_ny_open_sweeps_asia_low_buy.json", "title": "Your rule 1: NY open (7:00-8:30) sweeps the Asia low, strong candle, BUY", "from": "your description, 2026-11-25", "not_modelled": ""},
+ {"file": "2_ny_open_sweeps_asia_high_sell.json", "title": "Your rule 2: NY open (7:00-8:30) sweeps the Asia high, strong candle, SELL", "from": "your description, 2026-11-25", "not_modelled": ""},
+ {"file": "3_asia_fvg_retested_buy.json", "title": "Your rule 3: Asia bullish FVG retested, BUY", "from": "your description, 2026-11-25", "not_modelled": "the retest is not forced to happen in New York"},
+ {"file": "4_asia_ob_retested_buy.json", "title": "Your rule 4: Asia bullish order block retested, BUY", "from": "your description, 2026-11-25", "not_modelled": "the retest is not forced to happen in New York"},
+ {"file": "5_ny_breaker_buy.json", "title": "Your rule 5: NY morning breaker block retest, BUY", "from": "your description, 2026-11-25", "not_modelled": "the broken order block is not required to come from Asia"}
+]
