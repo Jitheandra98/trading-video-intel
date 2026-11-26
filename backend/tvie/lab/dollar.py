@@ -29,7 +29,7 @@ from tvie.detectors.zones import ZONE_VERSION
 from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.instruments import Costs, Instrument
 
-SIGNALS_VERSION = "7"           # 2: exit-independent extraction
+SIGNALS_VERSION = "8"           # 2: exit-independent extraction
 PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 GB machine
 
 
@@ -75,6 +75,10 @@ _FIELDS = ("start", "ep", "d", "atr", "limit", "t_entry", "t_end", "own_net_r", 
 def signals(df: pd.DataFrame, fs: FeatureSet, spec: HypothesisSpec, data_key: str | None = None) -> Trades:
     path = None
     if data_key:
+        # every timeframe of a lake market shares one sha256 -> key the cache on the exact bars too (bug 2026-11-26:
+        # 5m signals were reused on 15m data -> IndexError, or silently wrong trades when the indices happened to fit)
+        if len(df):
+            data_key = f"{data_key}:{len(df)}:{df.index[0].value}:{df.index[-1].value}"
         path = get_settings().path("cache", "signals") / f"{signal_key(spec, data_key)}.npz"
         if path.exists():
             z = np.load(path)

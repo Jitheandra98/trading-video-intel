@@ -272,3 +272,24 @@ def test_both_directions_merge_one_position_at_a_time():
     assert len(B) <= len(L) + len(S) and len(B) > max(len(L), len(S))
     B.sort(key=lambda o: o.entry_bar)
     assert all(b.entry_bar > a.exit_bar for a, b in zip(B, B[1:]))          # never two positions at once
+
+
+def test_signal_cache_is_keyed_on_the_bars_not_only_the_market(tmp_path, monkeypatch):
+    """Bug 2026-11-26: every lake timeframe shares one sha256, so 5m signals were reused on 15m data."""
+    import numpy as np
+    from tvie.detectors.core import compute_features
+    from tvie.hypotheses.spec import HypothesisSpec
+    from tvie.lab import dollar
+    rng = np.random.default_rng(2)
+    n = 4000
+    c = 100 + np.cumsum(rng.normal(0, 0.3, n))
+    idx = pd.date_range("2021-01-04", periods=n, freq="5min", tz="UTC")
+    df5 = pd.DataFrame({"open": np.r_[c[0], c[:-1]], "close": c}, index=idx)
+    df5["high"] = df5[["open", "close"]].max(axis=1) + 0.1
+    df5["low"] = df5[["open", "close"]].min(axis=1) - 0.1
+    df15 = df5.resample("15min").agg({"open": "first", "high": "max", "low": "min", "close": "last"}).dropna()
+    spec = HypothesisSpec.model_validate({"direction": "long", "anchor": {"event": "sweep", "params": {"side": "SELL_SIDE"}}})
+    a = dollar.signals(df5, compute_features(df5), spec, data_key="same-sha")
+    b = dollar.signals(df15, compute_features(df15), spec, data_key="same-sha")
+    assert len(b.start) == 0 or b.start.max() < len(df15)
+    assert len(a.start) != len(b.start) or not np.array_equal(a.start, b.start)
