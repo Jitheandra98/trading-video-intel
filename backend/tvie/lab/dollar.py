@@ -107,12 +107,31 @@ class Exec:
     c: np.ndarray
     day: np.ndarray
     bar_ns: int
+    holes: np.ndarray | None = None      # cumulative count of data holes up to each bar (audit R2-9)
 
     @classmethod
     def from_df(cls, df: pd.DataFrame) -> "Exec":
         ns = df.index.as_unit("ns").asi8
         step = int(np.median(np.diff(ns[: 5000]))) if len(ns) > 1 else 60_000_000_000
-        return cls(ns, *(df[k].to_numpy(float) for k in ("open", "high", "low", "close")), trading_day_ids(df), step)
+        x = cls(ns, *(df[k].to_numpy(float) for k in ("open", "high", "low", "close")), trading_day_ids(df), step)
+        x.holes = data_holes(df, step)
+        return x
+
+
+def data_holes(df: pd.DataFrame, step: int) -> np.ndarray:
+    """Cumulative count of MISSING-DATA gaps: a jump of more than max(5 min, 3 bars) and under 3 hours that does not
+    contain the scheduled 17:00–18:00 New York break. Weekends and holidays (longer) are not holes."""
+    ns = df.index.as_unit("ns").asi8
+    if len(ns) < 2:
+        return np.zeros(len(ns), dtype=np.int64)
+    gap = np.diff(ns)
+    lo = max(5 * 60_000_000_000, 3 * step)
+    et = df.index.tz_convert("America/New_York")
+    mins = (et.hour * 60 + et.minute).to_numpy()
+    a, b = mins[:-1], mins[1:]
+    spans_break = (a <= 17 * 60) & ((b >= 18 * 60) | (b < a))      # gap covers 17:00 -> 18:00 (or wraps)
+    hole = (gap > lo) & (gap < 3 * 3600 * 1_000_000_000) & ~spans_break
+    return np.r_[0, np.cumsum(hole)]
 
 
 @lru_cache(maxsize=2)
@@ -213,6 +232,10 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
     net = gross_usd - cost
     exit_x = np.minimum(e0 + off, n - 1)
 
+    if X.holes is not None:                                   # paths across missing data are not real fills (R2-9)
+        crossed = X.holes[exit_x] - X.holes[e0] > 0
+    else:
+        crossed = np.zeros(T, dtype=bool)
     # time-ordered selection: one position at a time, daily limits on CLOSED trades only (by exit day)
     order = np.lexsort((np.arange(T), e0))
     take = np.zeros(T, dtype=bool)
@@ -221,7 +244,10 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
     last_exit = -1
     e0l, exl, netl, dayx = e0.tolist(), exit_x.tolist(), net.tolist(), X.day[exit_x].tolist()
     day_entry = X.day[e0].tolist()
+    crossl = crossed.tolist()
     for i in order.tolist():
+        if crossl[i]:
+            continue
         s = e0l[i]
         while pending and pending[0][0] < s:
             _, dday, pnl = heapq.heappop(pending)
@@ -237,7 +263,7 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         last_exit = max(last_exit, exl[i])
         heapq.heappush(pending, (exl[i], dayx[i], netl[i]))
     sel = order[take[order]]
-    return pd.DataFrame({
+    out_df = pd.DataFrame({
         "entry_time": pd.to_datetime(X.ns[e0[sel]], utc=True), "exit_time": pd.to_datetime(X.ns[exit_x[sel]], utc=True),
         "direction": np.where(tr.d[sel] == 1, "long", "short"), "entry": tr.ep[sel],
         "outcome": np.where(code[sel] == -1, "stop", np.where(code[sel] == 1, "target", "time")),
@@ -246,3 +272,5 @@ def simulate_dollar(df: pd.DataFrame, tr: Trades, inst: Instrument, ex: DollarEx
         "day": X.day[exit_x[sel]], "entry_day": X.day[e0[sel]], "start": tr.start[sel], "exit_bar": exit_x[sel],
         "sig": orig[sel], "ambiguous": amb[sel], "gap_fill": gapf[sel],
         "stop_usd": S_all[sel] * upp[sel] * k, "r": net[sel] / (S_all[sel] * upp[sel] * k)})
+    out_df.attrs["skipped_data_holes"] = int(crossed.sum())
+    return out_df

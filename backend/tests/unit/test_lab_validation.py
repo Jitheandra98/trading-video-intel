@@ -183,3 +183,13 @@ def test_stated_exit_conversion_and_fx_dollars():
     assert abs(stated_to_usd(20, "pips", INSTRUMENTS["EURUSD"])[0] - 200) < 1e-9          # 20 pips × $10
     # USD/JPY: a 0.10 move on 100,000 units at 150 = $66.67
     assert abs(float(INSTRUMENTS["USDJPY"].usd_per_point_at(150.0)) * 0.10 - 66.6667) < 1e-3
+
+
+def test_trades_across_missing_data_are_skipped():
+    from tvie.lab.dollar import Exec
+    rows = [(100, 100.2, 99.9, 100.1)] * 6
+    idx = pd.DatetimeIndex(["2020-03-02 14:00", "2020-03-02 14:15", "2020-03-02 14:30",
+                            "2020-03-02 16:00", "2020-03-02 16:15", "2020-03-02 16:30"], tz="UTC")   # 1.5 h hole
+    df = pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx)
+    t = simulate_dollar(df, _tr([1], [100.0], [1], [False], df), MGC, DollarExit(50, 50, 4), Costs(0, 0, 0))
+    assert len(t) == 0 and t.attrs["skipped_data_holes"] == 1
