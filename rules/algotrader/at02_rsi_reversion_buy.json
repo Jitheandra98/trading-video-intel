@@ -1,0 +1,24 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "rsi_reversion"
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 2.0
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.0
+  },
+  "horizon_bars": 32
+}

@@ -1,0 +1,24 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "bb_squeeze_fire"
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 2.0
+  },
+  "horizon_bars": 32
+}

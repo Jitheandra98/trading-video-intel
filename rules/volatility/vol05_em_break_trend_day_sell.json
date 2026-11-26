@@ -1,0 +1,28 @@
+{
+  "direction": "short",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "em_break",
+      "start": "08:20",
+      "minutes": 60,
+      "end": "13:30",
+      "k": 0.8
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 2.0
+  },
+  "horizon_bars": 20
+}

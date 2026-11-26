@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.1.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.2.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -87,6 +87,9 @@ def _events_for(fs: FeatureSet, step: Step, df: pd.DataFrame | None = None) -> l
             "choch": lambda: [e for e in fs.structure if e.kind == "choch"]}
     if step.event in base:
         return base[step.event]()
+    if step.event == "signal":               # volatility / Algo Trader / clock signals (tvie.detectors.signals)
+        from tvie.detectors import signals
+        return signals.events(fs, df, step.params)
     return fs.zone(step.event, df)
 
 
@@ -135,6 +138,28 @@ def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) 
             continue
         elif f.feature == "weekday":
             val = int(fs.weekday[i])
+        elif f.feature == "atr_ratio":        # volatility regime: value [lo, hi] of ATR(fast)/ATR(slow)
+            from tvie.detectors import signals
+            x = signals.atr_ratio(fs, df, f.params.get("fast", 14), f.params.get("slow", 100))[i]
+            lo, hi = (f.value if isinstance(f.value, (list, tuple)) else (None, f.value))
+            if not np.isfinite(x) or (lo is not None and x < lo) or (hi is not None and x > hi):
+                return False
+            continue
+        elif f.feature == "calendar":         # "turn_of_month" (last trading day .. 3rd) or params {"tdom": [a, b]}
+            from tvie.detectors import signals
+            cal = signals.calendar(fs, df)
+            t, te = cal["tdom"][i], cal["tdom_end"][i]
+            if f.value == "turn_of_month":
+                ok = te >= f.params.get("before", -1) or t <= f.params.get("after", 3)
+            elif "tdom_end" in f.params:      # counted from the month's end: -1 = last trading day
+                a, b = f.params["tdom_end"]
+                ok = a <= te <= b
+            else:
+                a, b = f.params.get("tdom", [1, 31])
+                ok = a <= t <= b
+            if not ok:
+                return False
+            continue
         elif f.feature == "range_regime":
             val = bool(fs.zone("range_regime", df)[i])
         else:

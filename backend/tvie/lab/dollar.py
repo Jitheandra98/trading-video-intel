@@ -29,7 +29,7 @@ from tvie.detectors.zones import ZONE_VERSION
 from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.instruments import Costs, Instrument
 
-SIGNALS_VERSION = "3"           # 2: exit-independent extraction
+SIGNALS_VERSION = "4"           # 2: exit-independent extraction
 PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 GB machine
 
 

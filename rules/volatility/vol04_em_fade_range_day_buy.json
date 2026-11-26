@@ -1,0 +1,29 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "em_fade",
+      "start": "08:20",
+      "minutes": 60,
+      "end": "12:00",
+      "k": 1.0,
+      "narrow": 0.5
+    }
+  },
+  "entry": {
+    "type": "close"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 2.0
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.0
+  },
+  "horizon_bars": 20
+}

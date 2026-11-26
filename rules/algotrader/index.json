@@ -1,0 +1,50 @@
+[
+ {
+  "file": "at01_bb_squeeze_fire_buy.json",
+  "title": "Algo Trader: Bollinger-in-Keltner squeeze fires \u2014 BUY",
+  "from": "algotrader/strategies/bollinger_squeeze.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at01_bb_squeeze_fire_sell.json",
+  "title": "Algo Trader: Bollinger-in-Keltner squeeze fires \u2014 SELL",
+  "from": "algotrader/strategies/bollinger_squeeze.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at02_rsi_reversion_buy.json",
+  "title": "Algo Trader: RSI(14) < 30 above SMA200 (mirror > 70 below) \u2014 BUY",
+  "from": "algotrader/strategies/rsi_mean_reversion.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at02_rsi_reversion_sell.json",
+  "title": "Algo Trader: RSI(14) < 30 above SMA200 (mirror > 70 below) \u2014 SELL",
+  "from": "algotrader/strategies/rsi_mean_reversion.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at03_sma_cross_buy.json",
+  "title": "Algo Trader: SMA 20/50 crossover \u2014 BUY",
+  "from": "algotrader/strategies/sma_crossover.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at03_sma_cross_sell.json",
+  "title": "Algo Trader: SMA 20/50 crossover \u2014 SELL",
+  "from": "algotrader/strategies/sma_crossover.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at04_td9_reversal_buy.json",
+  "title": "Algo Trader: TD Sequential setup 9 reversal \u2014 BUY",
+  "from": "algotrader/strategies/td_sequential_reversal.py",
+  "not_modelled": ""
+ },
+ {
+  "file": "at04_td9_reversal_sell.json",
+  "title": "Algo Trader: TD Sequential setup 9 reversal \u2014 SELL",
+  "from": "algotrader/strategies/td_sequential_reversal.py",
+  "not_modelled": ""
+ }
+]

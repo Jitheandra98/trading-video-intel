@@ -1,0 +1,41 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [
+    {
+      "feature": "time_window",
+      "op": "eq",
+      "value": true,
+      "params": {
+        "windows": [
+          {
+            "start": "19:00",
+            "end": "02:00",
+            "tz": "NY"
+          }
+        ]
+      }
+    }
+  ],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "jump",
+      "k": 4.0,
+      "fade": true
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.0
+  },
+  "horizon_bars": 12
+}

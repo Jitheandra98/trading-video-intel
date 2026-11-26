@@ -1,0 +1,36 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    }
+  ],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "vol_squeeze_break",
+      "ratio": 0.6,
+      "range": 20
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 2.0
+  },
+  "horizon_bars": 16
+}

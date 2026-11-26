@@ -19,7 +19,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 Primitive = Literal["sweep", "displacement", "fvg_created", "bos", "choch", "ob_created", "breaker_created",
-                    "ifvg_created", "cisd", "rejection", "breakaway_gap", "suspension_block"]
+                    "ifvg_created", "cisd", "rejection", "breakaway_gap", "suspension_block", "signal"]
 ZONE_EVENTS = ("fvg_created", "ob_created", "breaker_created", "ifvg_created", "rejection", "breakaway_gap",
                "suspension_block")
 
@@ -32,7 +32,7 @@ class Step(BaseModel):
 
 
 class Filter(BaseModel):
-    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window"]
+    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window", "atr_ratio", "calendar"]
     op: Literal["eq", "in", "neq"] = "eq"
     value: Any
     params: dict[str, Any] = Field(default_factory=dict)  # e.g. htf_trend: {"tf_mult": 12, "ema": 50}

@@ -1,0 +1,44 @@
+[
+ {
+  "file": "in01_opening_range_breakout_buy.json",
+  "title": "Opening-range breakout, first 30 min after 09:30 (Zarattini et al.) \u2014 BUY",
+  "from": "first close outside the 09:30\u201310:00 range, exit by close",
+  "not_modelled": ""
+ },
+ {
+  "file": "in01_opening_range_breakout_sell.json",
+  "title": "Opening-range breakout, first 30 min after 09:30 (Zarattini et al.) \u2014 SELL",
+  "from": "first close outside the 09:30\u201310:00 range, exit by close",
+  "not_modelled": ""
+ },
+ {
+  "file": "in02_gold_comex_orb_buy.json",
+  "title": "Gold COMEX-open range breakout (08:20 + 30 min) \u2014 BUY",
+  "from": "first close outside 08:20\u201308:50 range",
+  "not_modelled": ""
+ },
+ {
+  "file": "in02_gold_comex_orb_sell.json",
+  "title": "Gold COMEX-open range breakout (08:20 + 30 min) \u2014 SELL",
+  "from": "first close outside 08:20\u201308:50 range",
+  "not_modelled": ""
+ },
+ {
+  "file": "in03_intraday_momentum_buy.json",
+  "title": "Intraday momentum: prior close\u219210:00 return sets the last-half-hour trade (Gao et al. 2018) \u2014 BUY",
+  "from": "enter 15:30, exit 16:00",
+  "not_modelled": ""
+ },
+ {
+  "file": "in03_intraday_momentum_sell.json",
+  "title": "Intraday momentum: prior close\u219210:00 return sets the last-half-hour trade (Gao et al. 2018) \u2014 SELL",
+  "from": "enter 15:30, exit 16:00",
+  "not_modelled": ""
+ },
+ {
+  "file": "in04_turn_of_month_buy.json",
+  "title": "Turn of the month: buy the close 2 days before month-end, hold 4 trading days (Lakonishok & Smidt) \u2014 BUY",
+  "from": "use DAILY data (SPY/QQQ/IWM/GLD)",
+  "not_modelled": ""
+ }
+]

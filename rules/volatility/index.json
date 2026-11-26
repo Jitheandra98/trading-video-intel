@@ -1,0 +1,74 @@
+[
+ {
+  "file": "vol01_squeeze_breakout_trend_buy.json",
+  "title": "Squeeze \u2192 breakout with the 1h trend (vol rule 1) \u2014 BUY",
+  "from": "ATR(14) < 0.6\u00d7ATR(100) in last 5 bars, close breaks 20-bar range",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol01_squeeze_breakout_trend_sell.json",
+  "title": "Squeeze \u2192 breakout with the 1h trend (vol rule 1) \u2014 SELL",
+  "from": "ATR(14) < 0.6\u00d7ATR(100) in last 5 bars, close breaks 20-bar range",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol02_jump_follow_ny_buy.json",
+  "title": "Jump follow 08:20\u201310:30 NY (vol rule 2) \u2014 BUY",
+  "from": "|return| \u2265 4 \u00d7 robust local vol (Lee\u2013Mykland), follow it",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol02_jump_follow_ny_sell.json",
+  "title": "Jump follow 08:20\u201310:30 NY (vol rule 2) \u2014 SELL",
+  "from": "|return| \u2265 4 \u00d7 robust local vol (Lee\u2013Mykland), follow it",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol03_jump_fade_asia_buy.json",
+  "title": "Jump fade in quiet Asia hours (vol rule 3) \u2014 BUY",
+  "from": "|J| \u2265 4 between 19:00\u201302:00 NY, fade it",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol03_jump_fade_asia_sell.json",
+  "title": "Jump fade in quiet Asia hours (vol rule 3) \u2014 SELL",
+  "from": "|J| \u2265 4 between 19:00\u201302:00 NY, fade it",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol04_em_fade_range_day_buy.json",
+  "title": "Expected-move fade on a range day (vol rule 4) \u2014 BUY",
+  "from": "first hour < 0.5 EM (EWMA/GARCH daily forecast), fade open \u00b1 1 EM",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol04_em_fade_range_day_sell.json",
+  "title": "Expected-move fade on a range day (vol rule 4) \u2014 SELL",
+  "from": "first hour < 0.5 EM (EWMA/GARCH daily forecast), fade open \u00b1 1 EM",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol05_em_break_trend_day_buy.json",
+  "title": "Expected-move breakout on a trend day (vol rule 5) \u2014 BUY",
+  "from": "first hour \u2265 0.8 EM, trade the first break of the first-hour range",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol05_em_break_trend_day_sell.json",
+  "title": "Expected-move breakout on a trend day (vol rule 5) \u2014 SELL",
+  "from": "first hour \u2265 0.8 EM, trade the first break of the first-hour range",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol06_donchian_trend_buy.json",
+  "title": "Volatility-sized trend breakout (vol rule 6, turtle style) \u2014 BUY",
+  "from": "close beyond 55-bar high/low, ATR stop (daily/4h use)",
+  "not_modelled": ""
+ },
+ {
+  "file": "vol06_donchian_trend_sell.json",
+  "title": "Volatility-sized trend breakout (vol rule 6, turtle style) \u2014 SELL",
+  "from": "close beyond 55-bar high/low, ATR stop (daily/4h use)",
+  "not_modelled": ""
+ }
+]

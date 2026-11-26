@@ -228,3 +228,24 @@ def test_confluence_confirm_is_causal_and_filters():
     assert len(got) < len(plain) and all(o.anchor_bar in done for o in got)   # never confirmed by a later completion
     with pytest.raises(ValueError):
         run_spec(df, HypothesisSpec.model_validate({**base, "confirm": [{"spec": {**base, "direction": "short"}}]}))
+
+
+def test_new_signals_are_causal():
+    """Every signal kind gives the same events on bars [0, k) whether or not later bars exist (no look-ahead)."""
+    import numpy as np
+    from tvie.detectors.signals import KINDS, compute
+    rng = np.random.default_rng(5)
+    n = 4000
+    c = 100 + np.cumsum(rng.normal(0, 0.3, n)); c[1500] += 6                     # one real jump
+    idx = pd.date_range("2021-03-01 13:00", periods=n, freq="5min", tz="UTC")
+    df = pd.DataFrame({"open": np.r_[c[0], c[:-1]], "close": c}, index=idx)
+    df["high"] = df[["open", "close"]].max(axis=1) + rng.uniform(0, .2, n)
+    df["low"] = df[["open", "close"]].min(axis=1) - rng.uniform(0, .2, n)
+    params = {"clock": {"at": "15:30", "momentum": {"start": "16:00", "end": "10:00"}}, "em_fade": {"start": "08:20", "k": 0.3, "narrow": 5.0},
+              "em_break": {"start": "08:20", "k": 0.01}, "opening_range_break": {"start": "09:30"}}
+    k = 2500
+    for kind in KINDS:
+        full = {(e.bar, e.direction) for e in compute(kind, params.get(kind, {}), df) if e.bar < k - 1}
+        part = {(e.bar, e.direction) for e in compute(kind, params.get(kind, {}), df.iloc[:k]) if e.bar < k - 1}
+        assert full == part, kind
+    assert any(e.bar == 1500 and e.direction == "bullish" for e in compute("jump", {"k": 4}, df))

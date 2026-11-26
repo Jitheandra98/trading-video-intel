@@ -27,7 +27,7 @@ def _saved_rules() -> list[dict[str, Any]]:
     import json
 
     result: list[dict[str, Any]] = []
-    for family in ("confluence", "qf", "station", "owner"):
+    for family in ("confluence", "volatility", "institutional", "algotrader", "qf", "station", "owner"):
         directory = PROJECT_ROOT / "rules" / family
         manifest = directory / "index.json"
         if not manifest.exists():
