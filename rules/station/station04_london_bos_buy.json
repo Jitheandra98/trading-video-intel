@@ -1,0 +1,42 @@
+{
+  "direction": "long",
+  "anchor": {
+    "event": "bos",
+    "params": {
+      "direction": "bullish"
+    }
+  },
+  "steps": [
+    {
+      "event": "fvg_created",
+      "params": {
+        "direction": "bullish"
+      },
+      "within_bars": 3
+    }
+  ],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    },
+    {
+      "feature": "session",
+      "op": "in",
+      "value": [
+        "london"
+      ]
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 24
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

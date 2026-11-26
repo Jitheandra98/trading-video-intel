@@ -1,0 +1,35 @@
+{
+  "direction": "short",
+  "anchor": {
+    "event": "ob_created",
+    "params": {
+      "direction": "bearish"
+    }
+  },
+  "steps": [],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bearish",
+      "params": {
+        "tf": "1h",
+        "ema": 50
+      }
+    },
+    {
+      "feature": "session",
+      "op": "in",
+      "value": [
+        "london",
+        "ny_am"
+      ]
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 32
+  },
+  "horizon_bars": 32,
+  "entry_tf": "15m"
+}

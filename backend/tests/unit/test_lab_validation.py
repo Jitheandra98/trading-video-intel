@@ -199,6 +199,7 @@ def test_quantum_flow_saved_rules_are_valid_builder_specs():
     from tvie.api.routers.lab import _saved_rules
 
     rules = _saved_rules()
-    assert len(rules) == 24
-    assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell"}
+    assert len(rules) == 34
+    assert {rule["id"] for rule in rules} >= {"qf01_zone_ob_retest_buy", "qf12_killzone_choch_sell",
+                                                "station01_appointment_buy", "station05_first_touch_sell"}
     assert all(rule["spec"]["direction"] in {"long", "short"} for rule in rules)

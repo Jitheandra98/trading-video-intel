@@ -26,26 +26,27 @@ def _saved_rules() -> list[dict[str, Any]]:
     from tvie.hypotheses.spec import HypothesisSpec
     import json
 
-    directory = PROJECT_ROOT / "rules" / "qf"
-    manifest = directory / "index.json"
-    if not manifest.exists():
-        return []
-    try:
-        entries = json.loads(manifest.read_text())
-    except (OSError, json.JSONDecodeError):
-        return []
     result: list[dict[str, Any]] = []
-    for entry in entries:
-        filename = entry.get("file", "")
-        if not filename.endswith(".json") or "/" in filename or "\\" in filename:
+    for family in ("qf", "station"):
+        directory = PROJECT_ROOT / "rules" / family
+        manifest = directory / "index.json"
+        if not manifest.exists():
             continue
         try:
-            spec = HypothesisSpec.model_validate_json((directory / filename).read_text()).model_dump()
-        except (OSError, ValueError):
+            entries = json.loads(manifest.read_text())
+        except (OSError, json.JSONDecodeError):
             continue
-        result.append({"id": filename.removesuffix(".json"), "title": entry.get("title", filename),
-                       "source": entry.get("from", ""), "not_modelled": entry.get("not_modelled", ""),
-                       "spec": spec})
+        for entry in entries:
+            filename = entry.get("file", "")
+            if not filename.endswith(".json") or "/" in filename or "\\" in filename:
+                continue
+            try:
+                spec = HypothesisSpec.model_validate_json((directory / filename).read_text()).model_dump()
+            except (OSError, ValueError):
+                continue
+            result.append({"id": filename.removesuffix(".json"), "title": entry.get("title", filename),
+                           "source": entry.get("from", ""), "not_modelled": entry.get("not_modelled", ""),
+                           "spec": spec})
     return result
 
 
