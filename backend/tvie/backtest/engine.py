@@ -24,7 +24,7 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.0.1"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -315,7 +315,7 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
         # ---- target
         if spec.target.type == "prior_swing":
             kind = "swing_high" if long else "swing_low"
-            cands = [s.attrs["price"] for s in swings_sorted if s.kind == kind and s.known_bar <= entry_bar
+            cands = [s.attrs["price"] for s in swings_sorted if s.kind == kind and s.known_bar <= last
                      and ((s.attrs["price"] > entry) if long else (s.attrs["price"] < entry))]
             # nearest qualifying prior swing that is at least min_r away
             ok_t = [p for p in cands if ((p - entry) if long else (entry - p)) >= spec.target.min_r * risk]

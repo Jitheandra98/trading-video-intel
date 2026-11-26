@@ -146,9 +146,7 @@ class BatchIn(BaseModel):
 
 @router.post("/batch")
 def start_batch(req: BatchIn, db: Session = Depends(get_db)):
-    import uuid
-
-    from tvie.api.deps import JOBS, executor
+    from tvie.api import jobs
     from tvie.db.session import SessionLocal
     from tvie.lab.batch import run_batch
 
@@ -158,31 +156,25 @@ def start_batch(req: BatchIn, db: Session = Depends(get_db)):
         costs = _costs(db, RuleIn(dataset_id=req.dataset_id, instrument=req.instrument, costs=req.costs, hypothesis_id="x"))
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc
-    job = f"batch_{uuid.uuid4().hex[:10]}"
-    JOBS[job] = {"state": "queued", "kind": "lab_batch", "done": 0, "total": None}
 
-    def work():
-        JOBS[job]["state"] = "running"
-        try:
-            with SessionLocal() as s:
-                res = run_batch(s, dataset_id=req.dataset_id, exit=ex, instrument=req.instrument, costs=costs,
-                                one_at_a_time=req.one_at_a_time,
-                                progress=lambda d, t: JOBS[job].update(done=d, total=t))
-            JOBS[job].update(state="done", run_id=res["run_id"])
-        except Exception as exc:  # noqa: BLE001 - reported to the page
-            JOBS[job].update(state="error", error=repr(exc))
+    def work(progress):
+        with SessionLocal() as s:
+            res = run_batch(s, dataset_id=req.dataset_id, exit=ex, instrument=req.instrument, costs=costs,
+                            one_at_a_time=req.one_at_a_time, progress=progress)
+        return {"run_id": res["run_id"]}
 
-    executor().submit(work)
-    return {"job_id": job}
+    return {"job_id": jobs.submit("lab_batch", req.model_dump(), work)}
 
 
 @router.get("/jobs/{job_id}")
 def job(job_id: str):
+    from tvie.api import jobs
     from tvie.api.deps import JOBS
 
-    if job_id not in JOBS:
-        raise HTTPException(404, "unknown job (the server may have restarted)")
-    return JOBS[job_id]
+    j = jobs.get(job_id) or JOBS.get(job_id)
+    if j is None:
+        raise HTTPException(404, "unknown job")
+    return j
 
 
 @router.get("/batch/{run_id}")
@@ -212,31 +204,22 @@ class AcrossIn(BaseModel):
 
 @router.post("/across-markets")
 def start_across(req: AcrossIn):
-    import uuid
-
-    from tvie.api.deps import JOBS, executor
+    from tvie.api import jobs
     from tvie.db.session import SessionLocal
     from tvie.lab.crossmarket import across_markets
 
     if not req.hypothesis_id and not req.spec:
         raise HTTPException(400, "give a hypothesis or a rule")
-    job = f"xmkt_{uuid.uuid4().hex[:10]}"
-    JOBS[job] = {"state": "queued", "kind": "cross_market", "done": 0, "total": None}
 
-    def work():
-        JOBS[job]["state"] = "running"
-        try:
-            with SessionLocal() as s:
-                res = across_markets(s, timeframe=req.timeframe, hypothesis_id=req.hypothesis_id, spec=req.spec,
-                                     variant=req.variant, stop_atr=req.stop_atr, target_r=req.target_r,
-                                     time_stop_bars=req.time_stop_bars, contracts=req.contracts, symbols=req.symbols,
-                                     progress=lambda d, t: JOBS[job].update(done=d, total=t))
-            JOBS[job].update(state="done", run_id=res["run_id"])
-        except Exception as exc:  # noqa: BLE001 - reported to the page
-            JOBS[job].update(state="error", error=repr(exc)[:300])
+    def work(progress):
+        with SessionLocal() as s:
+            res = across_markets(s, timeframe=req.timeframe, hypothesis_id=req.hypothesis_id, spec=req.spec,
+                                 variant=req.variant, stop_atr=req.stop_atr, target_r=req.target_r,
+                                 time_stop_bars=req.time_stop_bars, contracts=req.contracts, symbols=req.symbols,
+                                 progress=progress)
+        return {"run_id": res["run_id"]}
 
-    executor().submit(work)
-    return {"job_id": job}
+    return {"job_id": jobs.submit("cross_market", req.model_dump(), work)}
 
 
 @router.get("/across/{run_id}")

@@ -18,6 +18,9 @@ from tvie.log import configure_logging
 def create_app() -> FastAPI:
     configure_logging(json=get_settings().log_json)
     migrate()
+    from tvie.api.jobs import mark_interrupted
+
+    mark_interrupted()            # jobs of a previous server process are shown as interrupted, never lost
     app = FastAPI(title="Trading Video Intelligence Engine", version=__version__)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])

@@ -1,8 +1,6 @@
 """Markets API: the free multi-market universe (forex, metals, indices, energy, crypto, stocks) and its downloads."""
 from __future__ import annotations
 
-import uuid
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,25 +31,17 @@ def markets(db: Session = Depends(get_db)):
 
 @router.post("/{symbol}/ingest")
 def ingest(symbol: str):
-    from tvie.api.deps import JOBS, executor
+    from tvie.api import jobs
     from tvie.market import universe as U
 
     sym = symbol.upper()
     if sym not in U.UNIVERSE:
         raise HTTPException(404, f"unknown market {sym}")
-    job = f"mkt_{uuid.uuid4().hex[:10]}"
-    JOBS[job] = {"state": "queued", "kind": "market_ingest", "symbol": sym, "done": 0, "total": None, "log": []}
 
-    def work():
-        JOBS[job]["state"] = "running"
-        try:
-            if sym == "XAUUSD":
-                res = U.import_existing_xauusd()
-            else:
-                res = U.ingest(sym, on_progress=lambda s, y, n: JOBS[job]["log"].append(f"{y}: {n:,} bars"))
-            JOBS[job].update(state="done", result=res)
-        except Exception as exc:  # noqa: BLE001 - reported to the page
-            JOBS[job].update(state="error", error=repr(exc)[:300])
+    def work(progress):
+        if sym == "XAUUSD":
+            return {"result": U.import_existing_xauusd()}
+        log: list[str] = []
+        return {"result": U.ingest(sym, on_progress=lambda s, y, n: log.append(f"{y}: {n:,} bars"))}
 
-    executor().submit(work)
-    return {"job_id": job}
+    return {"job_id": jobs.submit("market_ingest", {"symbol": sym}, work)}
