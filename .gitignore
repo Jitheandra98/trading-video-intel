@@ -11,3 +11,6 @@ frontend/dist/
 .DS_Store
 tools/pine_runner/xau5m.f64
 tools/pine_runner/dxy5m.f64
+
+# research paper draft: private until the author publishes it
+docs/paper/
