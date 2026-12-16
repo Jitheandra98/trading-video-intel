@@ -29,7 +29,7 @@ from tvie.detectors.zones import ZONE_VERSION
 from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.instruments import Costs, Instrument
 
-SIGNALS_VERSION = "9"           # 2: exit-independent extraction
+SIGNALS_VERSION = "10"           # 2: exit-independent extraction
 PATH_BUDGET = 2_000_000         # cells per chunk (trades × path bars) on an 8 GB machine
 
 
@@ -72,7 +72,19 @@ def signal_key(spec: HypothesisSpec, data_key: str) -> str:
 _FIELDS = ("start", "ep", "d", "atr", "limit", "t_entry", "t_end", "own_net_r", "own_net_pts")
 
 
-def signals(df: pd.DataFrame, fs: FeatureSet, spec: HypothesisSpec, data_key: str | None = None) -> Trades:
+def signals(df: pd.DataFrame, fs: FeatureSet, spec: HypothesisSpec, data_key: str | None = None,
+            execution: "Exec | None" = None) -> Trades:
+    """The rule's entries. With entry.timing last_k (U1), close-based triggers are re-checked on the partial candle
+    k minutes before the close, built from `execution` (1-minute bars), and entries move to that minute."""
+    timing = getattr(spec.entry, "timing", "close")
+    if timing != "close" and spec.entry.type in ("next_open", "close"):
+        if execution is None or execution.bar_ns > 60_000_000_000:
+            raise ValueError("entering inside the candle needs 1-minute data of this market")
+        from tvie.backtest import intrabar as ib
+        k = int(timing.split("_")[1].rstrip("m"))
+        P = ib.partial_bars(df, execution.ns, execution.o, execution.h, execution.l, execution.c, k)
+        base = spec.model_copy(update={"entry": spec.entry.model_copy(update={"timing": "close"})})
+        return ib.remap_entries(df, signals(df, ib.early_featureset(df, fs, P), base), P, normalise(base).horizon_bars)
     path = None
     if data_key:
         # every timeframe of a lake market shares one sha256 -> key the cache on the exact bars too (bug 2026-11-26:

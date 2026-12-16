@@ -103,7 +103,7 @@ def test_narration_is_not_a_claim():
 
 
 def test_unoperationalisable_setup_is_discovered_not_testable():
-    s = setup_from_parts([{"concept": "PREMIUM", "direction": None}, {"concept": "ORDER_BLOCK", "direction": "BEARISH"}], [])
+    s = setup_from_parts([{"concept": "PROPULSION_BLOCK", "direction": None}, {"concept": "ORDER_BLOCK", "direction": "BEARISH"}], [])  # PREMIUM maps since v4
     spec, unop, notes = operationalize(s)
     assert spec is None or "ORDER_BLOCK" in unop
 

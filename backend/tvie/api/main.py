@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from tvie import __version__
-from tvie.api.routers import knowledge, lab, market, markets, videos
+from tvie.api.routers import knowledge, lab, mark, market, markets, videos
 from tvie.config import PROJECT_ROOT, get_settings
 from tvie.db.session import migrate
 from tvie.log import configure_logging
@@ -39,6 +39,7 @@ def create_app() -> FastAPI:
     app.include_router(market.router)
     app.include_router(lab.router)
     app.include_router(markets.router)
+    app.include_router(mark.router)
 
     @app.get("/api/health")
     def health():

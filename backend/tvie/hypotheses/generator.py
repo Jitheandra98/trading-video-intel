@@ -20,7 +20,7 @@ from tvie.detectors.zones import DEFINITIONS
 from tvie.hypotheses.spec import ZONE_EVENTS, EntrySpec, Filter, HypothesisSpec, Step, StopSpec, TargetSpec
 from tvie.ontology.registry import load_ontology
 
-GENERATOR = "setup_operationalizer_v3"
+GENERATOR = "setup_operationalizer_v4"   # v4 (2026-12-10): S/R, supply/demand, premium/discount, HH/HL/LH/LL, gap
 
 SESSION_CONCEPTS = {"ASIA": "asia", "LONDON": "london", "NY_AM": "ny_am", "NY_PM": "ny_pm"}
 # Liquidity pools with a deterministic detector. (Definitional mappings, recorded as assumptions where interpretive.)
@@ -59,6 +59,57 @@ NEUTRAL = {"ENTRY", "TARGET", "TAKE_PROFIT", "STOP_LOSS", "INVALIDATION", "CONTI
            "EXTERNAL_LIQUIDITY", "LIQUIDITY", "RISK", "REWARD", "R_MULTIPLE", "LONG", "SHORT"}
 
 
+# ---- v4 (2026-12-10): concepts the engine can now express under a STATED definition (recorded as assumptions)
+STRUCT = {"HIGHER_HIGH": "hh", "HIGHER_LOW": "hl", "LOWER_HIGH": "lh", "LOWER_LOW": "ll"}
+DEALING = {"PREMIUM": "premium", "DISCOUNT": "discount", "EQUILIBRIUM": "equilibrium"}
+ZONE_LIKE = {"ZONE", "SUPPLY", "DEMAND", "PD_ARRAY"}       # read as an order block (the engine's supply/demand zone)
+LEVELS = {"SUPPORT", "RESISTANCE"}
+SLOTS = ("context", "trigger", "confirmation", "entry", "unassigned")
+
+
+def _v4_rewrite(setup: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Map v4 concepts onto engine primitives. Returns the rewritten setup and what to add (filters, level step,
+    assumptions). Negated items are left alone (still blocking)."""
+    import copy
+    s = copy.deepcopy(setup)
+    bull = s.get("direction") == "long"
+    add: dict[str, Any] = {"struct": set(), "dealing": None, "level": None, "assumptions": []}
+    for slot in SLOTS:
+        keep = []
+        for i in s.get(slot, []):
+            k = i.get("concept")
+            if i.get("negated"):
+                keep.append(i); continue
+            if k in STRUCT:
+                add["struct"].add(STRUCT[k]); continue
+            if k in DEALING:
+                if slot == "entry" and k == "EQUILIBRIUM":
+                    keep.append({**i, "concept": "RETRACEMENT"})
+                    add["assumptions"].append("EQUILIBRIUM as entry = limit at the 50 % retracement of the leg")
+                    continue
+                add["dealing"] = add["dealing"] or DEALING[k]; continue
+            if k in LEVELS:
+                hold = (k == "SUPPORT") == bull
+                add["level"] = add["level"] or ("hold" if hold else "break"); continue
+            if k in ZONE_LIKE or (k == "ORDER_BLOCK" and slot in ("trigger", "context", "unassigned")):
+                new = {**i, "concept": "ORDER_BLOCK"}
+                if slot == "entry":
+                    keep.append(new)
+                else:
+                    s.setdefault("confirmation", []).append(new)
+                if k != "ORDER_BLOCK":
+                    add["assumptions"].append(f"{k} read as an order block zone")
+                continue
+            if k == "GAP":
+                new = {**i, "concept": "FVG"}
+                (keep if slot in ("entry", "confirmation") else s.setdefault("confirmation", [])).append(new)
+                add["assumptions"].append("GAP read as a fair value gap")
+                continue
+            keep.append(i)
+        s[slot] = keep
+    return s, add
+
+
 @dataclass
 class Operationalization:
     faithful: HypothesisSpec | None
@@ -94,6 +145,8 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
     bull = direction == "long"
     side = "SELL_SIDE" if bull else "BUY_SIDE"
     mdir = "bullish" if bull else "bearish"
+    setup, v4 = _v4_rewrite(setup)
+    assumptions += v4["assumptions"]
 
     # negated essential conditions cannot be expressed yet -> block, drop in the variant
     for slot in ("context", "trigger", "confirmation", "entry"):
@@ -154,6 +207,13 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
         faithful_steps.append(st)
         approx_steps.append(st)
 
+    if v4["level"]:
+        lv = Step(event="level_test", params={"direction": mdir, "mode": v4["level"]}, within_bars=12)
+        faithful_steps.insert(0, lv)
+        approx_steps.insert(0, lv)
+        assumptions.append(("SUPPORT/RESISTANCE held" if v4["level"] == "hold" else "SUPPORT/RESISTANCE broken")
+                           + f": {DEFINITIONS['level_test']}")
+
     def first_and_rest(steps: list[Step]) -> tuple[Step | None, list[Step]]:
         if anchor is not None:
             return anchor, steps
@@ -212,6 +272,13 @@ def operationalize_full(setup: dict[str, Any]) -> Operationalization:
             if d not in ("BULLISH", "BEARISH"):
                 assumptions.append(f"{i['concept']} without a direction read as trend in the trade direction")
             break
+    if v4["struct"]:
+        want = sorted(v4["struct"])
+        filters.append(Filter(feature="structure", op="eq", value=want))
+        assumptions.append("structure " + "+".join(w.upper() for w in want) + f": {DEFINITIONS['structure_state']}")
+    if v4["dealing"]:
+        filters.append(Filter(feature="dealing_range", op="eq", value=v4["dealing"]))
+        assumptions.append(f"{v4['dealing'].upper()}: {DEFINITIONS['dealing_range']}")
     if any(i["concept"] == "RANGE" for i in ctx):
         filters.append(Filter(feature="range_regime", op="eq", value=True))
         assumptions.append(f"RANGE: {DEFINITIONS['range_regime']}")

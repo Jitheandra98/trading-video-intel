@@ -1,0 +1,70 @@
+{
+  "spec_version": "1",
+  "direction": "long",
+  "both_mode": "one_position",
+  "anchor": {
+    "event": "rejection",
+    "params": {
+      "direction": "bullish"
+    },
+    "within_bars": 6,
+    "min_bars": 0
+  },
+  "steps": [
+    {
+      "event": "choch",
+      "params": {
+        "direction": "bullish"
+      },
+      "within_bars": 12,
+      "min_bars": 0
+    }
+  ],
+  "filters": [
+    {
+      "feature": "htf_trend",
+      "op": "eq",
+      "value": "bullish",
+      "params": {
+        "tf": "1d",
+        "ema": 50
+      }
+    },
+    {
+      "feature": "session",
+      "op": "in",
+      "value": [
+        "london",
+        "ny_am"
+      ],
+      "params": {}
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 12,
+    "level": 0.705,
+    "window": null
+  },
+  "stop": {
+    "type": "fvg_far_edge",
+    "atr_mult": 1.0,
+    "buffer_atr": 0.1,
+    "min_atr": null,
+    "exit_points": 100.0
+  },
+  "target": {
+    "type": "r_multiple",
+    "points": 10.0,
+    "r": 2.0,
+    "min_r": 1.0
+  },
+  "horizon_bars": 96,
+  "atr_period": 14,
+  "allow_overlap": false,
+  "cost_points": 0.0,
+  "entry_tf": "15m",
+  "source_exit": null,
+  "unused_values": [],
+  "confirm": []
+}

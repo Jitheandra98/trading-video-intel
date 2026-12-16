@@ -1,0 +1,25 @@
+{
+  "direction": "long",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "w_trend_4h"
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.5
+  },
+  "horizon_bars": 24,
+  "_note": "P11+4h: 3 sessions HH+HL (LH+LL) with 2-day close agreeing -> trade with it at session open"
+}

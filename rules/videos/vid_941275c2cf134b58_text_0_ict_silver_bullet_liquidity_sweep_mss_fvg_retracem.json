@@ -1,0 +1,87 @@
+{
+  "spec_version": "1",
+  "direction": "both",
+  "both_mode": "one_position",
+  "anchor": {
+    "event": "sweep",
+    "params": {
+      "side": "SELL_SIDE",
+      "pool": "swing",
+      "lookback": 20
+    },
+    "within_bars": 5,
+    "min_bars": 0
+  },
+  "steps": [
+    {
+      "event": "choch",
+      "params": {
+        "direction": "bullish"
+      },
+      "within_bars": 12,
+      "min_bars": 0
+    },
+    {
+      "event": "fvg_created",
+      "params": {
+        "direction": "bullish"
+      },
+      "within_bars": 6,
+      "min_bars": 0
+    }
+  ],
+  "filters": [
+    {
+      "feature": "time_window",
+      "op": "eq",
+      "value": true,
+      "params": {
+        "windows": [
+          {
+            "start": "07:00",
+            "end": "08:00",
+            "tz": "NY"
+          },
+          {
+            "start": "03:00",
+            "end": "04:00",
+            "tz": "NY"
+          },
+          {
+            "start": "14:00",
+            "end": "15:00",
+            "tz": "NY"
+          }
+        ]
+      }
+    }
+  ],
+  "entry": {
+    "type": "fvg_first_touch",
+    "within_bars": 12,
+    "level": 0.705,
+    "window": null,
+    "timing": "close"
+  },
+  "stop": {
+    "type": "sweep_extreme",
+    "atr_mult": 1.0,
+    "buffer_atr": 0.1,
+    "min_atr": null,
+    "exit_points": 100.0
+  },
+  "target": {
+    "type": "prior_swing",
+    "points": 10.0,
+    "r": 2.0,
+    "min_r": 1.0
+  },
+  "horizon_bars": 96,
+  "atr_period": 14,
+  "allow_overlap": false,
+  "cost_points": 0.0,
+  "entry_tf": "1m",
+  "source_exit": null,
+  "unused_values": [],
+  "confirm": []
+}

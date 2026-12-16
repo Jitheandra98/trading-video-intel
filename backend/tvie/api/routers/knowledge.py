@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from tvie.api.deps import row
-from tvie.db.models import (Backtest, Claim, ConceptMention, Detection, Event, EvidenceLink, Frame, Hypothesis,
+from tvie.db.models import (LabRun, Backtest, Claim, ConceptMention, Detection, Event, EvidenceLink, Frame, Hypothesis,
                             HypothesisSource, OCRResult, PipelineRun, Sequence, Setup, TranscriptSegment, Video)
 from tvie.db.session import get_db
 from tvie.mining.patterns import association_rules, frequent_subsequences
@@ -13,6 +13,16 @@ from tvie.ontology.registry import load_ontology
 from tvie.review.service import effective, reviews_for
 
 router = APIRouter(prefix="/api", tags=["knowledge"])
+
+
+def _lab_rules_tested(db: Session) -> int:
+    """Largest number of rules evaluated in one Lab batch (all ready hypotheses), or distinct single-rule specs."""
+    best = 0
+    for summ in db.scalars(select(LabRun.summary).where(LabRun.kind == "batch")):
+        c = (summ or {}).get("counts") or {}
+        best = max(best, sum(int(v) for v in c.values() if isinstance(v, (int, float))))
+    singles = db.scalar(select(func.count(func.distinct(LabRun.spec_hash))).where(LabRun.kind != "batch")) or 0
+    return int(best + singles)
 
 
 @router.get("/stats")
@@ -28,6 +38,9 @@ def stats(db: Session = Depends(get_db)):
         "hypotheses_ready": n(Hypothesis, Hypothesis.status == "READY_FOR_TEST"),
         "hypotheses_tested": db.scalar(select(func.count(func.distinct(Backtest.hypothesis_id)))),
         "backtests": n(Backtest),
+        # U9: Strategy Lab work counts too (every variant tried is one trial for the luck checks)
+        "lab_runs": n(LabRun), "lab_trials": int(db.scalar(select(func.coalesce(func.sum(LabRun.n_variants), 0))) or 0),
+        "lab_rules_tested": _lab_rules_tested(db),
         "est_api_cost_usd": round(db.scalar(select(func.coalesce(func.sum(PipelineRun.est_cost_usd), 0.0))) or 0.0, 4),
         "events_by_type": dict(db.execute(select(Event.type, func.count()).group_by(Event.type)).all()),
         "hypotheses_by_status": dict(db.execute(select(Hypothesis.status, func.count()).group_by(Hypothesis.status)).all()),
@@ -188,6 +201,17 @@ def graph(hypothesis_id: str, db: Session = Depends(get_db)):
     from tvie.graph.knowledge_graph import hypothesis_graph, to_json
 
     return to_json(hypothesis_graph(db, hypothesis_id))
+
+
+@router.get("/rag/search")
+def rag_search_ep(q: str, k: int = 12, rerank: bool = True):
+    """M1 knowledge layer: hybrid (local embeddings + BM25) search with a local reranker, over every source."""
+    from tvie.search import rag
+
+    if not (rag.OUT / "index.faiss").exists():
+        return {"ready": False, "results": [], "note": "index not built: python -m tvie.search.rag build"}
+    meta = __import__("json").loads((rag.OUT / "meta.json").read_text())
+    return {"ready": True, "meta": meta, "results": rag.search(q, k=k, rerank=rerank)}
 
 
 @router.get("/search")

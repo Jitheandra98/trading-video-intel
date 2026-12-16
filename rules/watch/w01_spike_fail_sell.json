@@ -1,0 +1,27 @@
+{
+  "direction": "short",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "w_spike_fail",
+      "k": 2.5,
+      "giveback": 0.5
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.5
+  },
+  "horizon_bars": 24,
+  "_note": "P14 spike-and-fail: spike >=2.5x median candle, next 2 candles give back >=50% -> fade"
+}

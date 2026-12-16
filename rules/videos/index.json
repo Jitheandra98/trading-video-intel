@@ -1,0 +1,1160 @@
+[
+ {
+  "file": "vid_00a2fe5b60c14c9c_text_0_discount_zone_buy_premium_zone_sell_pd_array.json",
+  "title": "Discount-zone Buy / Premium-zone Sell (PD Array) [Premium and Discount Zones (PD Arrays); The PD Array in the ICT]",
+  "from": "vid_00a2fe5b60c14c9c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:PRICE_ACTION_CONFIRMATION not modelled (no detector); premium/discount: kept discount for the long side; entry 'OTHER:ZONE_ENTRY' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_032cf1de802a41f1_text_0_ifvg_entry_after_liquidity_sweep_following_a_count.json",
+  "title": "IFVG entry after liquidity sweep following a counter-trend break of structure [Owner clip 10-05 17:57]",
+  "from": "vid_032cf1de802a41f1 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_032cf1de802a41f1_visual_0_bos_against_trend_liquidity_sweep_inverse_fvg_reve.json",
+  "title": "BOS-against-trend liquidity sweep + inverse FVG reversal entry [vid_032cf1de802a41f1]",
+  "from": "vid_032cf1de802a41f1 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:TREND_CONTEXT not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_03c3ed38d8784762_text_0_ict_weekly_range_expansion_model_tuesday_4am_ny_en.json",
+  "title": "ICT Weekly Range Expansion Model (Tuesday 4AM NY entry) [ICT Weekly Range Expansion Model - Stages of Weekly Range Execution]",
+  "from": "vid_03c3ed38d8784762 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:RANGE_EXPANSION not modelled (no detector); OTHER:NY_0400_CANDLE not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; structure: kept ['hh'] for the long side (mirror covers the other); premium/discount: kept discount for the long side; sessions ny_am; weekday Mon/Tue/Thu (named in the source); entry 'KILLZONE' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_05590eb4948044e9_text_0_ict_one_trade_setup_for_life_daily_bias_liquidity_.json",
+  "title": "ICT One Trade Setup For Life (Daily-Bias Liquidity Sweep + FVG/MSS Entry) [ICT One Trade Setup For Life - Trading Strategy Explained]",
+  "from": "vid_05590eb4948044e9 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:DRAW_ON_LIQUIDITY not modelled (no detector); OTHER:FALLBACK_RANGE_SELECTION not modelled (no detector); options read as alternatives, first kept; dropped: ob_created; sweep of the key levels named in the setup (pool prev_session); time window 09:30-11:00, 13:30-16:00, 02:00-05:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_0788cf91ee7646ec_text_0_pre_market_range_equal_low_sweep_reversal_to_oppos.json",
+  "title": "Pre-market range equal-low sweep reversal to opposite range extreme [How New Students Should Start Part 4 \\ Pillars Of Daily Log Entries]",
+  "from": "vid_0788cf91ee7646ec (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:PREMARKET_SESSION not modelled (no detector); OTHER:REVERSAL_AFTER_SWEEP not modelled (no detector); sweep of the key levels named in the setup (pool equal); time window 07:00-09:00 NY; entry 'LIQUIDITY_SWEEP' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_0788cf91ee7646ec_text_1_silver_bullet_first_10am_fair_value_gap_retrace_an.json",
+  "title": "Silver Bullet: first 10am fair value gap, retrace-and-reverse to short-term liquidity [How New Students Should Start Part 4 \\ Pillars Of Daily Log Entries]",
+  "from": "vid_0788cf91ee7646ec (text pass, AI-read, quotes checked)",
+  "not_modelled": "SILVER_BULLET not modelled (no detector); OTHER:DISPLACEMENT_AWAY not modelled (no detector); time window 10:00-11:00 NY (time zone not stated: New York assumed); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_0788cf91ee7646ec_text_2_rth_opening_range_gap_target_consequent_encroachme.json",
+  "title": "RTH opening range gap \u2014 target consequent encroachment via FVG/order block [How New Students Should Start Part 4 \\ Pillars Of Daily Log Entries]",
+  "from": "vid_0788cf91ee7646ec (text pass, AI-read, quotes checked)",
+  "not_modelled": "opening range = first 15 min after 09:30 NY (US open assumed for 'market open'); engine signal opening_range_break, first break of the day; time 'Regular trading hours from 9:30am ET; target typically obser' not modelled; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_0893606400f54f90_text_0_short_at_new_week_opening_gap_intraday_high_with_i.json",
+  "title": "Short at New Week Opening Gap / intraday high with inversion FVG confirmation (NFP week sell-off) [Trading NFP Thursday High Resistance Liquidity Runs]",
+  "from": "vid_0893606400f54f90 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NFP_NEWS_REACTION not modelled (no detector); OTHER:NEW_WEEK_OPENING_GAP not modelled (no detector); OTHER:NEW_WEEK_OPENING_GAP not modelled (no detector); OTHER:NO_BODY_IN_UPPER_HALF not modelled (no detector); time 'Non-farm payroll week, reacting to the 8:30am ET employment ' not modelled; weekday Wed/Thu/Fri (named in the source); entry 'OTHER:NEW_WEEK_OPENING_GAP' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_0adab443175f4b8a_text_0_liquidity_sweep_bos_50_fibonacci_retracement_long.json",
+  "title": "Liquidity sweep + BOS + 50% Fibonacci retracement long [Owner clip 10-05 01:04]",
+  "from": "vid_0adab443175f4b8a (text pass, AI-read, quotes checked)",
+  "not_modelled": "sweep of the key levels named in the setup (pool equal); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_0adab443175f4b8a_visual_0_liquidity_sweep_of_equal_lows_bos_50_fib_retraceme.json",
+  "title": "Liquidity sweep of equal lows + BOS + 50% fib retracement long entry [vid_0adab443175f4b8a]",
+  "from": "vid_0adab443175f4b8a (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:SMART_MONEY_FILL not modelled (no detector); OTHER:FIBONACCI_RETRACEMENT not modelled (no detector); sweep of the key levels named in the setup (pool equal); target = nearest prior swing in the trade direction at least 2.9R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_1189391d3ddb492e_text_0_choch_trend_reversal_pullback_entry_common_strateg.json",
+  "title": "CHoCH Trend-Reversal Pullback Entry (Common Strategy) [Change of Character (CHoCH) Explained]",
+  "from": "vid_1189391d3ddb492e (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:SELLER_REACTION_EXPECTATION not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_121d2765b3044f4f_text_0_monday_run_into_new_week_opening_gap_via_sibi_bisi.json",
+  "title": "Monday run into New Week Opening Gap via SIBI/BISI flipped into Inversion Fair Value Gap (premium/discount array) [Trade Management & Removing The Need To Be Ri",
+  "from": "vid_121d2765b3044f4f (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NEW_WEEK_OPENING_GAP not modelled (no detector); OTHER:RUNAWAY_PRICE_ACTION not modelled (no detector); OTHER:GIVE_UP_THE_GHOST not modelled (no detector); sessions asia+london; weekday Mon/Fri (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_148c9fbb6dde4197_text_0_smc_order_block_short_with_choch_and_inducement_30.json",
+  "title": "SMC Order Block Short with CHOCH and Inducement (30m->LTF) [Owner clip 10-06 18:49]",
+  "from": "vid_148c9fbb6dde4197 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LTF_ENTRY_CONFIRMATION not modelled (no detector); entry 'OTHER:LTF_ENTRY_CONFIRMATION' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_148c9fbb6dde4197_visual_0_30m_choch_inducement_order_block_retest_short.json",
+  "title": "30m CHoCH + Inducement + Order Block retest (short) [vid_148c9fbb6dde4197]",
+  "from": "vid_148c9fbb6dde4197 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:PRICE_REACHES_OB not modelled (no detector); OTHER:LTF_CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_14e33b422e824a64_text_0_fvg_premium_discount_continuation_entry.json",
+  "title": "FVG Premium/Discount Continuation Entry [What is FVG (Fair Value Gap)? Price Imbalance in Fair Value Gap]",
+  "from": "vid_14e33b422e824a64 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:SIGNIFICANT_CANDLE not modelled (no detector); premium/discount: kept discount for the long side; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_15d89964ac8e4764_text_0_seek_and_destroy_day_1_news_event_long_into_intrad.json",
+  "title": "Seek and Destroy \u2013 Day-1 News Event Long into Intraday High via SIBI/Inversion FVG and Consequent Encroachment [NQ Trading Seek & Destroy Profile Jackson Hole S",
+  "from": "vid_15d89964ac8e4764 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NEWS_EVENT_DAY not modelled (no detector); OTHER:MACRO_WINDOW not modelled (no detector); OTHER:FIRST_RANGE_OF_MORNING not modelled (no detector); options read as alternatives, first kept; dropped: ifvg_created, ob_created; time window 09:50-10:10 NY (time zone not stated: New York assumed); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_18c10554c10c4f53_text_0_ict_30_pips_a_day_daily_bias_dol_ote_entry_with_ms.json",
+  "title": "ICT 30 Pips a Day (Daily Bias + DOL + OTE entry with MSS/CISD confirmation) [ICT 30 Pip Trading Setup \u2013 Top Down Chart Analysis]",
+  "from": "vid_18c10554c10c4f53 (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: cisd; sessions london+ny_am; target = nearest prior swing in the trade direction at least 2R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_18dfdcca71904f87_text_0_daily_suspension_block_discount_reversal_into_ny_o.json",
+  "title": "Daily suspension-block discount reversal into NY-open market maker buy model [Predicting Session Low & High With Executions]",
+  "from": "vid_18dfdcca71904f87 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:OCTANT_LEVEL not modelled (no detector); options read as alternatives, first kept; dropped: suspension_block, ifvg_created; sessions ny_am; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_1980bfc28c744cca_text_1_market_maker_sell_model_via_opening_range_gap_prem.json",
+  "title": "Market Maker Sell Model via opening range gap (premium array) [NFP Review & New Student Encouragement]",
+  "from": "vid_1980bfc28c744cca (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions ny_am; entry 'PREMIUM' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_1980bfc28c744cca_text_2_lunch_macro_pullback_to_10_o_clock_hour_high.json",
+  "title": "Lunch macro pullback to 10 o'clock hour high [NFP Review & New Student Encouragement]",
+  "from": "vid_1980bfc28c744cca (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LUNCH_MACRO not modelled (no detector); time window 10:00-11:30 NY; entry 'SWING_HIGH' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_222b30cfa745489c_text_0_inversion_fair_value_gap_retest_long_targeting_ope.json",
+  "title": "Inversion Fair Value Gap retest long, targeting opening-range-gap consequent encroachment [NQ AM Session Review 09/30/2026]",
+  "from": "vid_222b30cfa745489c (text pass, AI-read, quotes checked)",
+  "not_modelled": "opening range = first 15 min after 09:30 NY (US open assumed for 'market open'); engine signal opening_range_break, first break of the day; sessions ny_am; weekday Mon (named in the source); entry 'OTHER:CLOSE_PROXIMITY_ENTRY' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_25d961e3138849c0_text_0_long_50ma_filter_demand_zone_retest.json",
+  "title": "Long: 50MA filter + Demand Zone retest [S&D Backtester: Strategy Examples]",
+  "from": "vid_25d961e3138849c0 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:MOVING_AVERAGE not modelled (no detector); OTHER:SESSION_TIME_FILTER not modelled (no detector); time window 06:30-17:00 NY (time zone not stated: New York assumed); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_25d961e3138849c0_text_1_short_4h_supply_zone_chart_timeframe_retest_vwap_f.json",
+  "title": "Short: 4H Supply Zone + chart-timeframe retest + VWAP filter [S&D Backtester: Strategy Examples]",
+  "from": "vid_25d961e3138849c0 (text pass, AI-read, quotes checked)",
+  "not_modelled": "VWAP not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_28fd48d7101d43df_text_0_daily_eq_hold_pd_array_cisd_continuation.json",
+  "title": "Daily EQ Hold + PD Array + CISD Continuation [Price Equilibrium in ICT Style \u2013 The 0.5 Fibonacci in EQ]",
+  "from": "vid_28fd48d7101d43df (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); equilibrium listed with the zone options: read as an alternative zone, not a filter; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_2ae2f63305be4cc6_text_0_cisd_reversal_entry_with_htf_bias_mss_confirmation.json",
+  "title": "CISD reversal entry with HTF bias, MSS confirmation, and OB/FVG trigger [Change in the State of Delivery (CISD); Identifying CISD on the Chart]",
+  "from": "vid_2ae2f63305be4cc6 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: choch; sessions london+ny_am; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_2d4818710be34643_text_1_broadening_formation_extended_line_break_and_touch.json",
+  "title": "Broadening Formation extended-line break-and-touch (GBP/USD example) [Broadening Formation: Identifying Entry and Exit Points]",
+  "from": "vid_2d4818710be34643 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:BROADENING_FORMATION not modelled (no detector); OTHER:BROADENING_FORMATION not modelled (no detector); OTHER:EXTENDED_TRENDLINE_TOUCH not modelled (no detector); entry 'OTHER:BROADENING_FORMATION' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_2d7c3e2dce144df8_text_0_ict_asian_session_po3_accumulation_manipulation_di.json",
+  "title": "ICT Asian Session PO3 (Accumulation-Manipulation-Distribution) [Asian Session PO3; Accumulation, Manipulation & Distribution]",
+  "from": "vid_2d7c3e2dce144df8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: ob_created; time window 19:00-22:00, 19:00-04:00 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_3213c69a21a34f31_text_0_bullish_rejection_block_reversal_buy.json",
+  "title": "Bullish Rejection Block Reversal Buy [What Is a Rejection Block? How to Use It in Trading]",
+  "from": "vid_3213c69a21a34f31 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FIBONACCI_CONFLUENCE not modelled (no detector); trend/bias = close vs EMA50 on 1d (definition chosen); sessions london+ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_3213c69a21a34f31_text_1_bearish_rejection_block_reversal_sell.json",
+  "title": "Bearish Rejection Block Reversal Sell [What Is a Rejection Block? How to Use It in Trading]",
+  "from": "vid_3213c69a21a34f31 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FIBONACCI_CONFLUENCE not modelled (no detector); trend/bias = close vs EMA50 on 1d (definition chosen); sessions london+ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_33d975651d954992_text_0_swing_low_breakout_retest_continuation_bullish.json",
+  "title": "Swing Low Breakout-Retest Continuation (bullish) [What Is a Swing Low? Identifying a Valley on the Chart]",
+  "from": "vid_33d975651d954992 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); entry 'RETEST' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_343142dbea844358_text_0_ict_market_maker_buy_model_mmbm.json",
+  "title": "ICT Market Maker Buy Model (MMBM) [ICT Market Maker Buy Model [Lower High & Trend Reversal]]",
+  "from": "vid_343142dbea844358 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:SMT_DIVERGENCE not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_346c2b08952641ca_text_0_bullish_order_flow_zone_buy.json",
+  "title": "Bullish Order Flow zone buy [What is ICT Institutional Order Flow? Valid Obs & PD Arrays]",
+  "from": "vid_346c2b08952641ca (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:ORDER_FLOW_ZONE not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_346c2b08952641ca_text_1_bearish_order_flow_zone_sell.json",
+  "title": "Bearish Order Flow zone sell [What is ICT Institutional Order Flow? Valid Obs & PD Arrays]",
+  "from": "vid_346c2b08952641ca (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:ORDER_FLOW_ZONE not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_349d32d2057146a5_text_0_ict_ote_liquidity_raid_scalp_bullish_bearish_mirro.json",
+  "title": "ICT OTE Liquidity Raid Scalp (bullish/bearish mirror) [ICT Scalping Strategy for Short-Term Volatility Trading]",
+  "from": "vid_349d32d2057146a5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_36d75875032d4191_text_0_fractal_and_inversion_model_htf_bias_5m_structural.json",
+  "title": "Fractal and Inversion Model (HTF bias -> 5M structural confirmation -> T-Spot Inversion entry on 1M) [Fractal and Inversion Strategy in ICT; Structural Reversal",
+  "from": "vid_36d75875032d4191 (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: choch; entry 'OTHER:CLOSE_OR_RETEST_ENTRY' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_36e3ebe1a155439f_text_0_breaker_block_retest_with_liquidity_grab_confluenc.json",
+  "title": "Breaker Block Retest with Liquidity Grab Confluence [Breaker Blocks (BB) Explained]",
+  "from": "vid_36e3ebe1a155439f (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: breaker_created; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_374bbb9003b44962_text_0_opening_range_breakout_orb.json",
+  "title": "Opening Range Breakout (ORB) [Opening Range Breakout (ORB) Trading Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_374bbb9003b44962 (text pass, AI-read, quotes checked)",
+  "not_modelled": "opening range = first 15 min after 09:30 NY (US open assumed for 'market open'); engine signal opening_range_break, first break of the day; time 'At/after asset market open; range = first 15 minutes (or cho' not modelled; entry 'OTHER:RANGE_BREAKOUT' read as next-bar open; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_37b20186d8b64f7e_text_0_liquidity_grab_fvg_retest_reversal.json",
+  "title": "Liquidity Grab + FVG Retest Reversal [Liquidity Grabs Explained]",
+  "from": "vid_37b20186d8b64f7e (text pass, AI-read, quotes checked)",
+  "not_modelled": "time 'Not tied to a specific session; speaker notes liquidity grab' not modelled; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_38df249cf49846b8_text_0_30m_bos_fvg_retracement_entry_target_previous_high.json",
+  "title": "30m BOS + FVG retracement entry, target previous high [Owner clip 10-06 18:49]",
+  "from": "vid_38df249cf49846b8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LTF_ENTRY_CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_38df249cf49846b8_visual_0_bos_fvg_retracement_entry_previous_high_target.json",
+  "title": "BOS + FVG retracement entry (previous high target) [vid_38df249cf49846b8]",
+  "from": "vid_38df249cf49846b8 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:TIMEFRAME not modelled (no detector); OTHER:LTF_ENTRY_CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_3b3ed1e46b2842a4_text_0_liquidity_sweep_reversal_entry_buy_side_sell_side_.json",
+  "title": "Liquidity sweep + reversal entry (buy-side/sell-side liquidity indicator logic) [Forex Liquidity Explained: How Market Structure Affects Trading]",
+  "from": "vid_3b3ed1e46b2842a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:REVERSAL_CONFIRMATION not modelled (no detector); entry 'OTHER:LEVEL_BREAK_AFTER_SWEEP' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_459d625bbfe34bd7_text_0_inversion_fair_value_gap_rejection_short_after_rth.json",
+  "title": "Inversion Fair Value Gap Rejection Short After RTH High Liquidity Run [How New Students Should Start Part 1]",
+  "from": "vid_459d625bbfe34bd7 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:RTH_ORG not modelled (no detector); OTHER:IMMEDIATE_REBALANCE not modelled (no detector); options read as alternatives, first kept; dropped: ifvg_created; sessions ny_am; weekday Fri (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_489e822a2ceb4430_text_0_order_block_retest_after_bos_with_ltf_confirmation.json",
+  "title": "Order Block Retest After BOS with LTF Confirmation [Owner clip 10-06 18:47]",
+  "from": "vid_489e822a2ceb4430 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:ENTRY_CONFIRMATION not modelled (no detector); entry 'OTHER:ENTRY_CONFIRMATION' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_489e822a2ceb4430_visual_0_smc_order_block_entry_after_break_of_structure_bul.json",
+  "title": "SMC Order Block entry after Break of Structure (bullish) [vid_489e822a2ceb4430]",
+  "from": "vid_489e822a2ceb4430 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h (definition chosen); entry 'OTHER:LOWER_TIMEFRAME_CONFIRMATION' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_4a00cbc04ac249c5_text_0_pre_market_dealing_range_premium_rejection_lunch_m.json",
+  "title": "Pre-Market Dealing-Range Premium Rejection + Lunch-Macro Liquidity Sweep Reversal [NQ Consolidation Day Algorithmic Rules In Action]",
+  "from": "vid_4a00cbc04ac249c5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:RELATIVE_EQUAL_LOWS not modelled (no detector); OTHER:OCTANT_0.625 not modelled (no detector); OTHER:LUNCH_MACRO not modelled (no detector); OTHER:OCTANT_0.625 not modelled (no detector); equilibrium listed with the zone options: read as an alternative zone, not a filter; time window 07:00-09:00, 09:30-11:30, 10:50-11:10 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_4a7dc213aefc4879_text_0_ict_silver_bullet_liquidity_sweep_fvg_retracement.json",
+  "title": "ICT Silver Bullet (liquidity sweep + FVG retracement) [ICT Silver Bullet Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_4a7dc213aefc4879 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 03:00-04:00, 10:00-11:00, 14:00-15:00 NY; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_4ac88719b3cf437f_text_0_first_presented_fair_value_gap_retracement_long_in.json",
+  "title": "First Presented Fair Value Gap retracement long (\"institutional order block refill entry drill\") [How New Students Should Start Part 2]",
+  "from": "vid_4ac88719b3cf437f (text pass, AI-read, quotes checked)",
+  "not_modelled": "opening range = first 15 min after 09:30 NY (US open assumed for 'market open'); engine signal opening_range_break, first break of the day; OTHER:GAP_FILL_REJECTION not modelled (no detector); sessions ny_am; weekday Mon/Tue/Wed (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_4b13f55869f14037_text_0_bisi_buy_side_imbalance_sell_side_inefficiency_thr.json",
+  "title": "BISI (Buy-Side Imbalance / Sell-Side Inefficiency) three-candle gap - long entry [Buy side & sell side imbalance (SIBI) and (BISI); Imbalance]",
+  "from": "vid_4b13f55869f14037 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); options read as alternatives, first kept; dropped: ob_created; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_4b13f55869f14037_text_1_sibi_sell_side_imbalance_buy_side_inefficiency_thr.json",
+  "title": "SIBI (Sell-Side Imbalance / Buy-Side Inefficiency) three-candle gap - short entry [Buy side & sell side imbalance (SIBI) and (BISI); Imbalance]",
+  "from": "vid_4b13f55869f14037 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); options read as alternatives, first kept; dropped: ob_created; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_4da992af18254f86_text_0_reclaimed_order_block_entry_sweep_close_confirmed_.json",
+  "title": "Reclaimed Order Block Entry (sweep + close-confirmed reclaim + displacement + FVG + BOS, HTF-aligned) [Reclaimed Order Block; How to Use and Trade in ICT]",
+  "from": "vid_4da992af18254f86 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:MARKET_MAKER_MODEL not modelled (no detector); OTHER:CANDLE_CLOSE_CONFIRMATION not modelled (no detector); options read as alternatives, first kept; dropped: fvg_created; entry 'OTHER:LTF_ENTRY_AFTER_RECLAIM' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_4fce7c0703e34de6_text_0_london_session_liquidity_sweep_reversal_pd_array_r.json",
+  "title": "London Session Liquidity Sweep Reversal (PD Array Retracement) [ICT 2022 Mentorship \u2013 Best ICT Trading Strategies Explained]",
+  "from": "vid_4fce7c0703e34de6 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); sweep of the key levels named in the setup (pool asia); sessions london+ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_4fce7c0703e34de6_text_2_new_york_session_sweep_of_narrow_london_range_orde.json",
+  "title": "New York Session Sweep of Narrow London Range (Order Block Retracement) [ICT 2022 Mentorship \u2013 Best ICT Trading Strategies Explained]",
+  "from": "vid_4fce7c0703e34de6 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); sweep of the key levels named in the setup (pool prev_session); sessions ny_am+ny_pm; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_52fde1f530f74219_text_0_ict_market_maker_sell_model_mmsm_htf_bearish_pd_ar.json",
+  "title": "ICT Market Maker Sell Model (MMSM) \u2014 HTF bearish PD Array reversal with LTF retracement sell entry [Market Maker Sell Model (MMSM); How to Use MMSN]",
+  "from": "vid_52fde1f530f74219 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:SMT_DIVERGENCE not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_536183871b5f4a25_visual_0_smc_reversal_long_bos_inducement_choch_bos_order_b.json",
+  "title": "SMC reversal long: BOS/Inducement \u2192 CHOCH \u2192 BOS \u2192 Order Block entry \u2192 swing-high target [vid_536183871b5f4a25]",
+  "from": "vid_536183871b5f4a25 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_541689250f27477d_text_0_ict_checklist_entry_at_fair_value_gap_fvg.json",
+  "title": "ICT checklist entry at Fair Value Gap (FVG) [Learn of entry confirmations in ICT style after MSS]",
+  "from": "vid_541689250f27477d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); premium/discount: kept discount for the long side; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_541689250f27477d_text_1_ict_checklist_entry_at_order_block_ob.json",
+  "title": "ICT checklist entry at Order Block (OB) [Learn of entry confirmations in ICT style after MSS]",
+  "from": "vid_541689250f27477d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); premium/discount: kept discount for the long side; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_541689250f27477d_text_2_ict_checklist_entry_at_breaker_block_bb.json",
+  "title": "ICT checklist entry at Breaker Block (BB) [Learn of entry confirmations in ICT style after MSS]",
+  "from": "vid_541689250f27477d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); premium/discount: kept discount for the long side; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_541689250f27477d_text_3_ict_checklist_entry_at_box_setup_accumulation_rang.json",
+  "title": "ICT checklist entry at BOX Setup (accumulation range) [Learn of entry confirmations in ICT style after MSS]",
+  "from": "vid_541689250f27477d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); premium/discount: kept discount for the long side; entry 'RANGE' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_541689250f27477d_text_4_ict_checklist_entry_at_optimal_trade_entry_ote_fib.json",
+  "title": "ICT checklist entry at Optimal Trade Entry (OTE) Fibonacci zone [Learn of entry confirmations in ICT style after MSS]",
+  "from": "vid_541689250f27477d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); premium/discount: kept discount for the long side; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_5606f6540ee94d4a_text_0_choch_order_block_fvg_retest_ltf_entry_example_4.json",
+  "title": "CHOCH \u2192 Order Block/FVG retest, LTF entry (Example #4) [Owner clip 10-06 18:50]",
+  "from": "vid_5606f6540ee94d4a (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; entry 'OTHER:LTF_ENTRY' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_5606f6540ee94d4a_visual_0_smc_order_block_fvg_continuation_entry_30m_bias_lo.json",
+  "title": "SMC Order Block + FVG continuation entry (30m bias, lower-TF entry) [vid_5606f6540ee94d4a]",
+  "from": "vid_5606f6540ee94d4a (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; entry 'OTHER:LOWER_TIMEFRAME_ENTRY' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_57a1199cc0314b49_text_0_entry_without_mss_msb_htf_poi_liquidity_raid_fvg_o.json",
+  "title": "Entry Without MSS/MSB: HTF POI + Liquidity Raid + FVG/OTE Reaction [Trading Without Market Structure Shift; The Importance of MSS and MSB]",
+  "from": "vid_57a1199cc0314b49 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions london+ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_5dd9a1935f80498e_text_0_bullish_displacement_move_retracement_entry_buy.json",
+  "title": "Bullish Displacement Move retracement entry (buy) [Displacement Move; Bullish and Bearish Aggressive Moves]",
+  "from": "vid_5dd9a1935f80498e (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_5dd9a1935f80498e_text_1_bearish_displacement_move_retracement_entry_sell.json",
+  "title": "Bearish Displacement Move retracement entry (sell) [Displacement Move; Bullish and Bearish Aggressive Moves]",
+  "from": "vid_5dd9a1935f80498e (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_5e40981e01cc4118_text_0_long_sellside_liquidity_grab_bullish_ob_fvg_retest.json",
+  "title": "Long: Sellside Liquidity Grab -> Bullish OB/FVG Retest -> Bullish BOS [PAT Backtester: Strategy Examples]",
+  "from": "vid_5e40981e01cc4118 (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; time window 09:30-12:00 NY (time zone not stated: New York assumed); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_5e40981e01cc4118_text_1_short_bearish_order_block_retest_bearish_bos.json",
+  "title": "Short: Bearish Order Block Retest -> Bearish BOS [PAT Backtester: Strategy Examples]",
+  "from": "vid_5e40981e01cc4118 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 01:00-08:00 NY (time zone not stated: New York assumed); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_5ee28f21ecc24d7f_text_0_vacuum_block_fill_and_reversal_bullish_bearish.json",
+  "title": "Vacuum Block Fill and Reversal (Bullish/Bearish) [Vacuum Block \u2013 Identifying and Formation]",
+  "from": "vid_5ee28f21ecc24d7f (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:EVENT_IMPACT_ASSESSMENT not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_5f8f414f1cff40a3_text_0_liquidity_grab_ifvg_reversal_entry.json",
+  "title": "Liquidity Grab + IFVG Reversal Entry [Inversion Fair Value Gaps (IFVG) Explained]",
+  "from": "vid_5f8f414f1cff40a3 (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: ifvg_created; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_6004ee5051da48f1_visual_0_three_point_liquidity_zone_sweep_bos_continuation_.json",
+  "title": "Three-point liquidity-zone sweep + BOS continuation (short example shown; bullish mirror shown in notes) [vid_6004ee5051da48f1]",
+  "from": "vid_6004ee5051da48f1 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FIBONACCI_RETRACEMENT not modelled (no detector); OTHER:FIBONACCI_EXTENSION not modelled (no detector); entry 'OTHER:ENTRY_SHORT_LABEL' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_633a9ad50a154722_text_0_liquidity_grab_fvg_entry_confirmed_by_premium_disc.json",
+  "title": "Liquidity Grab + FVG entry confirmed by Premium/Discount zone [How To Identify and Trade Premium & Discount Zones]",
+  "from": "vid_633a9ad50a154722 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); premium/discount: kept discount for the long side; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_63c76aaf6a9a411d_text_0_london_session_sell_side_sweep_bullish_displacemen.json",
+  "title": "London session sell-side sweep + bullish displacement FVG retracement (gold, 5m) [SYNTHETIC demo: gold London model]",
+  "from": "vid_63c76aaf6a9a411d (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions london; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_63fe3466ca124b22_text_0_twitter_model_mss_smt_divergence_fvg_pdh_pdl.json",
+  "title": "Twitter Model (MSS + SMT Divergence + FVG + PDH/PDL) [Twitter Model Trading Setup - Combination of ICT Concepts]",
+  "from": "vid_63fe3466ca124b22 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:MIDNIGHT_OPEN not modelled (no detector); OTHER:SMT_DIVERGENCE not modelled (no detector); sessions asia+london+ny_am; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_63fe3466ca124b22_text_1_twitter_model_indicator_liquidity_sweep_cisd_rever.json",
+  "title": "Twitter Model Indicator: Liquidity Sweep + CISD Reversal [Twitter Model Trading Setup - Combination of ICT Concepts]",
+  "from": "vid_63fe3466ca124b22 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:RETURN_TO_RANGE not modelled (no detector); sweep of the key levels named in the setup (pool pdl); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_64df82fafc984c63_text_0_ict_breakaway_gap_continuation_entry.json",
+  "title": "ICT Breakaway Gap Continuation Entry [ICT Breakaway Gaps: Identification Rules & Trading Strategy]",
+  "from": "vid_64df82fafc984c63 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: ob_created, ifvg_created, breaker_created; time window 07:00-10:00, 11:00-14:00, 15:00-17:00 NY; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_654d6d4016f34dd7_text_0_turtle_soup_tss_sell_tsl_buy.json",
+  "title": "Turtle Soup (TSS sell / TSL buy) [Turtle Soup Strategy; Using Reversal Points in ICT]",
+  "from": "vid_654d6d4016f34dd7 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_6577b650239045ee_text_0_ict_one_shot_one_kill_osok_weekly_liquidity_sweep_.json",
+  "title": "ICT One Shot One Kill (OSOK) weekly liquidity-sweep OTE setup [ICT One Shot One Kill: OSOK Model Identifying & Trading Guide]",
+  "from": "vid_6577b650239045ee (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:ECONOMIC_CATALYST not modelled (no detector); OTHER:DRAW_ON_LIQUIDITY_TARGET not modelled (no detector); options read as alternatives, first kept; dropped: fvg_created; sessions london+ny_am; weekday Mon/Tue/Wed (named in the source); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_6630e30cc42d425e_text_0_mitigation_block_reversal_entry_break_of_structure.json",
+  "title": "Mitigation Block Reversal Entry (Break of Structure + Retest) [What is the Mitigation Block (MB)? Usage in ICT and Smart Money]",
+  "from": "vid_6630e30cc42d425e (text pass, AI-read, quotes checked)",
+  "not_modelled": "target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_6756d12c8bd547cb_text_0_new_york_reversal_daily_profile.json",
+  "title": "New York Reversal (Daily Profile) [New York Reversal in Daily Profile - NY and London Killzones]",
+  "from": "vid_6756d12c8bd547cb (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: cisd; sessions ny_am; entry 'OTHER:FVG_OR_OB' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_6a71556041c8483f_text_0_seek_and_destroy_liquidity_sweep_reversal_buy_side.json",
+  "title": "Seek-and-Destroy Liquidity Sweep Reversal (buy-side liquidity run into failed sell-side sweep) [NQ Trade Review & Deep Dive Into Price Delivery]",
+  "from": "vid_6a71556041c8483f (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:SEEK_AND_DESTROY_DAY not modelled (no detector); OTHER:FAILURE_TO_CONTINUE_LOWER not modelled (no detector); sessions ny_am; entry 'LIQUIDITY_SWEEP' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_76b58b55329344b1_text_0_bullish_propulsion_block_buy_entry.json",
+  "title": "Bullish Propulsion Block Buy Entry [ICT Propulsion Block: Guide to ICT & SMC Trade Concepts]",
+  "from": "vid_76b58b55329344b1 (text pass, AI-read, quotes checked)",
+  "not_modelled": "PROPULSION_BLOCK not modelled (no detector); PROPULSION_BLOCK not modelled (no detector); PROPULSION_BLOCK not modelled (no detector); entry 'PROPULSION_BLOCK' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_76b58b55329344b1_text_1_bearish_propulsion_block_sell_entry.json",
+  "title": "Bearish Propulsion Block Sell Entry [ICT Propulsion Block: Guide to ICT & SMC Trade Concepts]",
+  "from": "vid_76b58b55329344b1 (text pass, AI-read, quotes checked)",
+  "not_modelled": "PROPULSION_BLOCK not modelled (no detector); PROPULSION_BLOCK not modelled (no detector); PROPULSION_BLOCK not modelled (no detector); entry 'PROPULSION_BLOCK' read as next-bar open; target = nearest prior swing in the trade direction at least 2R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_77e0abe5b1cd414c_text_0_bullish_order_block_50_retracement_entry.json",
+  "title": "Bullish Order Block 50% Retracement Entry [Order Block (OB): Complete Guide to ICT Order Blocks & Trading]",
+  "from": "vid_77e0abe5b1cd414c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); target = nearest prior swing in the trade direction at least 3R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_77e0abe5b1cd414c_text_1_bearish_order_block_50_retracement_entry.json",
+  "title": "Bearish Order Block 50% Retracement Entry [Order Block (OB): Complete Guide to ICT Order Blocks & Trading]",
+  "from": "vid_77e0abe5b1cd414c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); target = nearest prior swing in the trade direction at least 3R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_78403def6ffe4ae4_text_0_key_level_sweep_plus_lower_timeframe_order_flow_ch.json",
+  "title": "Key level sweep plus lower timeframe order flow change plus continuation PD array entry [Owner strategy (2026-10-03)]",
+  "from": "vid_78403def6ffe4ae4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sweep of the key levels named in the setup (pool prev_session); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_78403def6ffe4ae4_visual_0_key_level_sweep_lower_timeframe_order_flow_shift_7.json",
+  "title": "Key-level sweep + lower-timeframe order-flow shift + 79% Fib extension confluence entry [vid_78403def6ffe4ae4]",
+  "from": "vid_78403def6ffe4ae4 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: cisd, ob_created, breaker_created; BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; sweep of the key levels named in the setup (pool prev_session); equilibrium listed with the zone options: read as an alternative zone, not a filter; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_791a057d1bda4cf9_text_0_ict_asian_range_bullish_reversal_liquidity_sweep_m.json",
+  "title": "ICT Asian Range Bullish Reversal (Liquidity Sweep + MSS) [ICT Asian Range Strategy - Master Asian Session High & Low Model]",
+  "from": "vid_791a057d1bda4cf9 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); sessions asia+london+ny_am+ny_pm; entry 'OTHER:ENTRY_OPTIONS' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_791a057d1bda4cf9_text_1_ict_asian_range_bearish_reversal_liquidity_sweep_m.json",
+  "title": "ICT Asian Range Bearish Reversal (Liquidity Sweep + MSS) [ICT Asian Range Strategy - Master Asian Session High & Low Model]",
+  "from": "vid_791a057d1bda4cf9 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions asia+london+ny_am+ny_pm; entry 'OTHER:ENTRY_OPTIONS' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_79201902fbb04854_text_0_order_block_retest_entry_with_ema_crossover_confir.json",
+  "title": "Order Block Retest Entry (with EMA crossover confirmation) [Order Blocks (OB) Explained]",
+  "from": "vid_79201902fbb04854 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:EMA_CROSSOVER not modelled (no detector); target 1.5R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_7a016e7fed4d47b1_text_0_reversal_sequence_setup_ict_style_reversal_at_htf_.json",
+  "title": "Reversal Sequence Setup (ICT-style reversal at HTF liquidity, entry on retest of OB/FVG with OTE) [Reversal Sequence Strategy in ICT Style \u2013 Trades Before MSS]",
+  "from": "vid_7a016e7fed4d47b1 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:PRICE_INTERACTION_CONFIRMATION not modelled (no detector); OTHER:FVG_REVERSAL_CONFIRMATION not modelled (no detector); options read as alternatives, first kept; dropped: breaker_created, ob_created; sessions london+ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7a897f4387f840d4_text_0_early_trend_ob_fvg_continuation_entry_cisd_confirm.json",
+  "title": "Early-trend OB/FVG continuation entry (CISD confirmation) [Order Block with FVG Confirmation Strategy in ICT [SMC]]",
+  "from": "vid_7a897f4387f840d4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 4h (definition chosen); OTHER:CANDLE_CLOSE_ABOVE_OPEN not modelled (no detector); options read as alternatives, first kept; dropped: choch; time 'Recommended during session overlaps and on highly traded ins' not modelled; entry 'OTHER:CANDLE_CLOSE_ABOVE_OPEN' read as next-bar open; target = nearest prior swing in the trade direction at least 2R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_7a897f4387f840d4_text_1_mid_trend_fvg_return_continuation_entry.json",
+  "title": "Mid-trend FVG return continuation entry [Order Block with FVG Confirmation Strategy in ICT [SMC]]",
+  "from": "vid_7a897f4387f840d4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:TOP_CONFIRMED not modelled (no detector); OTHER:CANDLE_CLOSE_ABOVE_OPEN not modelled (no detector); time 'Recommended during session overlaps and on highly traded ins' not modelled; entry 'OTHER:CANDLE_CLOSE_ABOVE_OPEN' read as next-bar open; target = nearest prior swing in the trade direction at least 2R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_7bd73bfda6c445c9_text_0_liquidity_sweep_reversal_trade_premium_discount_va.json",
+  "title": "Liquidity Sweep Reversal Trade (Premium/Discount validated) [Liquidity Sweep & Liquidity Run; Using Different Types of Liquidity]",
+  "from": "vid_7bd73bfda6c445c9 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:RAPID_REVERSAL not modelled (no detector); OTHER:FAST_CANDLE_REACTION not modelled (no detector); sweep of the key levels named in the setup (pool equal); premium/discount: kept discount for the long side; sessions london+ny_am; entry 'OTHER:COUNTER_TREND_ENTRY' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7bd73bfda6c445c9_text_1_liquidity_run_trend_continuation_trade.json",
+  "title": "Liquidity Run Trend-Continuation Trade [Liquidity Sweep & Liquidity Run; Using Different Types of Liquidity]",
+  "from": "vid_7bd73bfda6c445c9 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); sweep of the key levels named in the setup (pool equal); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7d0a6a23211f4eac_text_0_demand_zone_buy_in_an_uptrend_after_bullish_bos_ch.json",
+  "title": "Demand zone buy in an uptrend (after bullish BOS/CHoCH) [Supply and Demand in Forex - ICT Smart Money S&D Strategy]",
+  "from": "vid_7d0a6a23211f4eac (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:LTF_STRUCTURE_CHANGE not modelled (no detector); OTHER:BULLISH_ENGULFING not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7d0a6a23211f4eac_text_1_supply_zone_sell_in_a_downtrend_after_bearish_bos_.json",
+  "title": "Supply zone sell in a downtrend (after bearish BOS/CHoCH) [Supply and Demand in Forex - ICT Smart Money S&D Strategy]",
+  "from": "vid_7d0a6a23211f4eac (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:LTF_STRUCTURE_CHANGE not modelled (no detector); OTHER:BEARISH_ENGULFING not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7f14e18d83e241a4_text_0_psh_resistance_rejection_sell_at_previous_session_.json",
+  "title": "PSH Resistance Rejection (Sell at Previous Session High) [Previous Session High and Low (PSH & PSL); Trading with PSH and PSL]",
+  "from": "vid_7f14e18d83e241a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: ob_created; entry 'RESISTANCE' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7f14e18d83e241a4_text_1_psh_breakout_continuation_buy_on_psh_break.json",
+  "title": "PSH Breakout Continuation (Buy on PSH Break) [Previous Session High and Low (PSH & PSL); Trading with PSH and PSL]",
+  "from": "vid_7f14e18d83e241a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:BREAKOUT_CONFIRMATION not modelled (no detector); sweep of the key levels named in the setup (pool prev_session); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7f14e18d83e241a4_text_2_psl_support_bounce_buy_at_previous_session_low.json",
+  "title": "PSL Support Bounce (Buy at Previous Session Low) [Previous Session High and Low (PSH & PSL); Trading with PSH and PSL]",
+  "from": "vid_7f14e18d83e241a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "entry 'SUPPORT' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_7f14e18d83e241a4_text_3_psl_breakdown_continuation_sell_on_psl_break.json",
+  "title": "PSL Breakdown Continuation (Sell on PSL Break) [Previous Session High and Low (PSH & PSL); Trading with PSH and PSL]",
+  "from": "vid_7f14e18d83e241a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:BREAKOUT_CONFIRMATION not modelled (no detector); sweep of the key levels named in the setup (pool prev_session); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_837ef47042434a60_text_0_lrlr_bullish_reversal_trade_e_g_on_bitcoin.json",
+  "title": "LRLR Bullish Reversal Trade (e.g. on Bitcoin) [High (HRLR) & Low (LRLR) Resistance Liquidity Run; Trend Detection]",
+  "from": "vid_837ef47042434a60 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:REVERSAL_SIGNAL not modelled (no detector); entry 'OTHER:CONFIRMATION' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_837ef47042434a60_text_1_lrlr_bearish_reversal_trade_e_g_on_eur_usd.json",
+  "title": "LRLR Bearish Reversal Trade (e.g. on EUR/USD) [High (HRLR) & Low (LRLR) Resistance Liquidity Run; Trend Detection]",
+  "from": "vid_837ef47042434a60 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:REVERSAL_SIGNAL not modelled (no detector); entry 'OTHER:CONFIRMATION' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_850f27a7be664e63_text_0_short_the_rejected_new_week_opening_gap_reclaimed_.json",
+  "title": "Short the rejected New Week Opening Gap (reclaimed bearish FVG) during the post-London 7-9am NY range [PreMarketSession NQ Consolidation August 25, 2026]",
+  "from": "vid_850f27a7be664e63 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NEW_WEEK_OPENING_GAP not modelled (no detector); options read as alternatives, first kept; dropped: fvg_created; time window 07:00-09:00, 02:00-05:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_869bb31605034245_text_0_ict_unicorn_fvg_overlapping_breaker_block.json",
+  "title": "ICT Unicorn (FVG overlapping Breaker Block) [ICT Unicorn Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_869bb31605034245 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 15m (definition chosen); options read as alternatives, first kept; dropped: fvg_created; sessions asia+london+ny_am; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_87245893dc564505_visual_0_smc_short_trade_breakdown_30m_bos_choch_order_bloc.json",
+  "title": "SMC Short Trade Breakdown (30m) \u2014 BOS/CHoCh/Order Block/FVG/POI into BSL sweep [vid_87245893dc564505]",
+  "from": "vid_87245893dc564505 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; entry 'NOT STATED' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_878e3a85efe545a8_text_0_rally_base_rally_rbr_bullish_continuation_buy.json",
+  "title": "Rally Base Rally (RBR) bullish continuation buy [Rally Base Rally Pattern Explained - Bullish Continuation in Trading]",
+  "from": "vid_878e3a85efe545a8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:RALLY_PHASE not modelled (no detector); OTHER:CANDLESTICK_PATTERN not modelled (no detector); OTHER:VOLUME not modelled (no detector); target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_88db1c4d18b14383_text_0_nwog_retracement_lower_timeframe_reversal_mss_entr.json",
+  "title": "NWOG Retracement + Lower-Timeframe Reversal (MSS) Entry [New Week Opening Gap (NWOG); How to Trade Using NWOG]",
+  "from": "vid_88db1c4d18b14383 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NWOG not modelled (no detector); time 'Start of the trading week; NWOG forms on Monday's open after' not modelled; weekday Mon/Fri (named in the source); entry 'OTHER:NWOG' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_8b1a1a11d80a414e_visual_0_30m_order_block_inducement_ltf_confirmation_entry.json",
+  "title": "30m Order Block + Inducement, LTF confirmation entry [vid_8b1a1a11d80a414e]",
+  "from": "vid_8b1a1a11d80a414e (visual pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:LOWER-TIMEFRAME CONFIRMATION not modelled (no detector); OTHER:LOWER-TIMEFRAME CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_8bfc71ab5a6642f0_text_0_scob_buy_bullish_single_candle_order_block_reversa.json",
+  "title": "SCOB Buy \u2014 Bullish Single Candle Order Block Reversal [Single Candle Order Block (SCOB) in ICT - Analysis Style]",
+  "from": "vid_8bfc71ab5a6642f0 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 4h (definition chosen); trend/bias = close vs EMA50 on 4h (definition chosen); OTHER:FIRST_CANDLE not modelled (no detector); OTHER:VOLUME not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_8bfc71ab5a6642f0_text_1_scob_sell_bearish_single_candle_order_block_revers.json",
+  "title": "SCOB Sell \u2014 Bearish Single Candle Order Block Reversal [Single Candle Order Block (SCOB) in ICT - Analysis Style]",
+  "from": "vid_8bfc71ab5a6642f0 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 4h (definition chosen); trend/bias = close vs EMA50 on 4h (definition chosen); OTHER:FIRST_CANDLE not modelled (no detector); OTHER:VOLUME not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_8eb7e6258b8a4869_text_0_choch_fvg_trading_setup.json",
+  "title": "CHOCH + FVG Trading Setup [CHOCH in ICT; Identifying Long-Term Trend Reversals]",
+  "from": "vid_8eb7e6258b8a4869 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_8eb7e6258b8a4869_text_1_pure_choch_setup_no_fvg_order_block_confluence.json",
+  "title": "Pure CHOCH Setup (no FVG/Order Block confluence) [CHOCH in ICT; Identifying Long-Term Trend Reversals]",
+  "from": "vid_8eb7e6258b8a4869 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_926c74c580994a7e_text_0_ict_judas_swing_bullish.json",
+  "title": "ICT Judas Swing (bullish) [ICT Judas Swing Strategy: New York Midnight Trading Guide]",
+  "from": "vid_926c74c580994a7e (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:NY_MIDNIGHT_OPEN not modelled (no detector); options read as alternatives, first kept; dropped: ob_created; time window 00:00-05:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_926c74c580994a7e_text_1_ict_judas_swing_bearish.json",
+  "title": "ICT Judas Swing (bearish) [ICT Judas Swing Strategy: New York Midnight Trading Guide]",
+  "from": "vid_926c74c580994a7e (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:NY_MIDNIGHT_OPEN not modelled (no detector); options read as alternatives, first kept; dropped: ob_created; time window 00:00-05:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_941275c2cf134b58_text_0_ict_silver_bullet_liquidity_sweep_mss_fvg_retracem.json",
+  "title": "ICT Silver Bullet: liquidity sweep \u2192 MSS \u2192 FVG retracement entry [Silver Bullet Strategy \u2013 Price Action & Liquidity Combo]",
+  "from": "vid_941275c2cf134b58 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 07:00-08:00, 03:00-04:00, 14:00-15:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_95ec589c51c34909_text_0_ict_turtle_soup_htf_liquidity_sweep_ltf_mss.json",
+  "title": "ICT Turtle Soup (HTF liquidity sweep + LTF MSS) [ICT Turtle Soup Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_95ec589c51c34909 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_95ec589c51c34909_text_1_ict_turtle_soup_retracement_entry_variant.json",
+  "title": "ICT Turtle Soup (retracement entry variant) [ICT Turtle Soup Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_95ec589c51c34909 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_95f0d10a857a4be5_text_0_ote_optimal_trade_entry_retracement_setup_ny_8_30_.json",
+  "title": "OTE (Optimal Trade Entry) retracement setup, NY 8:30-11:00 [What Is the OTE Strategy? Optimal Entry & Key Fibonacci Levels in ICT]",
+  "from": "vid_95f0d10a857a4be5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); time window 08:30-11:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_96d2a9e492ad4487_visual_0_fair_value_gap_setup.json",
+  "title": "Fair Value Gap Setup [vid_96d2a9e492ad4487]",
+  "from": "vid_96d2a9e492ad4487 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_97f693e91aa84efe_visual_0_order_block_reaction_after_inducement_sweep_confir.json",
+  "title": "Order Block reaction after inducement sweep, confirmed by second Break of Structure (bullish continuation) [vid_97f693e91aa84efe]",
+  "from": "vid_97f693e91aa84efe (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:TIMEFRAME not modelled (no detector); OTHER:OB_REACTION not modelled (no detector); entry 'NOT STATED' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_982a45fbc3264baa_visual_0_liquidity_sweep_below_previous_low_reversal.json",
+  "title": "Liquidity sweep below previous low -> reversal [vid_982a45fbc3264baa]",
+  "from": "vid_982a45fbc3264baa (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:REVERSAL_AFTER_SWEEP not modelled (no detector); sweep of the key levels named in the setup (pool pdl); entry 'OTHER:ENTRY_TRIGGER' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_9a02a4b8f75e4df3_text_0_asia_session_long_on_inversion_fvg_with_pd_array_d.json",
+  "title": "Asia-session long on inversion FVG with PD-array defended stop, targeting liquidity pools [NQ December Asian Session Execution 09/29/2026]",
+  "from": "vid_9a02a4b8f75e4df3 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions asia; weekday Tue (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_9b02c2f12009468c_text_0_nfp_week_short_sell_from_daily_volume_imbalance_hi.json",
+  "title": "NFP-week short: sell from daily volume imbalance high / opening range gap high toward NFP sell-side liquidity below new-week opening gap low [My Model On NQ NFP",
+  "from": "vid_9b02c2f12009468c (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:OPENING RANGE GAP HIGH not modelled (no detector); OTHER:NEW WEEK OPENING GAP not modelled (no detector); OTHER:MARKET MAKER SELL MODEL SECOND STAGE REDISTRIBUTION not modelled (no detector); sessions ny_am; weekday Wed/Thu/Fri (named in the source); entry 'OTHER:LIMIT ORDER SHORT' read as next-bar open; target 25R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_9bbd5dbe0eb840a4_text_0_tgif_friday_retracement_short_in_a_bullish_week_if.json",
+  "title": "TGIF Friday retracement short in a bullish week (IFVG after rejection block failure) [The Week In The Life Cycle Of Price]",
+  "from": "vid_9bbd5dbe0eb840a4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: ifvg_created, suspension_block; time window 09:50-10:10 NY; weekday Fri (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_9c1af8b408454197_visual_0_order_block_retest_continuation.json",
+  "title": "Order Block retest continuation [vid_9c1af8b408454197]",
+  "from": "vid_9c1af8b408454197 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:RESPECT not modelled (no detector); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_9f3a0122345f4a86_text_0_sweep_bos_ob_fvg_entry_targeting_buy_side_liquidit.json",
+  "title": "Sweep-BOS-OB/FVG entry targeting buy-side liquidity [Owner clip 10-06 18:32]",
+  "from": "vid_9f3a0122345f4a86 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_9f3a0122345f4a86_visual_0_fvg_order_block_retracement_entry_after_liquidity_.json",
+  "title": "FVG / Order Block retracement entry after liquidity sweep + BOS, targeting buy-side liquidity (incl. nested LTF repeat) [vid_9f3a0122345f4a86]",
+  "from": "vid_9f3a0122345f4a86 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a170600b7bb4465b_text_0_ict_bread_and_butter_sell_setup_ny_session_judas_s.json",
+  "title": "ICT Bread and Butter Sell-Setup (NY session Judas Swing + FVG) [Bearish Bread and Butter Trading Strategy \u2013 ICT-Style Scalping Setup]",
+  "from": "vid_a170600b7bb4465b (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); ATR not modelled (no detector); OTHER:BEARISH CANDLE CONFIRMATION not modelled (no detector); time window 08:20-10:00 NY; target = nearest prior swing in the trade direction at least 3R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a170600b7bb4465b_text_1_ict_bread_and_butter_sell_setup_london_session_bul.json",
+  "title": "ICT Bread and Butter Sell-Setup (London session bullish Judas Swing) [Bearish Bread and Butter Trading Strategy \u2013 ICT-Style Scalping Setup]",
+  "from": "vid_a170600b7bb4465b (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); time window 02:00-08:20 NY; entry 'OTHER:JUDAS SWING END' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a38ddd3415cd4292_visual_0_sweep_choch_ob_enter_on_fvg_continuation_target_li.json",
+  "title": "Sweep + CHoCH + OB, enter on FVG continuation, target liquidity [vid_a38ddd3415cd4292]",
+  "from": "vid_a38ddd3415cd4292 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LTF_CHOCH not modelled (no detector); options read as alternatives, first kept; dropped: fvg_created; BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a3c0b9572c3c4740_visual_0_fibo_mss_cisd_retracement_entry_fibo_strategy.json",
+  "title": "Fibo MSS/CiSD retracement entry (\"Fibo Strategy\") [vid_a3c0b9572c3c4740]",
+  "from": "vid_a3c0b9572c3c4740 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: cisd; target 019 points (stated)"
+ },
+ {
+  "file": "vid_a565acc26e134db2_text_0_london_reversal_bullish_bearish_daily_profile.json",
+  "title": "London Reversal (bullish/bearish daily profile) [Daily Profile London Reversal&New York Continuation Tutorial]",
+  "from": "vid_a565acc26e134db2 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 08:30-12:00 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a6c41ce7efa24cb3_visual_0_smc_entry_model_liquidity_sweep_choch_bos_order_bl.json",
+  "title": "SMC Entry Model: liquidity sweep -> CHoCH/BOS -> order block entry -> swing-low liquidity target [vid_a6c41ce7efa24cb3]",
+  "from": "vid_a6c41ce7efa24cb3 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a7a70b5fbc8d4cf8_text_0_propulsion_block_retest_with_macd_trail_confirmati.json",
+  "title": "Propulsion Block retest with MACD Trail confirmation (long) [How To Identify and Trade Propulsion Blocks]",
+  "from": "vid_a7a70b5fbc8d4cf8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "PROPULSION_BLOCK not modelled (no detector); OTHER:MACD_TRAIL not modelled (no detector); entry 'OTHER:MACD_TRAIL' read as next-bar open; target 4R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_a7a70b5fbc8d4cf8_text_1_propulsion_block_retest_with_macd_trail_confirmati.json",
+  "title": "Propulsion Block retest with MACD Trail confirmation (short) [How To Identify and Trade Propulsion Blocks]",
+  "from": "vid_a7a70b5fbc8d4cf8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "PROPULSION_BLOCK not modelled (no detector); OTHER:MACD_TRAIL not modelled (no detector); entry 'OTHER:MACD_TRAIL' read as next-bar open; target 3R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_a91950c7d64f40a6_text_0_first_presented_fvg_with_displacement_short_at_the.json",
+  "title": "First-presented FVG with displacement short at the 10 o'clock Silver Bullet (lunch macro low draw) [How New Students Should Start Part 5 \\ Back Testing Properly",
+  "from": "vid_a91950c7d64f40a6 (text pass, AI-read, quotes checked)",
+  "not_modelled": "SILVER_BULLET not modelled (no detector); OTHER:LUNCH_MACRO not modelled (no detector); sweep of the key levels named in the setup (pool equal); time window 10:00-11:00 NY (time zone not stated: New York assumed); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a91950c7d64f40a6_text_1_pre_market_high_premium_fvg_sibi_short_with_conseq.json",
+  "title": "Pre-market high premium FVG (SIBI) short with consequent-encroachment entry [How New Students Should Start Part 5 \\ Back Testing Properly]",
+  "from": "vid_a91950c7d64f40a6 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 07:00-09:00 NY (time zone not stated: New York assumed); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a94dd13be6dd4dc4_text_0_fomc_inversion_fvg_after_sweep_of_equal_daily_high.json",
+  "title": "FOMC inversion FVG after sweep of equal daily highs (Tuesday/Monday high) [NQ Dec Futures September FOMC Trade Review]",
+  "from": "vid_a94dd13be6dd4dc4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FOMC TWO-STAGE DELIVERY not modelled (no detector); options read as alternatives, first kept; dropped: ifvg_created; sweep of the key levels named in the setup (pool equal); time window 14:40-14:50 NY (time zone not stated: New York assumed); weekday Mon/Tue/Wed (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_a954fd03ba594123_text_0_discount_rth_opening_range_gap_sweep_to_2_sd_and_a.json",
+  "title": "Discount RTH opening range gap: sweep to 2 SD and a liquidity pool in a macro window, then long from an inversion FVG [NQ AM Session Low Of Day Long Review]",
+  "from": "vid_a954fd03ba594123 (text pass, AI-read, quotes checked)",
+  "not_modelled": "opening range = first 15 min after 09:30 NY (US open assumed for 'market open'); engine signal opening_range_break, first break of the day; OTHER:GAP_LOWEST_OCTANT_FAIL not modelled (no detector); OTHER:STANDARD_DEVIATION_PROJECTION not modelled (no detector); OTHER:MACRO_TIME not modelled (no detector); OTHER:BODIES_HOLD_ABOVE_LEVEL not modelled (no detector); options read as alternatives, first kept; dropped: ifvg_created; time window 10:50-11:10 NY; weekday Mon/Thu/Fri (named in the source); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_ab01a3acd643487d_text_0_short_the_high_of_day_from_the_premium_of_friday_m.json",
+  "title": "Short the high of day from the premium of Friday/Monday first-presented FVG after relative equal highs are run (NQ, 1m) [NQ High Of Day Short Review]",
+  "from": "vid_ab01a3acd643487d (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FIRST_PRESENTED_FVG_PRIOR_MONDAY_FRIDAY not modelled (no detector); trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:WICK_AS_GAP not modelled (no detector); OTHER:FIB_NEGATIVE_0.5_PROJECTION not modelled (no detector); sessions ny_am; weekday Mon/Fri (named in the source); entry 'PREMIUM' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_ab6307372ba34e09_visual_0_amd_cycle_accumulation_range_sell_side_liquidity_s.json",
+  "title": "AMD cycle: accumulation range -> sell-side liquidity sweep (manipulation) -> distribution higher [vid_ab6307372ba34e09]",
+  "from": "vid_ab6307372ba34e09 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "entry 'OTHER:NOT STATED' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_ab79ad67c2cb4c04_text_0_ict_power_of_three_amd_range_sweep_reversal.json",
+  "title": "ICT Power of Three (AMD) range-sweep reversal [ICT Power of Three Strategy Explained: How to Identify and Trade It]",
+  "from": "vid_ab79ad67c2cb4c04 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:CLOSE BACK INSIDE RANGE not modelled (no detector); entry 'OTHER:CLOSE BACK INSIDE RANGE ENTRY' read as next-bar open; target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_ad193a39ca7e4d5f_visual_0_breaker_block_fvg_entry_after_choch_reposted_smc_d.json",
+  "title": "Breaker Block + FVG entry after CHoCH (reposted SMC diagram) [vid_ad193a39ca7e4d5f]",
+  "from": "vid_ad193a39ca7e4d5f (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_b99d9a9d8aab4ce2_text_0_fvg_entry_after_liquidity_grab_and_bos_new_york_op.json",
+  "title": "FVG entry after liquidity grab and BOS (New York Open) [Build an ICT Entry Model; Select the Timeframe and Kill Zone]",
+  "from": "vid_b99d9a9d8aab4ce2 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); sessions ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_b99d9a9d8aab4ce2_text_1_fvg_within_ote_entry.json",
+  "title": "FVG within OTE entry [Build an ICT Entry Model; Select the Timeframe and Kill Zone]",
+  "from": "vid_b99d9a9d8aab4ce2 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions ny_am; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_b99d9a9d8aab4ce2_text_2_internal_liquidity_grab_displacement_bos_return_to.json",
+  "title": "Internal liquidity grab, displacement BOS, return to FVG in OTE [Build an ICT Entry Model; Select the Timeframe and Kill Zone]",
+  "from": "vid_b99d9a9d8aab4ce2 (text pass, AI-read, quotes checked)",
+  "not_modelled": "sessions ny_am; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_b9eaa4618403426f_text_0_short_at_9_30_open_after_wick_into_prior_day_refle.json",
+  "title": "Short at 9:30 open after wick into prior-day reflection FVG, entry in bearish FVG [NQ Futures Review & 1st Presented Reflection FVG]",
+  "from": "vid_b9eaa4618403426f (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:CANDLE CLOSE BACK BELOW not modelled (no detector); sessions ny_am; weekday Fri (named in the source); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_c0f698372b6a4588_text_0_ict_unicorn_breaker_block_fvg_overlap_bullish_bear.json",
+  "title": "ICT Unicorn (Breaker Block + FVG overlap) \u2013 bullish/bearish [ICT Unicorn setup; Identifying Reversal and Continuation]",
+  "from": "vid_c0f698372b6a4588 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: fvg_created; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_c1e06785a0024ada_text_0_london_normal_protraction_sell_profile.json",
+  "title": "London Normal Protraction Sell Profile [ICT Intraday Profiles \u2013 London Session SMC Trading Strategy]",
+  "from": "vid_c1e06785a0024ada (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:PROTRACTION_RALLY not modelled (no detector); sessions london+ny_am; entry 'PREMIUM' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_c1e06785a0024ada_text_1_london_delayed_protraction_sell_profile.json",
+  "title": "London Delayed Protraction Sell Profile [ICT Intraday Profiles \u2013 London Session SMC Trading Strategy]",
+  "from": "vid_c1e06785a0024ada (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:NO_RALLY_AFTER_MIDNIGHT not modelled (no detector); OTHER:RALLY_AT_2AM not modelled (no detector); sessions london+ny_am; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_c1e06785a0024ada_text_2_london_normal_protraction_buy_profile.json",
+  "title": "London Normal Protraction Buy Profile [ICT Intraday Profiles \u2013 London Session SMC Trading Strategy]",
+  "from": "vid_c1e06785a0024ada (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:PROTRACTION_DROP not modelled (no detector); sessions london+ny_am; entry 'DISCOUNT' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_c3160659a773437d_text_0_liquidity_void_return_entry_trend_aligned_buy_sell.json",
+  "title": "Liquidity Void return entry (trend-aligned, buy/sell within the void) [Liquidity Void (LV): How to Trade Using Liquidity Voids in ICT]",
+  "from": "vid_c3160659a773437d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_c42be0596c484144_text_0_liquidity_sweep_fvg_retracement_entry_long_example.json",
+  "title": "Liquidity sweep + FVG retracement entry (long example) [Liquidity Sweeps Explained: How to Identify and Trade Them]",
+  "from": "vid_c42be0596c484144 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_c441b90481614086_text_0_ict_son_s_model_htf_dol_15m_liquidity_sweep_1m_fvg.json",
+  "title": "ICT Son's Model - HTF (DOL, 15m liquidity sweep, 1m FVG entry) [Learn the ICT Son's Model Trading Strategy in HTF]",
+  "from": "vid_c441b90481614086 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:REVERSAL CANDLE CLOSE not modelled (no detector); target 1R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_c5266bb38d634590_visual_0_breaker_block_entry_after_bos_choch_inducement_swe.json",
+  "title": "Breaker Block entry after BOS/CHoCH + inducement sweep, target at liquidity [vid_c5266bb38d634590]",
+  "from": "vid_c5266bb38d634590 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:SSS not modelled (no detector); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cb5afe302aff4075_text_0_obsidian_short_at_ny_open_daily_pd_array_bearish_n.json",
+  "title": "Obsidian short at NY open: daily PD-array bearish narrative + 7-9am dealing range Judas swing + opposing-wick CE zone [ICT Obsidian Teaching]",
+  "from": "vid_cb5afe302aff4075 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:NEW WEEK OPENING GAP TARGET not modelled (no detector); OTHER:OBSIDIAN PD ARRAY not modelled (no detector); time window 07:00-09:00 NY; weekday Mon/Fri (named in the source); entry 'OTHER:OBSIDIAN ZONE SHORT' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cba9595838b5418d_text_0_bearish_order_block_retracement_short_50_entry.json",
+  "title": "Bearish Order Block retracement short (50% entry) [Bearish Order Block: Explained the Ultimate ICT Smart Money Guide]",
+  "from": "vid_cba9595838b5418d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: fvg_created; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cba9595838b5418d_text_1_bearish_order_block_ote_short_with_mss_confirmatio.json",
+  "title": "Bearish Order Block OTE short with MSS confirmation [Bearish Order Block: Explained the Ultimate ICT Smart Money Guide]",
+  "from": "vid_cba9595838b5418d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cd3c4b1d25f04234_text_0_bullish_order_block_revisit_with_lower_timeframe_m.json",
+  "title": "Bullish Order Block revisit with lower-timeframe MSS confirmation [Bullish Order Block: Explained in the ICT Smart Money Trading Guide]",
+  "from": "vid_cd3c4b1d25f04234 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 4h (definition chosen); trend/bias = close vs EMA50 on 4h (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cd4f65a319f54159_text_0_smc_example_3_choch_inducement_order_block_retest_.json",
+  "title": "SMC Example 3: CHoCH + inducement + order block retest (30m) [Owner clip 10-06 18:50]",
+  "from": "vid_cd4f65a319f54159 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LOWER TIMEFRAME ENTRY CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_cd4f65a319f54159_visual_0_30m_change_of_character_inducement_order_block_ret.json",
+  "title": "30m Change-of-Character \u2192 Inducement \u2192 Order Block retest (short) [vid_cd4f65a319f54159]",
+  "from": "vid_cd4f65a319f54159 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:LTF_ENTRY_CONFIRMATION not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_ce077622f2984651_text_0_premium_sensitivity_short_after_holiday_opening_ga.json",
+  "title": "Premium sensitivity short after holiday opening gap (NDOG half-gap, SIBI upper-half rule) [How To Engage Price After Holiday Volume Days]",
+  "from": "vid_ce077622f2984651 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:OPENING GAP (PREMIUM GAP OPENING) not modelled (no detector); OTHER:CANDLES HEAVY/RUNNING LOWER IN LOWER HALF not modelled (no detector); sessions ny_am; weekday Fri (named in the source); entry 'PREMIUM' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_ce077622f2984651_text_1_discount_sensitivity_long_into_new_week_opening_ga.json",
+  "title": "Discount sensitivity long into new week opening gap / Friday's first presented FVG [How To Engage Price After Holiday Volume Days]",
+  "from": "vid_ce077622f2984651 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:BODIES HOLD AT NEW WEEK OPENING GAP not modelled (no detector); sessions asia; weekday Fri (named in the source); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_d27bab0a273f4ce0_text_0_ict_dealing_range_pd_array_trade_bullish_bearish.json",
+  "title": "ICT Dealing Range PD-array trade (bullish/bearish) [ICT Dealing Range-Liquidity Levels & Market Manipulation]",
+  "from": "vid_d27bab0a273f4ce0 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); equilibrium listed with the zone options: read as an alternative zone, not a filter; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_d71b2ffa46fc4ed5_text_0_bullish_supply_and_demand_curve_long_lower_zone_of.json",
+  "title": "Bullish Supply and Demand Curve long (lower zone of curve) [Supply and Demand Curve: Bullish and Bearish Trading Setups]",
+  "from": "vid_d71b2ffa46fc4ed5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:LOWER_TIMEFRAME_CONFIRMATION not modelled (no detector); entry 'OTHER:LOWER_TIMEFRAME_CONFIRMATION' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_d71b2ffa46fc4ed5_text_1_bearish_supply_and_demand_curve_short_upper_zone_o.json",
+  "title": "Bearish Supply and Demand Curve short (upper zone of curve) [Supply and Demand Curve: Bullish and Bearish Trading Setups]",
+  "from": "vid_d71b2ffa46fc4ed5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h (definition chosen); OTHER:WEAK_BUYER_ACTIVITY_AND_LTF_SELLING_PRESSURE not modelled (no detector); entry 'OTHER:LOWER_TIMEFRAME_SELLING_PRESSURE' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_d9679c8cd60f4f67_text_0_ict_range_liquidity_sweep_consolidation_model.json",
+  "title": "ICT Range Liquidity Sweep (Consolidation Model) [ICT Range Setup: Daily Bias & Consolidation Strategy]",
+  "from": "vid_d9679c8cd60f4f67 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_de30f3e7d686423a_text_0_ict_power_of_3_amd_daily_bias_manipulation_reversa.json",
+  "title": "ICT Power of 3 (AMD) daily-bias manipulation reversal [Power of Three Strategy (PO3): 3 Phases in Identifying Price Movement]",
+  "from": "vid_de30f3e7d686423a (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: ob_created; sweep of the key levels named in the setup (pool pdh); time 'Daily cycle from market open; no specific session stated' not modelled; entry 'OTHER:DISTRIBUTION_START_AFTER_MANIPULATION' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_df791f78cb844a90_text_0_breaker_block_retrace_entry_bullish_and_bearish.json",
+  "title": "Breaker Block retrace entry (bullish and bearish) [Breaker Block: Identifying Support and Resistance Zones and Liquidity]",
+  "from": "vid_df791f78cb844a90 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: breaker_created; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_df92692c7a2a4452_text_0_swing_high_breakdown_sell_support_break_in_downtre.json",
+  "title": "Swing High breakdown sell (support break in downtrend) [What is a Swing High? How to Use Swing Highs (Peaks) in Trading]",
+  "from": "vid_df92692c7a2a4452 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); entry 'SUPPORT' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_e15f5642b2f74139_text_0_smt_divergence_fvg_retracement_long.json",
+  "title": "SMT divergence + FVG retracement long [How To Identify and Trade SMT Divergences]",
+  "from": "vid_e15f5642b2f74139 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:SMT_DIVERGENCE_BULLISH not modelled (no detector); target 3R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_e15f5642b2f74139_text_1_smt_divergence_order_block_retracement_short.json",
+  "title": "SMT divergence + Order Block retracement short [How To Identify and Trade SMT Divergences]",
+  "from": "vid_e15f5642b2f74139 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:SMT_DIVERGENCE_BEARISH not modelled (no detector); target 3R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_e2f1a7527c6a4314_text_0_bullish_bearish_crt_candle_range_theory_liquidity_.json",
+  "title": "Bullish/Bearish CRT (Candle Range Theory) liquidity sweep reversal [Candle Range Theory (CRT); Complete Guide to Trading Range]",
+  "from": "vid_e2f1a7527c6a4314 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 03:00-06:00, 08:30-11:30 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_e712164dfee54366_text_0_cisd_sweep_and_reverse_long_entry_on_fvg_retrace.json",
+  "title": "CISD sweep-and-reverse long, entry on FVG retrace [Change In State of Delivery (CISD) Explained: How to Identify and Trade It]",
+  "from": "vid_e712164dfee54366 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); sweep of the key levels named in the setup (pool pdl); target 2R of the structural stop (stated)"
+ },
+ {
+  "file": "vid_e86e6e3a115c41e5_text_0_ny_session_manipulation_bullish_8_30_9_30_est.json",
+  "title": "NY Session Manipulation (bullish, 8:30-9:30 EST) [New York Session Manipulation in Daily Profiles \u2013 ICT Guide]",
+  "from": "vid_e86e6e3a115c41e5 (text pass, AI-read, quotes checked)",
+  "not_modelled": "time window 08:30-09:30 NY; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_e90d089bdabf4906_text_0_post_choch_trend_pullback_entry_into_pivotal_area.json",
+  "title": "Post-CHoCH+ trend pullback entry into pivotal area [Change of Character Plus (CHoCH+) Explained]",
+  "from": "vid_e90d089bdabf4906 (text pass, AI-read, quotes checked)",
+  "not_modelled": "target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_eaa6e550b5f04297_text_0_bos_inducement_absorption_pullback_entry.json",
+  "title": "BOS inducement-absorption pullback entry [Break of Structure (BOS) in ICT: Liquidity and Trend Continuation]",
+  "from": "vid_eaa6e550b5f04297 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); BOS + CHoCH/MSS in one direction cannot both fire on one timeframe: kept CHoCH/MSS; entry 'INTERNAL_LIQUIDITY' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_ededbab05d624aa4_text_0_venom_bullish_ny_initial_range_sell_side_sweep_rev.json",
+  "title": "Venom bullish: NY initial range sell-side sweep reversal [Venom Strategy Training; Liquidity Analysis in the New York Session]",
+  "from": "vid_ededbab05d624aa4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: cisd; time window 08:00-09:30 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_ededbab05d624aa4_text_1_venom_bearish_ny_initial_range_buy_side_sweep_reve.json",
+  "title": "Venom bearish: NY initial range buy-side sweep reversal [Venom Strategy Training; Liquidity Analysis in the New York Session]",
+  "from": "vid_ededbab05d624aa4 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); options read as alternatives, first kept; dropped: cisd; time window 08:00-09:30 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_ef634b6fffe6490d_text_0_ict_son_s_model_30_second_setup.json",
+  "title": "ICT Son's Model \u2013 30-Second Setup [The ICT Son's Model 30 Second Trading Setup; DOL & LQ Sweep]",
+  "from": "vid_ef634b6fffe6490d (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h (definition chosen); OTHER:CLOSE_CANDLE_AFTER_SWEEP not modelled (no detector); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_f0df769143ac4700_text_0_bullish_smt_divergence_confirmation_at_key_zone_fv.json",
+  "title": "Bullish SMT divergence confirmation at key zone, FVG pullback entry [SMT Divergence in ICT: How to Identify and Trade SMT Signals]",
+  "from": "vid_f0df769143ac4700 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:CORRELATED_PAIR not modelled (no detector); OTHER:SMT_DIVERGENCE_BULLISH not modelled (no detector); options read as alternatives, first kept; dropped: fvg_created; target = nearest prior swing in the trade direction at least 3R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_f0df769143ac4700_text_1_bearish_smt_divergence_confirmation_at_bearish_ord.json",
+  "title": "Bearish SMT divergence confirmation at bearish Order Block, retracement entry [SMT Divergence in ICT: How to Identify and Trade SMT Signals]",
+  "from": "vid_f0df769143ac4700 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:CORRELATED_PAIR not modelled (no detector); OTHER:SMT_DIVERGENCE_BEARISH not modelled (no detector); target = nearest prior swing in the trade direction at least 3R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_f41fdb27d8d14886_visual_0_ascending_channel_pullback_order_block_zone_bos_fv.json",
+  "title": "Ascending-channel pullback: order-block zone -> BOS -> FVG entry long -> target zone [vid_f41fdb27d8d14886]",
+  "from": "vid_f41fdb27d8d14886 (visual pass, AI-read, quotes checked)",
+  "not_modelled": "options read as alternatives, first kept; dropped: fvg_created; entry 'OTHER:ENTRY_LONG_LABEL' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f4e6c161f84f4e61_text_0_ifvg_entry_after_liquidity_sweep.json",
+  "title": "IFVG entry after liquidity sweep [Inverse Fair Value Gap (IFVG) in ICT; Bullish & Bearish]",
+  "from": "vid_f4e6c161f84f4e61 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); options read as alternatives, first kept; dropped: ifvg_created; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f5e5cea5d45a4e3c_text_0_ict_bread_and_butter_buy_setup_london_judas_swing.json",
+  "title": "ICT Bread and Butter Buy-Setup (London Judas Swing) [ICT Bread & Butter Buy-Setup \u2013 Enter in Line With Daily Bias]",
+  "from": "vid_f5e5cea5d45a4e3c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); time window 02:00-08:20, 05:00-07:00 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f5e5cea5d45a4e3c_text_1_ict_bread_and_butter_buy_setup_new_york_judas_swin.json",
+  "title": "ICT Bread and Butter Buy-Setup (New York Judas Swing from FVG) [ICT Bread & Butter Buy-Setup \u2013 Enter in Line With Daily Bias]",
+  "from": "vid_f5e5cea5d45a4e3c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); time window 08:20-10:00 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f5fdbdd3e875493c_text_0_adr_low_zone_buy_in_uptrend_reaction_break_of_corr.json",
+  "title": "ADR low-zone buy in uptrend (reaction + break of corrective candle high) [ICT Average Daily Range [ADR] - Application in Forex and Crypto]",
+  "from": "vid_f5fdbdd3e875493c (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); OTHER:BREAK_OF_CORRECTIVE_CANDLE_HIGH not modelled (no detector); entry 'OTHER:BREAK_OF_CORRECTIVE_CANDLE_HIGH' read as next-bar open; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f71a0ac756464009_text_0_ict_tgif_thank_god_it_s_friday_weekly_range_return.json",
+  "title": "ICT TGIF (Thank God It's Friday) weekly-range return [TGIF Setup; Trading with Fibonacci Level Price Targets in ICT]",
+  "from": "vid_f71a0ac756464009 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:FRIDAY ONLY not modelled (no detector); trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); OTHER:WEEKLY HIGH/LOW FORMED ON FRIDAY not modelled (no detector); options read as alternatives, first kept; dropped: cisd; time window 13:30-14:00 NY; weekday Fri (named in the source); target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_f7d5cc598b604317_text_0_htf_liquidity_sweep_reversal_with_structure_confir.json",
+  "title": "HTF liquidity sweep reversal with structure confirmation (BSL/SSL) [Buy Side & Sell Side Liquidity (BSL & SSL) | ICT & SMC Guide]",
+  "from": "vid_f7d5cc598b604317 (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1d (definition chosen); target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_fa327ad79e404cad_text_0_ict_liquidity_pool_bullish_sell_side_sweep_in_disc.json",
+  "title": "ICT Liquidity Pool \u2013 bullish (sell-side sweep in discount) [Liquidity Pool (ICT) \u2013 Bullish & Bearish Liquidity Pool]",
+  "from": "vid_fa327ad79e404cad (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); entry 'OTHER:MARKET BUY ON SWEEP' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_fa327ad79e404cad_text_1_ict_liquidity_pool_bearish_buy_side_sweep_in_premi.json",
+  "title": "ICT Liquidity Pool \u2013 bearish (buy-side sweep in premium) [Liquidity Pool (ICT) \u2013 Bullish & Bearish Liquidity Pool]",
+  "from": "vid_fa327ad79e404cad (text pass, AI-read, quotes checked)",
+  "not_modelled": "trend/bias = close vs EMA50 on 1h-equivalent (definition chosen); entry 'OTHER:MARKET SELL ON SWEEP' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ },
+ {
+  "file": "vid_fe6392386e454c39_text_0_prior_session_consolidation_7_9am_range_implies_tr.json",
+  "title": "Prior-session consolidation (7-9am range) implies trending next session; fade failed CE test with body, short via IFVG [Friday Review On NQ & PreMarket Session ",
+  "from": "vid_fe6392386e454c39 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:PRIOR_SESSION_BEHAVIOR not modelled (no detector); time window 07:00-09:00 NY; target not stated in the video -> 2R of the structural stop (assumption)"
+ },
+ {
+  "file": "vid_fed54ee2624246a8_text_0_ndog_retracement_to_50_level_with_lower_timeframe_.json",
+  "title": "NDOG retracement to 50% level with lower-timeframe MSS (buy/sell) [New Day Opening Gap (NDOG); Using NDOG in Trading]",
+  "from": "vid_fed54ee2624246a8 (text pass, AI-read, quotes checked)",
+  "not_modelled": "OTHER:NDOG not modelled (no detector); trend/bias = close vs EMA50 on 1d (definition chosen); time window 01:00-02:00 NY; entry 'OTHER:NDOG_50_PERCENT_TEST' read as next-bar open; target = nearest prior swing in the trade direction at least 1R away (video: liquidity/key level)"
+ }
+]

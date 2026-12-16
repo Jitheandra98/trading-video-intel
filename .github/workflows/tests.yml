@@ -1,0 +1,19 @@
+# U9: run the test suite (including the look-ahead / causality tests) on every push and pull request.
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -e ".[dev]"
+      - name: Look-ahead tests first
+        run: pytest -q -m "not slow" backend/tests/unit/test_intrabar.py backend/tests/unit/test_feel.py
+      - name: Full suite
+        run: pytest -q -m "not slow"

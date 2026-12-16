@@ -24,7 +24,10 @@ import pandas as pd
 from tvie.detectors.core import FeatureSet, MEvent, compute_features, first_touch
 from tvie.hypotheses.spec import ZONE_EVENTS, HypothesisSpec, Step
 
-ENGINE_VERSION = "1.5.0"   # 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
+ENGINE_VERSION = "1.8.0"
+# 1.8.0 (2026-12-15): entry.timing (enter inside the candle, U1) and the "feel" filter (U5)   # 1.7.0: stop.exit_points (wide protective stop)
+# 1.6.0: level_test step, structure + dealing_range filters (operationalizer v4)
+# 1.0.1: prior-swing targets use only swings known at the decision bar (R1-B10)
 
 
 @dataclass
@@ -73,6 +76,9 @@ def _passes(ev: MEvent, step: Step) -> bool:
         if ev.attrs["body_atr"] < p.get("min_atr", 1.2):
             return False
         if ev.attrs.get("body_frac", 1.0) < p.get("min_body_frac", 0.6):
+            return False
+    elif ev.kind == "level_test":
+        if ev.attrs.get("mode") != p.get("mode", "hold"):
             return False
     elif ev.kind == "fvg_created":
         sz = ev.attrs.get("size_atr")
@@ -165,6 +171,37 @@ def _filters_ok(spec: HypothesisSpec, fs: FeatureSet, df: pd.DataFrame, i: int) 
             else:
                 a, b = f.params.get("tdom", [1, 31])
                 ok = a <= t <= b
+            if not ok:
+                return False
+            continue
+        elif f.feature == "news":              # U8: near a news release (tvie.detectors.news; NFP is rule-approximate)
+            kinds = f.value if isinstance(f.value, (list, tuple)) else [f.value]
+            key = ("news", tuple(kinds), f.params.get("before_min", 30), f.params.get("after_min", 90))
+            if key not in fs._zone_cache:
+                from tvie.detectors.news import near_news
+                fs._zone_cache[key] = near_news(df, list(kinds), key[2], key[3])
+            hit = bool(fs._zone_cache[key][i])
+            if (f.op == "neq" and hit) or (f.op != "neq" and not hit):
+                return False
+            continue
+        elif f.feature == "feel":              # U5: market feel in the last `lookback`+1 candles up to the decision candle
+            names = fs.zone("feel", df)
+            lb = int(f.params.get("lookback", 0))
+            want = set(f.value if isinstance(f.value, (list, tuple)) else [f.value])
+            seen = any(names[j] in want for j in range(max(0, i - lb), i + 1))
+            if (f.op == "neq" and seen) or (f.op != "neq" and not seen):
+                return False
+            continue
+        elif f.feature == "structure":         # value: list of "hh"/"hl"/"lh"/"ll" that must ALL hold
+            st = fs.zone("structure_state", df)[i]
+            want = f.value if isinstance(f.value, (list, tuple)) else [f.value]
+            if not all(st[("hh", "hl", "lh", "ll").index(w)] for w in want):
+                return False
+            continue
+        elif f.feature == "dealing_range":     # "discount" (< 0.5) | "premium" (> 0.5) | "equilibrium" (0.4-0.6)
+            x = fs.zone("dealing_range", df)[i]
+            ok = np.isfinite(x) and ((f.value == "discount" and x < 0.5) or (f.value == "premium" and x > 0.5)
+                                     or (f.value == "equilibrium" and 0.4 <= x <= 0.6))
             if not ok:
                 return False
             continue
@@ -414,6 +451,10 @@ def run_spec(df: pd.DataFrame, spec: HypothesisSpec, fs: FeatureSet | None = Non
             target = entry + spec.target.points if long else entry - spec.target.points
         else:
             target = entry + spec.target.r * risk if long else entry - spec.target.r * risk
+        if spec.stop.exit_points:              # wide protective stop; target already sized from the structural risk
+            oc.features["structural_stop"] = float(stop)
+            stop = entry - spec.stop.exit_points if long else entry + spec.stop.exit_points
+            risk = spec.stop.exit_points
         sim_start = entry_bar if spec.entry.type != "close" else entry_bar_sim
         if sim_start >= n:
             oc.status = "NO_ENTRY"

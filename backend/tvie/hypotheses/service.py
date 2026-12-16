@@ -54,6 +54,7 @@ def regenerate_hypotheses(db: Session) -> dict:
         else:
             h.title, h.statement, h.conditions, h.outcome = title, statement, conds, outcome
             h.unoperationalized, h.confidence = unop, conf
+            h.generator = GENERATOR
             h.video_sample_count, h.source_video_ids = len(setups), videos
             h.notes = "; ".join(notes) or None
             h.operationalization = "faithful" if spec is not None else "blocked"

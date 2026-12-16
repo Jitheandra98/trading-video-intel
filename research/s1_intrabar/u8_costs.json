@@ -1,0 +1,86 @@
+{
+ "rule6_buy": {
+  "standard": {
+   "dev": 14.35,
+   "val": 11.65
+  },
+  "time_of_day": {
+   "dev": 13.9,
+   "val": 11.34
+  },
+  "harsh_+2ticks": {
+   "dev": 10.35,
+   "val": 7.65
+  }
+ },
+ "rule7_sell": {
+  "standard": {
+   "dev": 6.91,
+   "val": 4.98
+  },
+  "time_of_day": {
+   "dev": 6.68,
+   "val": 4.78
+  },
+  "harsh_+2ticks": {
+   "dev": 2.91,
+   "val": 0.98
+  }
+ },
+ "asc_channel_early": {
+  "standard": {
+   "dev": 8.7,
+   "val": 17.98
+  },
+  "time_of_day": {
+   "dev": 8.19,
+   "val": 17.46
+  },
+  "harsh_+2ticks": {
+   "dev": 4.7,
+   "val": 13.98
+  }
+ },
+ "ofz_buy_early": {
+  "standard": {
+   "dev": 7.78,
+   "val": 17.89
+  },
+  "time_of_day": {
+   "dev": 7.13,
+   "val": 17.31
+  },
+  "harsh_+2ticks": {
+   "dev": 3.78,
+   "val": 13.89
+  }
+ },
+ "ofz_sell_early": {
+  "standard": {
+   "dev": 9.04,
+   "val": 7.09
+  },
+  "time_of_day": {
+   "dev": 8.46,
+   "val": 6.55
+  },
+  "harsh_+2ticks": {
+   "dev": 5.04,
+   "val": 3.09
+  }
+ },
+ "liq_run_early": {
+  "standard": {
+   "dev": 21.58,
+   "val": 52.78
+  },
+  "time_of_day": {
+   "dev": 21.12,
+   "val": 52.05
+  },
+  "harsh_+2ticks": {
+   "dev": 17.58,
+   "val": 48.78
+  }
+ }
+}

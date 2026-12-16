@@ -1,0 +1,2450 @@
+{
+ "rule6_buy": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[LONG] ob_created(direction=bullish) | filters: time_window eq True {'windows': [{'start': '18:00', 'end': '07:00', 'tz': 'NY'}]} | entry: fvg_first_touch | stop: fvg_far_edge | target: 2.0R | horizon: 24 bars",
+   "spec_hash": "edac7e544b860ca9718a160b8ae7ddb8",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 7,
+   "positive_both": 4,
+   "beat_random_both": 0,
+   "sign_test_p_validate": 0.5,
+   "median_dev_r": -0.004798552046103121,
+   "median_val_r": 0.0015034365315071678
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 127,
+     "avg_r": -0.06560545573159467,
+     "avg_trade_usd": -8.19,
+     "win_rate": 0.5433,
+     "profit_factor": 0.45,
+     "vs_twin_usd": -3.695950242581139,
+     "vs_twin_p": 1.0
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 112,
+     "avg_r": -0.028196208187538818,
+     "avg_trade_usd": -19.47,
+     "win_rate": 0.6339,
+     "profit_factor": 0.623,
+     "vs_twin_usd": -9.684587009064911,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 148,
+     "avg_r": -0.4491036317312955,
+     "avg_trade_usd": -1.64,
+     "win_rate": 0.0676,
+     "profit_factor": 0.053,
+     "vs_twin_usd": -0.09055535528084468,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 136,
+     "avg_r": -0.08262596591526675,
+     "avg_trade_usd": -3.46,
+     "win_rate": 0.5294,
+     "profit_factor": 0.342,
+     "vs_twin_usd": -2.1051012052350484,
+     "vs_twin_p": 1.0
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 412,
+     "avg_r": -0.012069302593728638,
+     "avg_trade_usd": -30.54,
+     "win_rate": 0.6238,
+     "profit_factor": 0.825,
+     "vs_twin_usd": -14.28466639292336,
+     "vs_twin_p": 0.7619047619047619
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 100,
+     "avg_r": 0.0015034365315071678,
+     "avg_trade_usd": 3.64,
+     "win_rate": 0.64,
+     "profit_factor": 1.025,
+     "vs_twin_usd": 16.33740199586809,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 407,
+     "avg_r": -0.009276035689886108,
+     "avg_trade_usd": -16.81,
+     "win_rate": 0.6462,
+     "profit_factor": 0.908,
+     "vs_twin_usd": -18.843626773322164,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 110,
+     "avg_r": 0.014839135501473808,
+     "avg_trade_usd": 41.74,
+     "win_rate": 0.7273,
+     "profit_factor": 1.3,
+     "vs_twin_usd": 54.38893645236673,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 434,
+     "avg_r": -0.017803195872177335,
+     "avg_trade_usd": -40.58,
+     "win_rate": 0.6267,
+     "profit_factor": 0.842,
+     "vs_twin_usd": -22.029581472782592,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 102,
+     "avg_r": -0.005627105805578332,
+     "avg_trade_usd": -42.87,
+     "win_rate": 0.6078,
+     "profit_factor": 0.827,
+     "vs_twin_usd": -0.37389422666483796,
+     "vs_twin_p": 0.47619047619047616
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 403,
+     "avg_r": -0.001833733121929732,
+     "avg_trade_usd": -2.48,
+     "win_rate": 0.6452,
+     "profit_factor": 0.983,
+     "vs_twin_usd": 3.5614029134812175,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 114,
+     "avg_r": -0.018680384683957777,
+     "avg_trade_usd": -37.64,
+     "win_rate": 0.614,
+     "profit_factor": 0.769,
+     "vs_twin_usd": -10.461592507092291,
+     "vs_twin_p": 0.6190476190476191
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 591,
+     "avg_r": 0.0052734440315310065,
+     "avg_trade_usd": 13.81,
+     "win_rate": 0.7039,
+     "profit_factor": 1.12,
+     "vs_twin_usd": 14.061682456377131,
+     "vs_twin_p": 0.23809523809523808
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 112,
+     "avg_r": -0.016644208631460686,
+     "avg_trade_usd": -26.9,
+     "win_rate": 0.6071,
+     "profit_factor": 0.827,
+     "vs_twin_usd": -42.44323149303172,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 443,
+     "avg_r": -0.004798552046103121,
+     "avg_trade_usd": -3.07,
+     "win_rate": 0.6433,
+     "profit_factor": 0.978,
+     "vs_twin_usd": 4.3897999187614065,
+     "vs_twin_p": 0.47619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 108,
+     "avg_r": -0.010661957295730037,
+     "avg_trade_usd": -0.91,
+     "win_rate": 0.6296,
+     "profit_factor": 0.994,
+     "vs_twin_usd": -2.0508110253225746,
+     "vs_twin_p": 0.6190476190476191
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 401,
+     "avg_r": -0.01205688611845904,
+     "avg_trade_usd": -4.2,
+     "win_rate": 0.6783,
+     "profit_factor": 0.972,
+     "vs_twin_usd": -2.6218347499452204,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 99,
+     "avg_r": 0.006047473662924769,
+     "avg_trade_usd": 16.0,
+     "win_rate": 0.7071,
+     "profit_factor": 1.107,
+     "vs_twin_usd": 14.672244553403855,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 399,
+     "avg_r": 0.03574374902450492,
+     "avg_trade_usd": 8.17,
+     "win_rate": 0.8622,
+     "profit_factor": 1.385,
+     "vs_twin_usd": -3.862147539957517,
+     "vs_twin_p": 0.7619047619047619
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 94,
+     "avg_r": 0.010002307693241792,
+     "avg_trade_usd": 5.03,
+     "win_rate": 0.7766,
+     "profit_factor": 1.085,
+     "vs_twin_usd": 5.026700548201717,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 385,
+     "avg_r": 0.02137614744870458,
+     "avg_trade_usd": 7478.19,
+     "win_rate": 0.8,
+     "profit_factor": 1.331,
+     "vs_twin_usd": 7570.226107575572,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 101,
+     "avg_r": 0.009607251664001924,
+     "avg_trade_usd": 11.1,
+     "win_rate": 0.7327,
+     "profit_factor": 1.073,
+     "vs_twin_usd": -28.29234266408148,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 434,
+     "avg_r": 0.026155825784873608,
+     "avg_trade_usd": 42.16,
+     "win_rate": 0.7604,
+     "profit_factor": 1.745,
+     "vs_twin_usd": 26.681707910213767,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 112,
+     "avg_r": 0.013932461612374299,
+     "avg_trade_usd": 16.52,
+     "win_rate": 0.7054,
+     "profit_factor": 1.149,
+     "vs_twin_usd": 21.186179790040406,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 423,
+     "avg_r": 0.0208940440593871,
+     "avg_trade_usd": 8.52,
+     "win_rate": 0.7258,
+     "profit_factor": 1.348,
+     "vs_twin_usd": 7.543521937679153,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 132,
+     "avg_r": 0.023160769048472907,
+     "avg_trade_usd": 11.59,
+     "win_rate": 0.7121,
+     "profit_factor": 1.305,
+     "vs_twin_usd": 17.97946080306823,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 4.7,
+  "run_id": "lab_692c502eec124002"
+ },
+ "rule7_sell": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[SHORT] ob_created(direction=bearish) | filters: none | entry: fvg_first_touch | stop: fvg_far_edge | target: 1.0R | horizon: 96 bars",
+   "spec_hash": "3414883126759b0835ce039da1808962",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 6,
+   "positive_both": 3,
+   "beat_random_both": 0,
+   "sign_test_p_validate": 0.70947265625,
+   "median_dev_r": -0.004972562984369975,
+   "median_val_r": -1.6466155225893193e-05
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 1048,
+     "avg_r": -0.07088497896171923,
+     "avg_trade_usd": -5.31,
+     "win_rate": 0.499,
+     "profit_factor": 0.617,
+     "vs_twin_usd": 1.0227769788530399,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 806,
+     "avg_r": -0.020357497705472436,
+     "avg_trade_usd": -5.48,
+     "win_rate": 0.5955,
+     "profit_factor": 0.869,
+     "vs_twin_usd": -1.4595019047523081,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 1105,
+     "avg_r": -0.4112349862710693,
+     "avg_trade_usd": -1.5,
+     "win_rate": 0.1041,
+     "profit_factor": 0.107,
+     "vs_twin_usd": 0.01819808015655089,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 863,
+     "avg_r": -0.07532820358493027,
+     "avg_trade_usd": -2.0,
+     "win_rate": 0.4971,
+     "profit_factor": 0.52,
+     "vs_twin_usd": -0.4483217023887798,
+     "vs_twin_p": 0.9523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2410,
+     "avg_r": -0.005274611212244841,
+     "avg_trade_usd": -3.59,
+     "win_rate": 0.6407,
+     "profit_factor": 0.977,
+     "vs_twin_usd": 1.8615025973871537,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 592,
+     "avg_r": -0.0013645118063111646,
+     "avg_trade_usd": 4.98,
+     "win_rate": 0.6351,
+     "profit_factor": 1.034,
+     "vs_twin_usd": -4.135632233683502,
+     "vs_twin_p": 0.6190476190476191
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2500,
+     "avg_r": -0.004972562984369975,
+     "avg_trade_usd": -8.32,
+     "win_rate": 0.6504,
+     "profit_factor": 0.951,
+     "vs_twin_usd": 0.7135006931800589,
+     "vs_twin_p": 0.47619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 624,
+     "avg_r": 0.005910993498518575,
+     "avg_trade_usd": 11.22,
+     "win_rate": 0.6619,
+     "profit_factor": 1.078,
+     "vs_twin_usd": -11.98546160946611,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2471,
+     "avg_r": -0.007211953565173279,
+     "avg_trade_usd": -10.8,
+     "win_rate": 0.6516,
+     "profit_factor": 0.951,
+     "vs_twin_usd": 1.4095742366050015,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 631,
+     "avg_r": 0.011677664425799785,
+     "avg_trade_usd": 27.81,
+     "win_rate": 0.6846,
+     "profit_factor": 1.141,
+     "vs_twin_usd": 12.996909635412475,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2431,
+     "avg_r": -0.003990403817862269,
+     "avg_trade_usd": -9.07,
+     "win_rate": 0.6471,
+     "profit_factor": 0.941,
+     "vs_twin_usd": -3.9711740067637473,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 616,
+     "avg_r": 0.00937032527494679,
+     "avg_trade_usd": 21.21,
+     "win_rate": 0.6656,
+     "profit_factor": 1.169,
+     "vs_twin_usd": 13.418485985495769,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2506,
+     "avg_r": -0.014513098260106492,
+     "avg_trade_usd": -20.21,
+     "win_rate": 0.6405,
+     "profit_factor": 0.861,
+     "vs_twin_usd": -4.205962803735414,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 602,
+     "avg_r": -0.014775524317315035,
+     "avg_trade_usd": -32.36,
+     "win_rate": 0.6379,
+     "profit_factor": 0.797,
+     "vs_twin_usd": -25.289280353286138,
+     "vs_twin_p": 0.9523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2554,
+     "avg_r": -0.004025291429745856,
+     "avg_trade_usd": -11.43,
+     "win_rate": 0.6464,
+     "profit_factor": 0.923,
+     "vs_twin_usd": 1.8394717952206943,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 628,
+     "avg_r": -1.6466155225893193e-05,
+     "avg_trade_usd": -1.17,
+     "win_rate": 0.6529,
+     "profit_factor": 0.992,
+     "vs_twin_usd": 4.672893128396046,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2350,
+     "avg_r": -0.011172892640624505,
+     "avg_trade_usd": -21.16,
+     "win_rate": 0.6098,
+     "profit_factor": 0.876,
+     "vs_twin_usd": 2.0239729076889574,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 572,
+     "avg_r": -0.023561292987459386,
+     "avg_trade_usd": -36.11,
+     "win_rate": 0.6084,
+     "profit_factor": 0.801,
+     "vs_twin_usd": 4.028132320539754,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2222,
+     "avg_r": 0.05076257871634027,
+     "avg_trade_usd": 9.7,
+     "win_rate": 0.8317,
+     "profit_factor": 1.437,
+     "vs_twin_usd": 1.357388289052114,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 572,
+     "avg_r": 0.006175106282022652,
+     "avg_trade_usd": 0.33,
+     "win_rate": 0.6591,
+     "profit_factor": 1.005,
+     "vs_twin_usd": 4.976441620697943,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2135,
+     "avg_r": 0.04700925012806624,
+     "avg_trade_usd": 17202.73,
+     "win_rate": 0.8047,
+     "profit_factor": 1.939,
+     "vs_twin_usd": 4007.5741827749407,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 461,
+     "avg_r": -0.007697866129436628,
+     "avg_trade_usd": -13.18,
+     "win_rate": 0.6356,
+     "profit_factor": 0.914,
+     "vs_twin_usd": 5.697949170004025,
+     "vs_twin_p": 0.5714285714285714
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2264,
+     "avg_r": 0.01768123552776156,
+     "avg_trade_usd": 26.05,
+     "win_rate": 0.6957,
+     "profit_factor": 1.353,
+     "vs_twin_usd": 8.762932939745994,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 535,
+     "avg_r": 0.003838086210041118,
+     "avg_trade_usd": 7.25,
+     "win_rate": 0.643,
+     "profit_factor": 1.06,
+     "vs_twin_usd": -9.235957085711323,
+     "vs_twin_p": 0.9047619047619048
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 2219,
+     "avg_r": 0.005726972106888818,
+     "avg_trade_usd": 4.87,
+     "win_rate": 0.6859,
+     "profit_factor": 1.152,
+     "vs_twin_usd": 1.8420740263071185,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 576,
+     "avg_r": 0.009076026756572453,
+     "avg_trade_usd": 5.06,
+     "win_rate": 0.6684,
+     "profit_factor": 1.115,
+     "vs_twin_usd": 3.974403522733551,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 5.7,
+  "run_id": "lab_2d022006a55a439a"
+ },
+ "asc_channel_early": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[LONG] ob_created(direction=bullish) -> within 12 bars: bos(direction=bullish) | filters: none | entry: next_open | stop: atr | target: 2.0R | horizon: 96 bars",
+   "spec_hash": "331f70638c19c239d9d724c27b77a8c8",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 5,
+   "positive_both": 3,
+   "beat_random_both": 0,
+   "sign_test_p_validate": 0.8665771484375,
+   "median_dev_r": -0.00538160707476052,
+   "median_val_r": -0.006594174850906573
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 489,
+     "avg_r": -0.045345338823273136,
+     "avg_trade_usd": -4.13,
+     "win_rate": 0.5644,
+     "profit_factor": 0.661,
+     "vs_twin_usd": 0.0738213012067872,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 377,
+     "avg_r": -0.022579148026431715,
+     "avg_trade_usd": -9.17,
+     "win_rate": 0.5995,
+     "profit_factor": 0.79,
+     "vs_twin_usd": -2.5842727378887966,
+     "vs_twin_p": 0.6190476190476191
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 508,
+     "avg_r": -0.39046204950883495,
+     "avg_trade_usd": -1.46,
+     "win_rate": 0.0768,
+     "profit_factor": 0.061,
+     "vs_twin_usd": 0.149432153292671,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 375,
+     "avg_r": -0.052093464885959076,
+     "avg_trade_usd": -1.19,
+     "win_rate": 0.576,
+     "profit_factor": 0.629,
+     "vs_twin_usd": 0.47382900699792274,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1088,
+     "avg_r": -0.014141130174299757,
+     "avg_trade_usd": -20.29,
+     "win_rate": 0.6195,
+     "profit_factor": 0.879,
+     "vs_twin_usd": -7.234226040441245,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 250,
+     "avg_r": -0.00942316036920077,
+     "avg_trade_usd": -34.62,
+     "win_rate": 0.644,
+     "profit_factor": 0.805,
+     "vs_twin_usd": -17.33858787247241,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1074,
+     "avg_r": -0.002539469953694647,
+     "avg_trade_usd": -7.77,
+     "win_rate": 0.6443,
+     "profit_factor": 0.955,
+     "vs_twin_usd": 2.8018095695264345,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 258,
+     "avg_r": -0.010106745205902988,
+     "avg_trade_usd": -19.5,
+     "win_rate": 0.6434,
+     "profit_factor": 0.892,
+     "vs_twin_usd": 13.065227443452727,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 994,
+     "avg_r": -0.005432643366966207,
+     "avg_trade_usd": -5.6,
+     "win_rate": 0.6388,
+     "profit_factor": 0.974,
+     "vs_twin_usd": 11.34386649982391,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 233,
+     "avg_r": -0.006594174850906573,
+     "avg_trade_usd": 1.17,
+     "win_rate": 0.6223,
+     "profit_factor": 1.005,
+     "vs_twin_usd": 41.81657308205013,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1118,
+     "avg_r": -0.00538160707476052,
+     "avg_trade_usd": -9.7,
+     "win_rate": 0.636,
+     "profit_factor": 0.936,
+     "vs_twin_usd": -2.7867647179324697,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 277,
+     "avg_r": -0.008100705822275086,
+     "avg_trade_usd": -19.13,
+     "win_rate": 0.657,
+     "profit_factor": 0.88,
+     "vs_twin_usd": -3.4811617564488273,
+     "vs_twin_p": 0.6666666666666666
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1094,
+     "avg_r": -0.00560196441018735,
+     "avg_trade_usd": -12.43,
+     "win_rate": 0.6289,
+     "profit_factor": 0.912,
+     "vs_twin_usd": -10.483712312799195,
+     "vs_twin_p": 0.7619047619047619
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 253,
+     "avg_r": 0.0032966604906459803,
+     "avg_trade_usd": 1.75,
+     "win_rate": 0.6561,
+     "profit_factor": 1.012,
+     "vs_twin_usd": 1.8748987365523269,
+     "vs_twin_p": 0.47619047619047616
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1025,
+     "avg_r": 0.003410691709548051,
+     "avg_trade_usd": 13.99,
+     "win_rate": 0.6693,
+     "profit_factor": 1.107,
+     "vs_twin_usd": 23.616569112517922,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 248,
+     "avg_r": 0.007502413846505054,
+     "avg_trade_usd": 25.57,
+     "win_rate": 0.6694,
+     "profit_factor": 1.209,
+     "vs_twin_usd": 25.52009214307562,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1106,
+     "avg_r": -0.005709531398122278,
+     "avg_trade_usd": -7.28,
+     "win_rate": 0.6438,
+     "profit_factor": 0.952,
+     "vs_twin_usd": 6.447028881514606,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 283,
+     "avg_r": 0.032667050199088214,
+     "avg_trade_usd": 59.05,
+     "win_rate": 0.7244,
+     "profit_factor": 1.626,
+     "vs_twin_usd": 58.50719941100071,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 797,
+     "avg_r": 0.029412914569713983,
+     "avg_trade_usd": 7.28,
+     "win_rate": 0.8118,
+     "profit_factor": 1.302,
+     "vs_twin_usd": -0.10776720283073438,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 235,
+     "avg_r": -0.006229398395354733,
+     "avg_trade_usd": -4.42,
+     "win_rate": 0.6511,
+     "profit_factor": 0.934,
+     "vs_twin_usd": -5.245499409671789,
+     "vs_twin_p": 0.6666666666666666
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 838,
+     "avg_r": 0.034743579995531564,
+     "avg_trade_usd": 10539.38,
+     "win_rate": 0.7709,
+     "profit_factor": 1.491,
+     "vs_twin_usd": 1219.3793290930516,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 215,
+     "avg_r": 0.0041862451786797575,
+     "avg_trade_usd": 13.36,
+     "win_rate": 0.6512,
+     "profit_factor": 1.1,
+     "vs_twin_usd": -5.89338871634976,
+     "vs_twin_p": 0.6666666666666666
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 850,
+     "avg_r": 0.007739157282571309,
+     "avg_trade_usd": 16.36,
+     "win_rate": 0.6729,
+     "profit_factor": 1.215,
+     "vs_twin_usd": 8.921894592970059,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 213,
+     "avg_r": -0.014182155753561762,
+     "avg_trade_usd": -18.75,
+     "win_rate": 0.6009,
+     "profit_factor": 0.861,
+     "vs_twin_usd": -3.8536801729550305,
+     "vs_twin_p": 0.6666666666666666
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 975,
+     "avg_r": 0.010576277715790686,
+     "avg_trade_usd": 5.13,
+     "win_rate": 0.681,
+     "profit_factor": 1.171,
+     "vs_twin_usd": 5.811396230817582,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 228,
+     "avg_r": 0.0197961219593023,
+     "avg_trade_usd": 12.9,
+     "win_rate": 0.7149,
+     "profit_factor": 1.335,
+     "vs_twin_usd": 18.56549733712885,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 4.6,
+  "run_id": "lab_f0ad170cb8e54114"
+ },
+ "ofz_buy_early": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[LONG] ob_created(direction=bullish) -> within 12 bars: choch(direction=bullish) | filters: none | entry: next_open | stop: atr | target: prior swing (min 1.0R) | horizon: 96 bars",
+   "spec_hash": "fc5929198ec7d98b7e0d3dd9650a77ce",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 10,
+   "positive_both": 5,
+   "beat_random_both": 1,
+   "sign_test_p_validate": 0.046142578125,
+   "median_dev_r": -0.004952094310450431,
+   "median_val_r": 0.009867032401301415
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 400,
+     "avg_r": -0.06402320534416596,
+     "avg_trade_usd": -5.53,
+     "win_rate": 0.5025,
+     "profit_factor": 0.52,
+     "vs_twin_usd": 0.3268054462631671,
+     "vs_twin_p": 0.23809523809523808
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 328,
+     "avg_r": -0.011463861058809496,
+     "avg_trade_usd": -4.47,
+     "win_rate": 0.6372,
+     "profit_factor": 0.892,
+     "vs_twin_usd": 3.847031988650455,
+     "vs_twin_p": 0.23809523809523808
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 432,
+     "avg_r": -0.43219982225263937,
+     "avg_trade_usd": -1.46,
+     "win_rate": 0.0833,
+     "profit_factor": 0.066,
+     "vs_twin_usd": 0.19647459590517768,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 335,
+     "avg_r": -0.05693793161790883,
+     "avg_trade_usd": -1.58,
+     "win_rate": 0.5493,
+     "profit_factor": 0.561,
+     "vs_twin_usd": -0.020048506376247666,
+     "vs_twin_p": 0.5714285714285714
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1040,
+     "avg_r": -0.008873608433006273,
+     "avg_trade_usd": -19.11,
+     "win_rate": 0.6375,
+     "profit_factor": 0.885,
+     "vs_twin_usd": -1.2100762539534458,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 268,
+     "avg_r": 0.0260550370071911,
+     "avg_trade_usd": 56.86,
+     "win_rate": 0.7276,
+     "profit_factor": 1.509,
+     "vs_twin_usd": 72.04501947562133,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1030,
+     "avg_r": -0.0011804375082605934,
+     "avg_trade_usd": -4.96,
+     "win_rate": 0.6466,
+     "profit_factor": 0.97,
+     "vs_twin_usd": 9.80497805828392,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 267,
+     "avg_r": 0.004534687773780868,
+     "avg_trade_usd": -3.69,
+     "win_rate": 0.6592,
+     "profit_factor": 0.977,
+     "vs_twin_usd": 12.921756092465884,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1042,
+     "avg_r": -0.007079676207242935,
+     "avg_trade_usd": -11.0,
+     "win_rate": 0.6651,
+     "profit_factor": 0.95,
+     "vs_twin_usd": 19.608959177636414,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 266,
+     "avg_r": 0.0010489783825466238,
+     "avg_trade_usd": -8.47,
+     "win_rate": 0.6654,
+     "profit_factor": 0.963,
+     "vs_twin_usd": 25.234711184453907,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1018,
+     "avg_r": -0.006477488455721366,
+     "avg_trade_usd": -12.11,
+     "win_rate": 0.6464,
+     "profit_factor": 0.921,
+     "vs_twin_usd": -3.44794685655083,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 257,
+     "avg_r": 0.016600039809659507,
+     "avg_trade_usd": 31.36,
+     "win_rate": 0.6848,
+     "profit_factor": 1.25,
+     "vs_twin_usd": 53.32379060261122,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1143,
+     "avg_r": -0.004952094310450431,
+     "avg_trade_usd": 6.53,
+     "win_rate": 0.6535,
+     "profit_factor": 1.051,
+     "vs_twin_usd": 8.065835226581362,
+     "vs_twin_p": 0.23809523809523808
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 273,
+     "avg_r": -0.0004306369308607189,
+     "avg_trade_usd": 1.68,
+     "win_rate": 0.652,
+     "profit_factor": 1.012,
+     "vs_twin_usd": 8.35631466357457,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1051,
+     "avg_r": 0.006620076040066872,
+     "avg_trade_usd": 19.69,
+     "win_rate": 0.6803,
+     "profit_factor": 1.152,
+     "vs_twin_usd": 29.32916646382425,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 269,
+     "avg_r": 0.00604416844036527,
+     "avg_trade_usd": 8.37,
+     "win_rate": 0.6952,
+     "profit_factor": 1.057,
+     "vs_twin_usd": 8.423087923260226,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 982,
+     "avg_r": -0.008642290090737397,
+     "avg_trade_usd": -14.94,
+     "win_rate": 0.6324,
+     "profit_factor": 0.908,
+     "vs_twin_usd": 0.14496062237233964,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 248,
+     "avg_r": 0.025259921165244698,
+     "avg_trade_usd": 59.3,
+     "win_rate": 0.746,
+     "profit_factor": 1.552,
+     "vs_twin_usd": 48.67396025568752,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 734,
+     "avg_r": 0.04092140460178066,
+     "avg_trade_usd": 13.86,
+     "win_rate": 0.8474,
+     "profit_factor": 1.662,
+     "vs_twin_usd": 4.991331905414601,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 248,
+     "avg_r": 0.009867032401301415,
+     "avg_trade_usd": 7.42,
+     "win_rate": 0.7177,
+     "profit_factor": 1.115,
+     "vs_twin_usd": 9.226342668026964,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 804,
+     "avg_r": 0.040486552942921986,
+     "avg_trade_usd": 21214.79,
+     "win_rate": 0.8147,
+     "profit_factor": 2.417,
+     "vs_twin_usd": 20147.75428592753,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 193,
+     "avg_r": 0.028039128498905875,
+     "avg_trade_usd": 50.65,
+     "win_rate": 0.7513,
+     "profit_factor": 1.464,
+     "vs_twin_usd": 22.625433436078417,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 917,
+     "avg_r": 0.011243852864056969,
+     "avg_trade_usd": 26.47,
+     "win_rate": 0.6848,
+     "profit_factor": 1.379,
+     "vs_twin_usd": 19.486210810196752,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 236,
+     "avg_r": 0.01893389999046007,
+     "avg_trade_usd": 37.63,
+     "win_rate": 0.6695,
+     "profit_factor": 1.401,
+     "vs_twin_usd": 44.13873954996598,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "positive both \u00b7 beats random"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 923,
+     "avg_r": 0.004377735656730281,
+     "avg_trade_usd": 5.26,
+     "win_rate": 0.6988,
+     "profit_factor": 1.161,
+     "vs_twin_usd": 3.5623467126283908,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 228,
+     "avg_r": 0.023168921499418408,
+     "avg_trade_usd": 16.52,
+     "win_rate": 0.7237,
+     "profit_factor": 1.467,
+     "vs_twin_usd": 22.387326721063268,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 2.5,
+  "run_id": "lab_d7b00bd4482a4aaf"
+ },
+ "ofz_sell_early": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[SHORT] ob_created(direction=bearish) -> within 12 bars: choch(direction=bearish) | filters: none | entry: next_open | stop: atr | target: prior swing (min 1.0R) | horizon: 96 bars",
+   "spec_hash": "524344edc4a89502197b84e4c23bdbf1",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 10,
+   "positive_both": 4,
+   "beat_random_both": 1,
+   "sign_test_p_validate": 0.046142578125,
+   "median_dev_r": -0.0002984543934148993,
+   "median_val_r": 0.007631705567093114
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 443,
+     "avg_r": -0.06929240133819181,
+     "avg_trade_usd": -5.64,
+     "win_rate": 0.4876,
+     "profit_factor": 0.576,
+     "vs_twin_usd": 1.2152754555059584,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 321,
+     "avg_r": 0.008761137361336453,
+     "avg_trade_usd": 2.54,
+     "win_rate": 0.6698,
+     "profit_factor": 1.075,
+     "vs_twin_usd": 8.643835341558146,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 435,
+     "avg_r": -0.4178422941690517,
+     "avg_trade_usd": -1.62,
+     "win_rate": 0.1034,
+     "profit_factor": 0.083,
+     "vs_twin_usd": 0.05881058115841653,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 347,
+     "avg_r": -0.04218578705728527,
+     "avg_trade_usd": -0.95,
+     "win_rate": 0.5418,
+     "profit_factor": 0.69,
+     "vs_twin_usd": 0.9203476656300966,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1062,
+     "avg_r": -0.0002984543934148993,
+     "avg_trade_usd": 5.79,
+     "win_rate": 0.646,
+     "profit_factor": 1.04,
+     "vs_twin_usd": 14.612014753118036,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 271,
+     "avg_r": 0.00977017229056448,
+     "avg_trade_usd": 23.84,
+     "win_rate": 0.6716,
+     "profit_factor": 1.171,
+     "vs_twin_usd": 21.784864343998137,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1104,
+     "avg_r": -0.004659267057873416,
+     "avg_trade_usd": -4.44,
+     "win_rate": 0.6649,
+     "profit_factor": 0.974,
+     "vs_twin_usd": 6.011699193819848,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 251,
+     "avg_r": 0.012660072480931577,
+     "avg_trade_usd": 37.76,
+     "win_rate": 0.6892,
+     "profit_factor": 1.293,
+     "vs_twin_usd": 16.068254322177914,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1081,
+     "avg_r": -0.0109746712024542,
+     "avg_trade_usd": -28.66,
+     "win_rate": 0.6577,
+     "profit_factor": 0.879,
+     "vs_twin_usd": -13.175278936938156,
+     "vs_twin_p": 0.7619047619047619
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 279,
+     "avg_r": 0.012546671992537861,
+     "avg_trade_usd": 28.8,
+     "win_rate": 0.6882,
+     "profit_factor": 1.144,
+     "vs_twin_usd": 31.288486915751065,
+     "vs_twin_p": 0.23809523809523808
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1064,
+     "avg_r": -0.00013936704002089732,
+     "avg_trade_usd": 9.97,
+     "win_rate": 0.6551,
+     "profit_factor": 1.071,
+     "vs_twin_usd": 23.859423332747895,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 287,
+     "avg_r": 0.0016541300027861083,
+     "avg_trade_usd": 15.51,
+     "win_rate": 0.6516,
+     "profit_factor": 1.116,
+     "vs_twin_usd": 20.75791994151073,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1083,
+     "avg_r": -0.015844872565192448,
+     "avg_trade_usd": -24.98,
+     "win_rate": 0.6168,
+     "profit_factor": 0.834,
+     "vs_twin_usd": -3.5388941250672694,
+     "vs_twin_p": 0.5714285714285714
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 248,
+     "avg_r": 0.00747847583098076,
+     "avg_trade_usd": 14.15,
+     "win_rate": 0.6935,
+     "profit_factor": 1.103,
+     "vs_twin_usd": 27.964278521917514,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1067,
+     "avg_r": -0.004260002810785659,
+     "avg_trade_usd": -9.38,
+     "win_rate": 0.6504,
+     "profit_factor": 0.936,
+     "vs_twin_usd": 7.191086933679697,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 261,
+     "avg_r": -0.02452900608413437,
+     "avg_trade_usd": -37.45,
+     "win_rate": 0.6245,
+     "profit_factor": 0.779,
+     "vs_twin_usd": -28.175476940223913,
+     "vs_twin_p": 0.9523809523809523
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 1035,
+     "avg_r": 0.002364331505271988,
+     "avg_trade_usd": 6.31,
+     "win_rate": 0.6522,
+     "profit_factor": 1.043,
+     "vs_twin_usd": 33.93129251294526,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 249,
+     "avg_r": -0.024725809420211565,
+     "avg_trade_usd": -35.46,
+     "win_rate": 0.6104,
+     "profit_factor": 0.807,
+     "vs_twin_usd": 6.278275651100792,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 811,
+     "avg_r": 0.037576200611138554,
+     "avg_trade_usd": 9.85,
+     "win_rate": 0.8089,
+     "profit_factor": 1.413,
+     "vs_twin_usd": 4.7711295154799025,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 268,
+     "avg_r": 0.006874247650433818,
+     "avg_trade_usd": 7.88,
+     "win_rate": 0.6903,
+     "profit_factor": 1.122,
+     "vs_twin_usd": 17.897247679641602,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 777,
+     "avg_r": 0.03593110046861032,
+     "avg_trade_usd": 20083.09,
+     "win_rate": 0.7825,
+     "profit_factor": 2.219,
+     "vs_twin_usd": 8364.945239881816,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 207,
+     "avg_r": 0.010877221721046541,
+     "avg_trade_usd": 8.36,
+     "win_rate": 0.6763,
+     "profit_factor": 1.057,
+     "vs_twin_usd": 51.47257137849482,
+     "vs_twin_p": 0.047619047619047616
+    },
+    "status": "positive both \u00b7 beats random"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 907,
+     "avg_r": 0.010961689562187382,
+     "avg_trade_usd": 16.92,
+     "win_rate": 0.6836,
+     "profit_factor": 1.226,
+     "vs_twin_usd": 7.755816365519113,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 239,
+     "avg_r": 0.007631705567093114,
+     "avg_trade_usd": 11.24,
+     "win_rate": 0.682,
+     "profit_factor": 1.088,
+     "vs_twin_usd": -0.45011295711861443,
+     "vs_twin_p": 0.5238095238095238
+    },
+    "status": "positive both"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 913,
+     "avg_r": 0.010369286873878397,
+     "avg_trade_usd": 5.26,
+     "win_rate": 0.6878,
+     "profit_factor": 1.172,
+     "vs_twin_usd": 4.429877554130058,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 254,
+     "avg_r": 0.01897989710634251,
+     "avg_trade_usd": 13.44,
+     "win_rate": 0.7165,
+     "profit_factor": 1.331,
+     "vs_twin_usd": 14.876170216895574,
+     "vs_twin_p": 0.09523809523809523
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 2.5,
+  "run_id": "lab_c5ee8f57d7af48c4"
+ },
+ "liq_run_early": {
+  "rule": {
+   "label": "custom rule (rule builder)",
+   "description": "[BOTH] sweep(side=SELL_SIDE, pool=equal) -> within 12 bars: bos(direction=bullish) | filters: htf_trend eq bullish {'tf_mult': 12, 'ema': 50} | entry: next_open | stop: sweep_extreme | target: 2.0R | horizon: 96 bars",
+   "spec_hash": "e62ed840a196aeb1d7deea3c66ca932b",
+   "hypothesis_id": null
+  },
+  "timeframe": "15m",
+  "exit": {
+   "stop_atr": 30.0,
+   "target_r": 0.12,
+   "time_stop_bars": 96,
+   "contracts": 1,
+   "mode": "atr"
+  },
+  "placebo_sets": 20,
+  "summary": {
+   "markets": 13,
+   "markets_traded": 13,
+   "positive_in_validate": 5,
+   "positive_both": 1,
+   "beat_random_both": 0,
+   "sign_test_p_validate": 0.8665771484375,
+   "median_dev_r": -0.0228704513092888,
+   "median_val_r": -0.02664328631379433
+  },
+  "rows": [
+   {
+    "symbol": "BTCUSDT",
+    "asset_class": "crypto",
+    "instrument": "MBT",
+    "dataset_id": "mds_10c5f1244a82445f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 22,
+     "avg_r": -0.058974576964960085,
+     "avg_trade_usd": -2.59,
+     "win_rate": 0.4545,
+     "profit_factor": 0.628,
+     "vs_twin_usd": 4.568573496501344,
+     "vs_twin_p": 0.14285714285714285
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 14,
+     "avg_r": -0.19685208017649147,
+     "avg_trade_usd": -53.27,
+     "win_rate": 0.4286,
+     "profit_factor": 0.224,
+     "vs_twin_usd": -37.490065630329376,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "ETHUSDT",
+    "asset_class": "crypto",
+    "instrument": "MET",
+    "dataset_id": "mds_e70fb9023bd54ee8",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2017\u20132020 \u00b7 develop",
+     "n": 24,
+     "avg_r": -0.37933625223391515,
+     "avg_trade_usd": -1.46,
+     "win_rate": 0.0417,
+     "profit_factor": 0.103,
+     "vs_twin_usd": 0.21857348336570892,
+     "vs_twin_p": 0.2857142857142857
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 20,
+     "avg_r": -0.08857802433316726,
+     "avg_trade_usd": -1.49,
+     "win_rate": 0.45,
+     "profit_factor": 0.51,
+     "vs_twin_usd": -0.3387286802182119,
+     "vs_twin_p": 0.7619047619047619
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "AUDUSD",
+    "asset_class": "fx",
+    "instrument": "AUDUSD",
+    "dataset_id": "mds_b86c1aae0fff46bd",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 26,
+     "avg_r": -0.0029792160166959136,
+     "avg_trade_usd": 21.74,
+     "win_rate": 0.6538,
+     "profit_factor": 1.129,
+     "vs_twin_usd": -14.684203580983269,
+     "vs_twin_p": 0.5714285714285714
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 8,
+     "avg_r": 0.013904366756994892,
+     "avg_trade_usd": -53.13,
+     "win_rate": 0.625,
+     "profit_factor": 0.676,
+     "vs_twin_usd": -82.38682584750902,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "EURUSD",
+    "asset_class": "fx",
+    "instrument": "EURUSD",
+    "dataset_id": "mds_c53b461306064499",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 46,
+     "avg_r": -0.011060557768781348,
+     "avg_trade_usd": -44.24,
+     "win_rate": 0.6739,
+     "profit_factor": 0.749,
+     "vs_twin_usd": -62.14774255397478,
+     "vs_twin_p": 0.9047619047619048
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 11,
+     "avg_r": -0.18635157676664732,
+     "avg_trade_usd": -227.62,
+     "win_rate": 0.5455,
+     "profit_factor": 0.373,
+     "vs_twin_usd": -202.58584790112585,
+     "vs_twin_p": 1.0
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "GBPUSD",
+    "asset_class": "fx",
+    "instrument": "GBPUSD",
+    "dataset_id": "mds_f09d0beef9414ea3",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 44,
+     "avg_r": -0.06604638091181537,
+     "avg_trade_usd": -194.39,
+     "win_rate": 0.5909,
+     "profit_factor": 0.435,
+     "vs_twin_usd": -215.2327870878502,
+     "vs_twin_p": 1.0
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 12,
+     "avg_r": 0.008567113489646058,
+     "avg_trade_usd": 43.53,
+     "win_rate": 0.6667,
+     "profit_factor": 1.233,
+     "vs_twin_usd": -5.718258749849731,
+     "vs_twin_p": 0.6190476190476191
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "NZDUSD",
+    "asset_class": "fx",
+    "instrument": "NZDUSD",
+    "dataset_id": "mds_127f4d8d50c14888",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 39,
+     "avg_r": -0.0228704513092888,
+     "avg_trade_usd": -73.03,
+     "win_rate": 0.641,
+     "profit_factor": 0.605,
+     "vs_twin_usd": -87.55009298754983,
+     "vs_twin_p": 1.0
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 10,
+     "avg_r": 0.013064981967402235,
+     "avg_trade_usd": 49.64,
+     "win_rate": 0.8,
+     "profit_factor": 1.401,
+     "vs_twin_usd": 54.998125604491534,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCAD",
+    "asset_class": "fx",
+    "instrument": "USDCAD",
+    "dataset_id": "mds_c52b213c6a7a47fe",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 36,
+     "avg_r": -0.07881054200930503,
+     "avg_trade_usd": -115.62,
+     "win_rate": 0.5833,
+     "profit_factor": 0.486,
+     "vs_twin_usd": -113.86020549045587,
+     "vs_twin_p": 1.0
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 12,
+     "avg_r": -0.03517956159020821,
+     "avg_trade_usd": -94.37,
+     "win_rate": 0.5,
+     "profit_factor": 0.561,
+     "vs_twin_usd": -132.71883222863133,
+     "vs_twin_p": 0.9047619047619048
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "USDCHF",
+    "asset_class": "fx",
+    "instrument": "USDCHF",
+    "dataset_id": "mds_e60f44ff8bb0406f",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 53,
+     "avg_r": 0.005573124018216303,
+     "avg_trade_usd": 11.57,
+     "win_rate": 0.6981,
+     "profit_factor": 1.098,
+     "vs_twin_usd": 16.48032427125412,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 15,
+     "avg_r": -0.02664328631379433,
+     "avg_trade_usd": 13.55,
+     "win_rate": 0.6667,
+     "profit_factor": 1.109,
+     "vs_twin_usd": 11.292702201870142,
+     "vs_twin_p": 0.38095238095238093
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "USDJPY",
+    "asset_class": "fx",
+    "instrument": "USDJPY",
+    "dataset_id": "mds_d1dd27d657994e10",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 39,
+     "avg_r": -0.032772047876703354,
+     "avg_trade_usd": -61.69,
+     "win_rate": 0.5897,
+     "profit_factor": 0.63,
+     "vs_twin_usd": -62.09946566305069,
+     "vs_twin_p": 0.9047619047619048
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 8,
+     "avg_r": 0.03869871816316453,
+     "avg_trade_usd": 37.88,
+     "win_rate": 0.75,
+     "profit_factor": 1.65,
+     "vs_twin_usd": 36.54971770039682,
+     "vs_twin_p": 0.42857142857142855
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "SPXUSD",
+    "asset_class": "index",
+    "instrument": "MES",
+    "dataset_id": "mds_cb9c03e5699540a5",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 25,
+     "avg_r": 0.042096001183617816,
+     "avg_trade_usd": 17.85,
+     "win_rate": 0.88,
+     "profit_factor": 2.069,
+     "vs_twin_usd": 10.171508325912486,
+     "vs_twin_p": 0.3333333333333333
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 10,
+     "avg_r": -0.053636339565758404,
+     "avg_trade_usd": -68.44,
+     "win_rate": 0.5,
+     "profit_factor": 0.391,
+     "vs_twin_usd": -67.11959333486385,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "UDXUSD",
+    "asset_class": "index",
+    "instrument": "DX",
+    "dataset_id": "mds_aa3786af5b6f4550",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 29,
+     "avg_r": 0.05004418965521305,
+     "avg_trade_usd": 32523.53,
+     "win_rate": 0.7931,
+     "profit_factor": 6.817,
+     "vs_twin_usd": 21430.88955373897,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 5,
+     "avg_r": -0.17879975353835662,
+     "avg_trade_usd": -99.91,
+     "win_rate": 0.6,
+     "profit_factor": 0.547,
+     "vs_twin_usd": -54.805868948973014,
+     "vs_twin_p": 0.8095238095238095
+    },
+    "status": "develop only"
+   },
+   {
+    "symbol": "XAGUSD",
+    "asset_class": "metal",
+    "instrument": "SIL",
+    "dataset_id": "mds_68371815cc1b4346",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 52,
+     "avg_r": -0.05165428863336598,
+     "avg_trade_usd": -33.23,
+     "win_rate": 0.6346,
+     "profit_factor": 0.715,
+     "vs_twin_usd": -17.639565485341016,
+     "vs_twin_p": 0.7142857142857143
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 8,
+     "avg_r": -0.01252467548725665,
+     "avg_trade_usd": -39.15,
+     "win_rate": 0.625,
+     "profit_factor": 0.73,
+     "vs_twin_usd": -82.44945232325333,
+     "vs_twin_p": 0.8571428571428571
+    },
+    "status": "negative"
+   },
+   {
+    "symbol": "XAUUSD",
+    "asset_class": "metal",
+    "instrument": "MGC",
+    "dataset_id": "mds_9ffdb6f7019e438b",
+    "execution": "5-minute bars",
+    "long_history": true,
+    "dev": {
+     "label": "2012\u20132020 \u00b7 develop",
+     "n": 54,
+     "avg_r": 0.05043726083303419,
+     "avg_trade_usd": 19.13,
+     "win_rate": 0.7963,
+     "profit_factor": 2.152,
+     "vs_twin_usd": 18.272910459187365,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "val": {
+     "label": "2021 \u2013 Jun 2023 \u00b7 validate",
+     "n": 13,
+     "avg_r": 0.06903853339031857,
+     "avg_trade_usd": 50.56,
+     "win_rate": 0.8462,
+     "profit_factor": 7.832,
+     "vs_twin_usd": 49.5992716486857,
+     "vs_twin_p": 0.19047619047619047
+    },
+    "status": "positive both"
+   }
+  ],
+  "minutes": 2.7,
+  "run_id": "lab_82cda3d22eb440a7"
+ }
+}

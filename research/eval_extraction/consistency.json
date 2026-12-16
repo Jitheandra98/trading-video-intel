@@ -1,0 +1,289 @@
+{
+ "summary": {
+  "sources": 25,
+  "same_count": 20,
+  "same_directions": 19,
+  "mean_concept_jaccard": 0.488,
+  "no_setup_sources_still_none": 4,
+  "no_setup_sources": 5,
+  "mean_concept_jaccard_canonical": 0.55,
+  "note": "canonical = concepts mapped to the engine vocabulary (ai_to_rule._alias); free-text OTHER: concepts excluded"
+ },
+ "rows": [
+  {
+   "id": "vid_37b20186d8b64f7e",
+   "title": "Liquidity Grabs Explained",
+   "n1": 1,
+   "n2": 2,
+   "same_count": false,
+   "same_directions": false,
+   "jaccard": 0.6,
+   "zero_both": false,
+   "jaccard_canonical": 0.6
+  },
+  {
+   "id": "vid_cb5afe302aff4075",
+   "title": "ICT Obsidian Teaching",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.176,
+   "zero_both": false,
+   "jaccard_canonical": 0.3
+  },
+  {
+   "id": "vid_4da992af18254f86",
+   "title": "Reclaimed Order Block; How to Use and Trade in ICT",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.5,
+   "zero_both": false,
+   "jaccard_canonical": 0.857
+  },
+  {
+   "id": "vid_ab01a3acd643487d",
+   "title": "NQ High Of Day Short Review",
+   "n1": 1,
+   "n2": 2,
+   "same_count": false,
+   "same_directions": false,
+   "jaccard": 0.25,
+   "zero_both": false,
+   "jaccard_canonical": 0.4
+  },
+  {
+   "id": "vid_0adab443175f4b8a",
+   "title": "Owner clip 10-05 01:04",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 1.0,
+   "zero_both": false,
+   "jaccard_canonical": 1.0
+  },
+  {
+   "id": "vid_df791f78cb844a90",
+   "title": "Breaker Block: Identifying Support and Resistance Zones and Liquidity",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.857,
+   "zero_both": false,
+   "jaccard_canonical": 0.857
+  },
+  {
+   "id": "vid_5dd9a1935f80498e",
+   "title": "Displacement Move; Bullish and Bearish Aggressive Moves",
+   "n1": 2,
+   "n2": 1,
+   "same_count": false,
+   "same_directions": false,
+   "jaccard": 0.4,
+   "zero_both": false,
+   "jaccard_canonical": 0.4
+  },
+  {
+   "id": "vid_5e40981e01cc4118",
+   "title": "PAT Backtester: Strategy Examples",
+   "n1": 2,
+   "n2": 2,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.333,
+   "zero_both": false,
+   "jaccard_canonical": 0.333
+  },
+  {
+   "id": "vid_4a00cbc04ac249c5",
+   "title": "NQ Consolidation Day Algorithmic Rules In Action",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.118,
+   "zero_both": false,
+   "jaccard_canonical": 0.167
+  },
+  {
+   "id": "vid_c3160659a773437d",
+   "title": "Liquidity Void (LV): How to Trade Using Liquidity Voids in ICT",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.444,
+   "zero_both": false,
+   "jaccard_canonical": 0.5
+  },
+  {
+   "id": "vid_77e0abe5b1cd414c",
+   "title": "Order Block (OB): Complete Guide to ICT Order Blocks & Trading",
+   "n1": 2,
+   "n2": 2,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.667,
+   "zero_both": false,
+   "jaccard_canonical": 0.667
+  },
+  {
+   "id": "vid_9a02a4b8f75e4df3",
+   "title": "NQ December Asian Session Execution 09/29/2026",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.5,
+   "zero_both": false,
+   "jaccard_canonical": 0.571
+  },
+  {
+   "id": "vid_4ac88719b3cf437f",
+   "title": "How New Students Should Start Part 2",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.3,
+   "zero_both": false,
+   "jaccard_canonical": 0.375
+  },
+  {
+   "id": "vid_18c10554c10c4f53",
+   "title": "ICT 30 Pip Trading Setup \u2013 Top Down Chart Analysis",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.636,
+   "zero_both": false,
+   "jaccard_canonical": 0.636
+  },
+  {
+   "id": "vid_459d625bbfe34bd7",
+   "title": "How New Students Should Start Part 1",
+   "n1": 1,
+   "n2": 2,
+   "same_count": false,
+   "same_directions": false,
+   "jaccard": 0.25,
+   "zero_both": false,
+   "jaccard_canonical": 0.5
+  },
+  {
+   "id": "vid_74acef8eee4b4117",
+   "title": "Reversal Detection Tools & Patterns: Indicators & Strategies",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.0,
+   "zero_both": false,
+   "jaccard_canonical": 0.0
+  },
+  {
+   "id": "vid_374bbb9003b44962",
+   "title": "Opening Range Breakout (ORB) Trading Strategy Explained: How to Identify and Trade It",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.333,
+   "zero_both": false,
+   "jaccard_canonical": 0.5
+  },
+  {
+   "id": "vid_6a71556041c8483f",
+   "title": "NQ Trade Review & Deep Dive Into Price Delivery",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.333,
+   "zero_both": false,
+   "jaccard_canonical": 0.333
+  },
+  {
+   "id": "vid_b9eaa4618403426f",
+   "title": "NQ Futures Review & 1st Presented Reflection FVG",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 0.444,
+   "zero_both": false,
+   "jaccard_canonical": 0.667
+  },
+  {
+   "id": "vid_78403def6ffe4ae4",
+   "title": "Owner strategy (2026-10-03)",
+   "n1": 1,
+   "n2": 1,
+   "same_count": true,
+   "same_directions": false,
+   "jaccard": 0.062,
+   "zero_both": false,
+   "jaccard_canonical": 0.083
+  },
+  {
+   "id": "vid_1c1e1493b11a4dad",
+   "title": "Fair Value Gaps (FVG) Explained",
+   "n1": 0,
+   "n2": 0,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 1.0,
+   "zero_both": true,
+   "jaccard_canonical": 1.0
+  },
+  {
+   "id": "vid_443758dc4cc74897",
+   "title": "Central Bank Trading Range Zones; Using CBDR in Trading",
+   "n1": 0,
+   "n2": 0,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 1.0,
+   "zero_both": true,
+   "jaccard_canonical": 1.0
+  },
+  {
+   "id": "vid_07d6bada181e4fd3",
+   "title": "Using POI in ICT Style \u2013 Multi-Timeframe Chart Analysis",
+   "n1": 0,
+   "n2": 0,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 1.0,
+   "zero_both": true,
+   "jaccard_canonical": 1.0
+  },
+  {
+   "id": "vid_bbc499814e5c48a7",
+   "title": "Previous Day\u2019s High and Low: How to Trade Using PDH and PDL",
+   "n1": 0,
+   "n2": 1,
+   "same_count": false,
+   "same_directions": false,
+   "jaccard": 0.0,
+   "zero_both": false,
+   "jaccard_canonical": 0.0
+  },
+  {
+   "id": "vid_e99bad223daa4c2e",
+   "title": "SFX Algo Toolkit: Take Profit & Stop Loss Levels",
+   "n1": 0,
+   "n2": 0,
+   "same_count": true,
+   "same_directions": true,
+   "jaccard": 1.0,
+   "zero_both": true,
+   "jaccard_canonical": 1.0
+  }
+ ]
+}

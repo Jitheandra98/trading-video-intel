@@ -20,9 +20,11 @@ import pandas as pd
 
 from tvie.detectors.core import MEvent, atr
 
-SIGNALS_VERSION = "1"
+SIGNALS_VERSION = "2"
 KINDS = ("vol_squeeze_break", "jump", "em_break", "em_fade", "bb_squeeze_fire", "rsi_reversion", "sma_cross", "td9",
-         "donchian_break", "opening_range_break", "clock")
+         "donchian_break", "opening_range_break", "clock",
+         # watch-video patterns (owner 2026-11-29: "add all these findings to the engine")
+         "w_spike_fail", "w_fast_morning_fade", "w_trend_4h", "w_nfp_reverse", "w_prevlow_double_bottom", "w_displacement_follow")
 
 
 def _hm(s: str) -> int:
@@ -155,6 +157,81 @@ def compute(kind: str, p: dict[str, Any], df: pd.DataFrame) -> list[MEvent]:
         hh = pd.Series(h).shift(1).rolling(N).max().to_numpy()
         ll = pd.Series(l).shift(1).rolling(N).min().to_numpy()
         sgn = np.where(c > hh, 1, np.where(c < ll, -1, 0))
+    elif kind == "w_spike_fail":             # P14: spike >= k x median range, next 2 bars give back >= frac -> fade (at bar i+2)
+        rng = h - l
+        med = pd.Series(rng).rolling(p.get("lookback", 480), min_periods=96).median().shift(1).to_numpy()
+        k, fr = p.get("k", 2.5), p.get("giveback", 0.5)
+        for i in np.flatnonzero(rng >= k * med):
+            j = i + 2
+            if j >= n:
+                continue
+            up = c[i] > o[i]
+            ext = h[i] if up else l[i]
+            mv = abs(ext - o[i])
+            give = (ext - c[j]) if up else (c[j] - ext)
+            if mv > 0 and give >= fr * mv:
+                sgn[j] = -1 if up else 1
+    elif kind == "w_fast_morning_fade":      # P18: by 10:00 NY the session range > prior 10-day median day range -> fade the move
+        et, mins, dates = _et(df)
+        sess = pd.Series((et - pd.Timedelta(hours=18)).date, index=range(n))   # gold day starts 18:00 NY
+        dr = pd.DataFrame({"s": sess, "h": h, "l": l}).groupby("s").agg(h=("h", "max"), l=("l", "min"))
+        med = (dr.h - dr.l).rolling(p.get("days", 10)).median().shift(1)
+        at = _hm(p.get("at", "10:00"))
+        first = pd.Series(range(n)).groupby(sess).transform("min").to_numpy()
+        for i in np.flatnonzero(mins == at):
+            a = first[i]
+            m = med.get(sess[i], np.nan)
+            if np.isnan(m):
+                continue
+            if h[a:i + 1].max() - l[a:i + 1].min() > p.get("k", 1.0) * m:
+                sgn[i] = -1 if c[i] > o[a] else 1
+    elif kind == "w_trend_4h":               # 3 sessions of higher highs+higher lows (or lower+lower) AND last 2 days of 4h agree
+        et, mins, dates = _et(df)
+        sess = pd.Series((et - pd.Timedelta(hours=18)).date, index=range(n))
+        dr = pd.DataFrame({"s": sess, "h": h, "l": l, "c": c}).groupby("s").agg(h=("h", "max"), l=("l", "min"), c=("c", "last"))
+        up = (dr.h > dr.h.shift(1)) & (dr.h.shift(1) > dr.h.shift(2)) & (dr.l > dr.l.shift(1))
+        dn = (dr.h < dr.h.shift(1)) & (dr.h.shift(1) < dr.h.shift(2)) & (dr.l < dr.l.shift(1))
+        c2 = dr.c - dr.c.shift(2)                       # 2-day close change ~ the 4h direction over the last 2 days
+        state = np.where(up & (c2 > 0), 1, np.where(dn & (c2 < 0), -1, 0))
+        state = pd.Series(state, index=dr.index).shift(1)          # known at the NEXT session's open
+        first = pd.Series(range(n)).groupby(sess).transform("min").to_numpy()
+        for i in np.flatnonzero(first == np.arange(n)):
+            v = state.get(sess[i], 0)
+            if v == v and v != 0:
+                sgn[i] = int(v)
+    elif kind == "w_nfp_reverse":            # P17: NFP Friday (approx = first Friday) -> opposite of Mon->Thu; enter at 08:45 NY
+        et, mins, dates = _et(df)
+        for i in np.flatnonzero((et.weekday == 4) & (et.day <= 7) & (mins == _hm(p.get("at", "08:45")))):
+            wk0 = np.flatnonzero((et.isocalendar().week.to_numpy() == et[i].isocalendar()[1]) & (et.year == et[i].year))
+            if len(wk0) < 50:
+                continue
+            thu = wk0[et[wk0].weekday <= 3]
+            if not len(thu):
+                continue
+            sgn[i] = -1 if c[thu[-1]] > o[wk0[0]] else 1
+    elif kind == "w_prevlow_double_bottom":  # P15: low within tol of the PRIOR session low, close back above -> long (mirror at high)
+        et, mins, dates = _et(df)
+        sess = pd.Series((et - pd.Timedelta(hours=18)).date, index=range(n))
+        dr = pd.DataFrame({"s": sess, "h": h, "l": l}).groupby("s").agg(h=("h", "max"), l=("l", "min"))
+        pl, ph = sess.map(dr.l.shift(1)).to_numpy(float), sess.map(dr.h.shift(1)).to_numpy(float)
+        tol = p.get("tol", 0.3)
+        lo_hit = (np.abs(l - pl) <= tol) & (c > pl)
+        hi_hit = (np.abs(h - ph) <= tol) & (c < ph)
+        sgn = np.where(lo_hit, 1, np.where(hi_hit, -1, 0))
+        seen = set()                                     # first touch per session only
+        for i in np.flatnonzero(sgn):
+            key = (sess[i], sgn[i])
+            if key in seen:
+                sgn[i] = 0
+            seen.add(key)
+    elif kind == "w_displacement_follow":    # P4 / one-way release candle: big candle closing near its extreme -> follow
+        rng = h - l
+        med = pd.Series(rng).rolling(p.get("lookback", 480), min_periods=96).median().shift(1).to_numpy()
+        k = p.get("k", 2.5)
+        big = rng >= k * med
+        upc = big & (c > o) & ((h - c) <= p.get("retrace", 0.15) * rng)
+        dnc = big & (c < o) & ((c - l) <= p.get("retrace", 0.15) * rng)
+        sgn = np.where(upc, 1, np.where(dnc, -1, 0))
     else:
         raise ValueError(f"unknown signal kind {kind}; choose one of {', '.join(KINDS)}")
     bars = np.flatnonzero(sgn)

@@ -12,7 +12,7 @@ import pandas as pd
 
 from tvie.detectors.core import MEvent, first_touch
 
-ZONE_VERSION = "1.0.0"
+ZONE_VERSION = "1.1.0"   # 1.1.0: level_test, structure_state, dealing_range (operationalizer v4)
 
 DEFINITIONS = {
     "ob_created": "order block = full range of the last opposite-colour candle within 5 bars before a displacement "
@@ -33,6 +33,14 @@ DEFINITIONS = {
            "price before the last confirmation; stop beyond the leg origin",
     "leg_retrace": "retracement entry without a named zone = limit at the 50% retracement of that leg",
     "range_regime": "range context = the last 20 bars span <= 4 ATR",
+    "level_test": "support / resistance = an active liquidity level (prior swing high/low, equal highs/lows, previous day/"
+                  "week high/low, Asia or previous-session high/low). HOLD = price trades to within 0.1 ATR of the level "
+                  "(or wicks through it) and the bar CLOSES back on the level's side; BREAK = the first close through it. "
+                  "Each level is used once",
+    "structure_state": "market structure = the last two confirmed swing highs and swing lows (3-bar fractals) known at "
+                       "the bar: HH = the last swing high is above the one before, HL / LH / LL likewise",
+    "dealing_range": "premium / discount = where the close sits in the high-low range of the last 96 bars: discount = "
+                     "lower half, premium = upper half, equilibrium = the middle 40-60 %",
 }
 
 
@@ -144,7 +152,88 @@ def range_regime(df: pd.DataFrame, a: np.ndarray, window: int = 20, max_atr: flo
     return np.where(np.isfinite(span) & np.isfinite(a), span <= max_atr * a, False)
 
 
+def level_tests(df: pd.DataFrame, pools, a: np.ndarray, tol_atr: float = 0.1) -> list[MEvent]:
+    """Support/resistance HOLD and BREAK events on active liquidity levels (causal: known at the bar's close).
+    A SELL_SIDE level (a low) held = bullish event; broken (close below) = bearish event. BUY_SIDE mirrored."""
+    h, l, c = (df[k].to_numpy() for k in ("high", "low", "close"))
+    n = len(df)
+    by_start: dict[int, list[int]] = {}
+    for k, p in enumerate(pools):
+        if p.available_from < n:
+            by_start.setdefault(p.available_from, []).append(k)
+    active: set[int] = set()
+    out: list[MEvent] = []
+    for i in range(n):
+        active.update(by_start.get(i, []))
+        if not active or not np.isfinite(a[i]):
+            continue
+        tol = tol_atr * a[i]
+        hold = {"bullish": [], "bearish": []}
+        brk = {"bullish": [], "bearish": []}
+        done = []
+        for k in active:
+            p = pools[k]
+            if i > p.expires:
+                done.append(k)
+                continue
+            if p.side == "SELL_SIDE":
+                if c[i] < p.level:
+                    brk["bearish"].append(p); done.append(k)
+                elif l[i] <= p.level + tol:
+                    hold["bullish"].append(p); done.append(k)
+            else:
+                if c[i] > p.level:
+                    brk["bullish"].append(p); done.append(k)
+                elif h[i] >= p.level - tol:
+                    hold["bearish"].append(p); done.append(k)
+        active.difference_update(done)
+        for mode, grp in (("hold", hold), ("break", brk)):
+            for d, hits in grp.items():
+                if hits:
+                    out.append(MEvent("level_test", i, i, d, {"mode": mode, "pools": sorted({p.kind for p in hits}),
+                                                              "level": float(hits[0].level)}))
+    return out
+
+
+def structure_state(df: pd.DataFrame, swings: list[MEvent]) -> np.ndarray:
+    """(n, 4) bools [HH, HL, LH, LL] from the last two swings of each side KNOWN at each bar."""
+    n = len(df)
+    out = np.zeros((n, 4), dtype=bool)
+    his: list[float] = []
+    los: list[float] = []
+    evs = sorted(swings, key=lambda e: e.known_bar)
+    j = 0
+    for i in range(n):
+        while j < len(evs) and evs[j].known_bar <= i:
+            (his if evs[j].kind == "swing_high" else los).append(evs[j].attrs["price"])
+            j += 1
+        if len(his) >= 2:
+            out[i, 0], out[i, 2] = his[-1] > his[-2], his[-1] < his[-2]
+        if len(los) >= 2:
+            out[i, 1], out[i, 3] = los[-1] > los[-2], los[-1] < los[-2]
+    return out
+
+
+def dealing_range(df: pd.DataFrame, window: int = 96) -> np.ndarray:
+    """Position of the close in the high-low range of the last `window` bars (0 = low, 1 = high); NaN if flat."""
+    h, l, c = (df[k].to_numpy() for k in ("high", "low", "close"))
+    hi = pd.Series(h).rolling(window).max().to_numpy()
+    lo = pd.Series(l).rolling(window).min().to_numpy()
+    rng = hi - lo
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(rng > 0, (c - lo) / rng, np.nan)
+
+
 def compute(kind: str, df: pd.DataFrame, fs) -> list[MEvent] | np.ndarray:
+    if kind == "feel":                       # U5: market-feel name per candle (tvie.detectors.feel)
+        from tvie.detectors.feel import feelings
+        return feelings(df)
+    if kind == "level_test":
+        return level_tests(df, fs.pools, fs.atr)
+    if kind == "structure_state":
+        return structure_state(df, fs.swings)
+    if kind == "dealing_range":
+        return dealing_range(df)
     if kind == "ob_created":
         return order_blocks(df, fs.displacements)
     if kind == "breaker_created":

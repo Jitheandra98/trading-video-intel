@@ -94,9 +94,9 @@ def test_unassigned_concepts_block_the_faithful_rule_but_keep_a_variant():
     from tvie.hypotheses.generator import operationalize_full
 
     s = _setup(["CHOCH"], {})
-    s["unassigned"] = [{"concept": "SUPPORT", "direction": None, "negated": False}]
+    s["unassigned"] = [{"concept": "BPR", "direction": None, "negated": False}]   # SUPPORT maps since v4
     r = operationalize_full(s)
-    assert r.faithful is None and "SUPPORT" in r.unsupported and r.approx is not None
+    assert r.faithful is None and "BPR" in r.unsupported and r.approx is not None
 
 
 def test_a_long_or_short_trade_keeps_its_direction():

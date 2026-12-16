@@ -1,0 +1,26 @@
+{
+  "direction": "short",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "w_prevlow_double_bottom",
+      "tol": 0.3
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.5
+  },
+  "horizon_bars": 24,
+  "_note": "P15: touch prior-session low/high within 0.3, close back inside -> fade"
+}

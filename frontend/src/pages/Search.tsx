@@ -10,9 +10,10 @@ export default function Search() {
   const q = sp.get("q") ?? "";
   const [text, setText] = useState(q);
   const { data, error, loading } = useApi(q ? `/api/search?q=${encodeURIComponent(q)}` : null);
+  const rag = useApi(q ? `/api/rag/search?q=${encodeURIComponent(q)}&k=12` : null);
   return (
     <>
-      <div className="page-head"><div><h1>Search</h1><div className="muted">Ontology-normalised structured search + TF-IDF ranking (neural embeddings: planned).</div></div></div>
+      <div className="page-head"><div><h1>Search</h1><div className="muted">Meaning search (local embeddings + keywords + reranker, nothing leaves this Mac) plus ontology-structured search.</div></div></div>
       <form className="filters card" onSubmit={(e) => { e.preventDefault(); setSp({ q: text }); }}>
         <input value={text} onChange={(e) => setText(e.target.value)} style={{ flex: 1, minWidth: 260 }} placeholder="e.g. sweep -> displacement -> FVG" />
         <button className="primary">Search</button>
@@ -20,6 +21,13 @@ export default function Search() {
       </form>
       <Err e={error} />
       {loading && <div className="muted">Searching…</div>}
+      {rag.data && <div className="card"><h2>Best passages by meaning</h2>
+        {!rag.data.ready && <div className="muted">{rag.data.note}</div>}
+        {rag.data.ready && <div className="muted" style={{ marginBottom: 6 }}>{rag.data.meta.chunks} passages indexed · {rag.data.meta.embed_model} + BM25 + {rag.data.meta.rerank_model}</div>}
+        {(rag.data.results || []).map((r: any, i: number) => <div key={i} style={{ marginBottom: 8 }}>
+          <div><Link to={`/videos/${r.source_id}`}>{r.title || r.source_id}</Link> {r.time != null && r.t != null ? <Ts videoId={r.source_id} t={r.t} /> : null} <Badge s={r.type} /> <span className="muted">{r.creator}</span></div>
+          <div className="secondary" style={{ fontSize: 13 }}>{r.text.length > 420 ? r.text.slice(0, 420) + "…" : r.text}</div></div>)}
+      </div>}
       {data && <>
         <div className="card"><h3>Interpreted as</h3><div className="mono" style={{ fontSize: 12 }}>concepts: {data.parsed.concepts.map((c: any) => `${c.concept}${c.direction ? `(${c.direction})` : ""}`).join(", ") || "—"}
           {data.parsed.ordered_types.length ? ` · ordered: ${data.parsed.ordered_types.join(" → ")}` : ""} · sessions: {data.parsed.sessions.join(", ") || "—"}</div></div>

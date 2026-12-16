@@ -24,7 +24,7 @@ from tvie.hypotheses.spec import HypothesisSpec
 from tvie.lab.dollar import DollarExit, signals, simulate_dollar
 from tvie.lab.instruments import Costs, instrument_for
 from tvie.lab.metrics import daily_pnl, summarize
-from tvie.lab.service import (_clean, _days, _dsr, _extra, _for_tf, _period_signals, _periods, _placebo, _twin_costs,
+from tvie.lab.service import (timing_exec, _clean, _days, _dsr, _extra, _for_tf, _period_signals, _periods, _placebo, _twin_costs,
                               execution_for, spec_hash, trial_counts, variants_for)
 from scipy import stats as sps
 
@@ -70,7 +70,7 @@ def run_batch(db: Session, *, dataset_id: str, exit: DollarExit, instrument: str
     for i, r in enumerate(rules):
         rule = _for_tf(r["spec"], ds.timeframe)
         df, fs = _market(dataset_id, rule.atr_period)
-        sig = signals(df, fs, rule, data_key=ds.sha256)
+        sig = signals(df, fs, rule, data_key=ds.sha256, execution=timing_exec(db, ds, rule))
         tw_costs = _twin_costs(costs, rule)
         row = {k: r[k] for k in ("hypothesis_id", "title", "variant", "label", "sources")}
         row.update(also=len(r["also"]), description=rule.describe(), spec_hash=spec_hash(rule))

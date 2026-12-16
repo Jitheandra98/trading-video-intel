@@ -1,0 +1,161 @@
+{
+ "updated": "2026-12-15",
+ "note": "Stages advance only when the written bar in tvie/lab/paper.py BARS is met. Nothing here trades. Rule files are frozen copies in rules/candidates/ (sha256 recorded) so later converter runs cannot change a candidate.",
+ "candidates": [
+  {
+   "id": "rule6_buy",
+   "title": "Rule 6 BUY \u2014 Asia/London order block, first touch 07\u201311 NY",
+   "rule_file": "candidates/rule6_buy.json",
+   "timing": null,
+   "exit": {
+    "stop_usd": 1000,
+    "target_usd": 75,
+    "time_bars": 96
+   },
+   "stage": "beats_random",
+   "evidence": [
+    "2012\u201320: +$14.35/trade, beats random p 0.02 (Nov 26)",
+    "2021\u201323: +$11.65/trade, random p 0.11",
+    "max drawdown \u2248 $1.0\u20131.4k per MGC",
+    "walk-forward (34 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): +4.03 $/trade, PF 1.104, 6/9 blind years positive \u2192 passed"
+   ],
+   "expect": {
+    "avg": 13.67,
+    "sd": 99.6,
+    "n": 521,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "owner/6_asia_london_ob_ny_touch_buy.json",
+   "sha256": "ea2fa4d9a7296859"
+  },
+  {
+   "id": "rule7_sell",
+   "title": "Rule 7 SELL \u2014 any bearish order block, first touch",
+   "rule_file": "candidates/rule7_sell.json",
+   "timing": null,
+   "exit": {
+    "stop_usd": 900,
+    "target_usd": 100,
+    "time_bars": 96
+   },
+   "stage": "tested",
+   "evidence": [
+    "positive in both periods (PF 1.18 / 1.09)",
+    "does NOT beat random entries yet (p 0.14\u20130.27): profit is mostly the exit shape",
+    "max drawdown \u2248 $7k per MGC",
+    "walk-forward (33 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): -2.20 $/trade, PF 0.937, 2/9 blind years positive \u2192 not passed",
+    "walk-forward failed: stays at its stage until an adjustment survives"
+   ],
+   "expect": {
+    "avg": 6.47,
+    "sd": 114.03,
+    "n": 2220,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "owner/7_any_ob_first_touch_sell.json",
+   "sha256": "d1c752b7dbcb10e9"
+  },
+  {
+   "id": "asc_channel_early",
+   "title": "Ascending channel pullback OB \u2014 enter last 5 min",
+   "rule_file": "candidates/asc_channel_early.json",
+   "timing": "last_5m",
+   "exit": {
+    "stop_usd": 1000,
+    "target_usd": 100,
+    "time_bars": 96
+   },
+   "stage": "walk_forward",
+   "evidence": [
+    "S1: early entry +$7.64 / +$17.91 vs as written +$5.58 / \u2212$1.26",
+    "200 random draws: p 0.10 (2012\u201320), 0.005 (2021\u201323)",
+    "walk-forward with tuning: +$2.08/trade, 5/9 years positive \u2014 not passed",
+    "walk-forward (74 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): +7.88 $/trade, PF 1.197, 9/9 blind years positive \u2192 passed"
+   ],
+   "expect": {
+    "avg": 10.62,
+    "sd": 106.22,
+    "n": 1025,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "videos_before_2026-12-15/vid_f41fdb27d8d14886_visual_0_ascending_channel_pullback_order_block_zone_bos_fv.json",
+   "sha256": "bee82cf33720f27c"
+  },
+  {
+   "id": "ofz_buy_early",
+   "title": "Bullish order-flow zone buy \u2014 enter last 5 min",
+   "rule_file": "candidates/ofz_buy_early.json",
+   "timing": "last_5m",
+   "exit": {
+    "stop_usd": 1000,
+    "target_usd": 100,
+    "time_bars": 96
+   },
+   "stage": "walk_forward",
+   "evidence": [
+    "S1: early +$7.78 / +$17.89 per trade",
+    "200 random draws: p 0.25 (2012\u201320), 0.005 (2021\u201323)",
+    "walk-forward (74 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): +6.24 $/trade, PF 1.151, 8/9 blind years positive \u2192 passed"
+   ],
+   "expect": {
+    "avg": 9.94,
+    "sd": 112.73,
+    "n": 1017,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "videos_before_2026-12-15/vid_346c2b08952641ca_text_0_bullish_order_flow_zone_buy.json",
+   "sha256": "203ba122fb7463c4"
+  },
+  {
+   "id": "ofz_sell_early",
+   "title": "Bearish order-flow zone sell \u2014 enter last 5 min",
+   "rule_file": "candidates/ofz_sell_early.json",
+   "timing": "last_5m",
+   "exit": {
+    "stop_usd": 1000,
+    "target_usd": 100,
+    "time_bars": 96
+   },
+   "stage": "walk_forward",
+   "evidence": [
+    "S1: early +$9.04 / +$7.09 per trade",
+    "200 random draws: p 0.045 (2012\u201320), 0.15 (2021\u201323)",
+    "walk-forward (74 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): +7.39 $/trade, PF 1.185, 6/9 blind years positive \u2192 passed"
+   ],
+   "expect": {
+    "avg": 8.59,
+    "sd": 106.87,
+    "n": 1038,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "videos_before_2026-12-15/vid_346c2b08952641ca_text_1_bearish_order_flow_zone_sell.json",
+   "sha256": "c0c36576d4b13cc9"
+  },
+  {
+   "id": "liq_run_early",
+   "title": "Liquidity Run (sweep equal lows \u2192 BOS with 1h trend) \u2014 enter last 5 min",
+   "rule_file": "candidates/liq_run_early.json",
+   "timing": "last_5m",
+   "exit": {
+    "stop_usd": 1000,
+    "target_usd": 100,
+    "time_bars": 96
+   },
+   "stage": "tested",
+   "evidence": [
+    "early: +$21.58 / +$52.78 per trade but only 42 + 13 trades",
+    "200 random draws: p 0.26 / 0.05",
+    "walk-forward (85 versions, 3y pick \u2192 1y blind, 2015\u2013Jun 2023): -16.95 $/trade, PF 0.695, 4/9 blind years positive \u2192 not passed",
+    "walk-forward failed: stays at its stage until an adjustment survives"
+   ],
+   "expect": {
+    "avg": 28.96,
+    "sd": 88.21,
+    "n": 55,
+    "from": "2012\u2013Jun 2023"
+   },
+   "frozen_from": "videos_before_2026-12-15/vid_7bd73bfda6c445c9_text_1_liquidity_run_trend_continuation_trade.json",
+   "sha256": "e997d4c2f61c29f6"
+  }
+ ]
+}

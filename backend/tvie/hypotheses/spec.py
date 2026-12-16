@@ -19,7 +19,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 Primitive = Literal["sweep", "displacement", "fvg_created", "bos", "choch", "ob_created", "breaker_created",
-                    "ifvg_created", "cisd", "rejection", "breakaway_gap", "suspension_block", "signal"]
+                    "ifvg_created", "cisd", "rejection", "breakaway_gap", "suspension_block", "signal", "level_test"]
 ZONE_EVENTS = ("fvg_created", "ob_created", "breaker_created", "ifvg_created", "rejection", "breakaway_gap",
                "suspension_block")
 
@@ -32,7 +32,8 @@ class Step(BaseModel):
 
 
 class Filter(BaseModel):
-    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window", "atr_ratio", "calendar", "atr_abs"]
+    feature: Literal["session", "htf_trend", "weekday", "range_regime", "time_window", "atr_ratio", "calendar", "atr_abs",
+                     "structure", "dealing_range", "feel", "news"]
     op: Literal["eq", "in", "neq"] = "eq"
     value: Any
     params: dict[str, Any] = Field(default_factory=dict)  # e.g. htf_trend: {"tf_mult": 12, "ema": 50}
@@ -45,6 +46,10 @@ class EntrySpec(BaseModel):
     within_bars: int = 6      # bars after the zone creation / last step allowed for the retrace
     level: float = 0.705      # ote / leg_retrace retracement fraction
     window: dict[str, Any] | None = None   # {"start": "07:00", "end": "11:00", "tz": "NY"}: the entry must fill in it
+    # U1 (2026-12-15): when a close-based trigger (BOS / CHoCH / sweep) is checked. "close" = on the finished candle,
+    # enter at the next open; "last_5m" / "last_2m" = on the partial candle k minutes before its close (1-minute data),
+    # enter at that minute's open. Only next_open / close entries use it; zone (limit) entries already fill at the touch.
+    timing: Literal["close", "last_5m", "last_2m"] = "close"
 
 
 class StopSpec(BaseModel):
@@ -52,6 +57,9 @@ class StopSpec(BaseModel):
     atr_mult: float = 1.0
     buffer_atr: float = 0.1
     min_atr: float | None = None  # minimum stop distance in ATR; a closer structural stop is widened to it
+    # wide protective stop (owner 2026-12-10: "keep a wide stop"): the structural stop above still sizes R-multiple
+    # targets as the source describes them, but the trade's actual stop is placed this many PRICE points away
+    exit_points: float | None = None
 
 
 class TargetSpec(BaseModel):
@@ -132,7 +140,14 @@ def get_param(spec: HypothesisSpec, path: str) -> Any:
 
 
 _FLIP = {"bullish": "bearish", "bearish": "bullish", "SELL_SIDE": "BUY_SIDE", "BUY_SIDE": "SELL_SIDE",
-         "pdl": "pdh", "pdh": "pdl", "pwl": "pwh", "pwh": "pwl", "long": "short", "short": "long"}
+         "pdl": "pdh", "pdh": "pdl", "pwl": "pwh", "pwh": "pwl", "long": "short", "short": "long",
+         "hh": "ll", "ll": "hh", "hl": "lh", "lh": "hl", "discount": "premium", "premium": "discount",
+         # market feel (U5): mirrored for the other side
+         "confident_up": "confident_down", "confident_down": "confident_up", "panic_up": "panic_down",
+         "panic_down": "panic_up", "hesitation_up": "hesitation_down", "hesitation_down": "hesitation_up",
+         "exhaustion_up": "exhaustion_down", "exhaustion_down": "exhaustion_up", "trap_high": "trap_low",
+         "trap_low": "trap_high", "giveback_up": "giveback_down", "giveback_down": "giveback_up",
+         "breathing_up": "breathing_down", "breathing_down": "breathing_up"}
 
 
 def mirror(spec: "HypothesisSpec | dict", direction: str) -> "HypothesisSpec":

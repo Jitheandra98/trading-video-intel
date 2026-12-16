@@ -1,0 +1,27 @@
+{
+  "direction": "short",
+  "steps": [],
+  "filters": [],
+  "entry_tf": "15m",
+  "anchor": {
+    "event": "signal",
+    "params": {
+      "kind": "w_fast_morning_fade",
+      "at": "10:00",
+      "k": 1.0
+    }
+  },
+  "entry": {
+    "type": "next_open"
+  },
+  "stop": {
+    "type": "atr",
+    "atr_mult": 1.5
+  },
+  "target": {
+    "type": "r_multiple",
+    "r": 1.5
+  },
+  "horizon_bars": 24,
+  "_note": "P18: range by 10:00 NY > prior 10-day median day -> fade the session move"
+}

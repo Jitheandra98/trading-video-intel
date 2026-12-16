@@ -15,10 +15,12 @@ import Review from "./pages/Review";
 import Data from "./pages/Data";
 import Search from "./pages/Search";
 import Lab from "./pages/Lab";
+import Pipeline from "./pages/Pipeline";
+import MarkIt from "./pages/MarkIt";
 
 const NAV: [string, string][] = [
   ["/", "Dashboard"], ["/videos", "Videos"], ["/events", "Event Explorer"], ["/sequences", "Sequences"],
-  ["/hypotheses", "Hypotheses"], ["/lab", "Strategy Lab"], ["/backtests", "Backtests"], ["/data", "Market Data"], ["/review", "Human Review"],
+  ["/hypotheses", "Hypotheses"], ["/lab", "Strategy Lab"], ["/pipeline", "Pipeline"], ["/mark", "Mark it"], ["/backtests", "Backtests"], ["/data", "Market Data"], ["/review", "Human Review"],
   ["/search", "Search"],
 ];
 
@@ -41,6 +43,8 @@ function App() {
           <Route path="/hypotheses" element={<Hypotheses />} />
           <Route path="/hypotheses/:id" element={<HypothesisDetail />} />
           <Route path="/lab" element={<Lab />} />
+          <Route path="/pipeline" element={<Pipeline />} />
+          <Route path="/mark" element={<MarkIt />} />
           <Route path="/backtests" element={<Backtests />} />
           <Route path="/backtests/:id" element={<BacktestDetail />} />
           <Route path="/data" element={<Data />} />

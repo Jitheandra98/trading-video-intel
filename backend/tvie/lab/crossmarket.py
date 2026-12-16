@@ -23,7 +23,7 @@ from tvie.db.models import LabRun, MarketDataset
 from tvie.lab.dollar import DollarExit, signals, simulate_dollar
 from tvie.lab.instruments import Costs, instrument_for
 from tvie.lab.metrics import summarize
-from tvie.lab.service import (_clean, _for_tf, _period_signals, _periods, _placebo, _twin_costs, execution_for, resolve,
+from tvie.lab.service import (timing_exec, _clean, _for_tf, _period_signals, _periods, _placebo, _twin_costs, execution_for, resolve,
                               spec_hash)
 from tvie.market.universe import UNIVERSE
 
@@ -58,7 +58,7 @@ def across_markets(db: Session, *, timeframe: str = "1h", hypothesis_id: str | N
         inst = instrument_for(ds.symbol)
         costs = Costs.default(inst)
         df, fs = _market(ds.id, rule.atr_period)
-        sig = signals(df, fs, rule, data_key=ds.sha256)
+        sig = signals(df, fs, rule, data_key=ds.sha256, execution=timing_exec(db, ds, rule))
         execution, exec_label = execution_for(db, ds, prefer="5m")
         periods, labels, long_history = _periods(df, False)
         from tvie.lab.dollar import oat

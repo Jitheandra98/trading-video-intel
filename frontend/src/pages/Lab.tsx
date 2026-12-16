@@ -330,6 +330,88 @@ function AcrossMarkets({ base }: { base: () => Json }) {
   );
 }
 
+function ImprovePanel({ base, exit }: { base: () => Json; exit: () => Json }) {
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [job, setJob] = useState<Json>(null);
+  const [res, setRes] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jobId) return;
+    const t = setInterval(async () => {
+      try {
+        const j = await api.get(`/api/lab/jobs/${jobId}`);
+        setJob(j);
+        if (j.state === "done") { clearInterval(t); setRes(j.result); setJobId(null); }
+        if (j.state === "error") { clearInterval(t); setErr(j.error); setJobId(null); }
+      } catch (e: Json) { clearInterval(t); setErr(e.message); setJobId(null); }
+    }, 2000);
+    return () => clearInterval(t);
+  }, [jobId]);
+  async function start() {
+    setErr(null); setRes(null); setJob(null);
+    try { const b = base(); const r = await api.post("/api/lab/improve", { dataset_id: b.dataset_id, hypothesis_id: b.hypothesis_id,
+      spec: b.spec, variant: b.variant, ...exit() }); setJobId(r.job_id); } catch (e: Json) { setErr(e.message); }
+  }
+  const s = res?.summary;
+  return <div className="card" style={{ marginTop: 12 }}>
+    <h2>Improve this rule</h2>
+    <div className="muted" style={{ fontSize: 12.5 }}>Tries entry timing (wait for close / last 5 min / last 2 min), neighbouring values of every number,
+      removing one condition at a time and 18 dollar exits — then a walk-forward: the best version of the previous 3 years is traded
+      blind for the next year. Only those blind years count. Holdout never read. Every version tried is counted as a trial.</div>
+    <div className="filters"><button className="primary" disabled={!!jobId} onClick={start}>{jobId ? `Improving… ${job?.done ?? 0}/${job?.total || "?"}` : "Improve this rule"}</button></div>
+    <Err e={err} />
+    {res && <>
+      <div className="notice" style={{ borderColor: s?.survived ? "var(--good, #2e7d32)" : "var(--warn, #b26a00)" }}>
+        <b>{s?.survived ? "Survived out of sample" : "Not proven out of sample yet"}</b> · {res.trials} versions tried · {res.seconds}s</div>
+      <ul style={{ fontSize: 13 }}>{(res.report ?? []).map((l: string, i: number) => <li key={i}>{l}</li>)}</ul>
+      <h3 style={{ fontSize: 14 }}>Walk-forward: what was picked each year, and how it did blind</h3>
+      <table className="table"><thead><tr><th>Year</th><th>Picked</th><th>Exit</th><th>Trades</th><th>Win %</th><th>PF</th><th>$/trade</th><th>Net $</th></tr></thead>
+        <tbody>{(res.walk_forward ?? []).map((p: Json) => <tr key={p.year}><td>{p.year}</td><td>{p.picked}</td><td>{p.exit}</td>
+          <td>{p.test.n}</td><td>{p.test.win != null ? fmtPct(p.test.win) : ""}</td><td>{p.test.pf ?? ""}</td><td>{p.test.avg ?? ""}</td><td>{p.test.net ?? ""}</td></tr>)}</tbody></table>
+      <details><summary className="secondary">Every version tried ({(res.variants ?? []).length})</summary>
+        <table className="table"><thead><tr><th>Version</th><th>2012–20 trades</th><th>$/trade</th><th>PF</th><th>2021–23 trades</th><th>$/trade</th><th>PF</th></tr></thead>
+          <tbody>{(res.variants ?? []).map((v: Json, i: number) => <tr key={i}><td>{v.label}{v.error ? ` (error: ${v.error})` : ""}</td>
+            <td>{v.dev?.n}</td><td>{v.dev?.avg}</td><td>{v.dev?.pf}</td><td>{v.val?.n}</td><td>{v.val?.avg}</td><td>{v.val?.pf}</td></tr>)}</tbody></table></details>
+    </>}
+  </div>;
+}
+
+function ExitLabPanel({ base }: { base: () => Json }) {
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [res, setRes] = useState<Json>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    if (!jobId) return;
+    const t = setInterval(async () => {
+      try {
+        const j = await api.get(`/api/lab/jobs/${jobId}`);
+        if (j.state === "done") { clearInterval(t); setRes(j.result); setJobId(null); }
+        if (j.state === "error") { clearInterval(t); setErr(j.error); setJobId(null); }
+      } catch (e: Json) { clearInterval(t); setErr(e.message); setJobId(null); }
+    }, 2000);
+    return () => clearInterval(t);
+  }, [jobId]);
+  async function start() {
+    setErr(null); setRes(null);
+    try { const b = base(); const r = await api.post("/api/lab/exit-lab", { dataset_id: b.dataset_id, hypothesis_id: b.hypothesis_id, spec: b.spec, variant: b.variant });
+      setJobId(r.job_id); } catch (e: Json) { setErr(e.message); }
+  }
+  return <div className="card" style={{ marginTop: 12 }}>
+    <h2>Exit lab</h2>
+    <div className="muted" style={{ fontSize: 12.5 }}>The same entries under 8 exit styles (wide stop + small target, stepped trail, half-off then breakeven,
+      next-liquidity target, flat by 16:00 NY), walked minute by minute. "Random" = the same exit on random-time entries: the part of the result the exit shape
+      earns by itself. "Entry edge" = what the entries add on top. Holdout never read.</div>
+    <div className="filters"><button className="primary" disabled={!!jobId} onClick={start}>{jobId ? "Running…" : "Run exit lab"}</button></div>
+    <Err e={err} />
+    {res && <table className="table"><thead><tr><th>Exit</th><th>2012–20 trades</th><th>$/trade</th><th>random</th><th>entry edge</th>
+      <th>2021–23 trades</th><th>$/trade</th><th>random</th><th>entry edge</th><th>Max DD</th><th>Worst week</th><th>Losing run</th><th>Account needed</th></tr></thead>
+      <tbody>{res.rows.map((r: Json) => <tr key={r.exit}><td>{r.exit}</td>
+        <td>{r.dev.n}</td><td>{r.dev.avg}</td><td>{r.dev.random_avg}</td><td>{r.dev.entry_edge}</td>
+        <td>{r.val.n}</td><td>{r.val.avg}</td><td>{r.val.random_avg}</td><td>{r.val.entry_edge}</td>
+        <td>{r.risk.max_drawdown}</td><td>{r.risk.worst_week}</td><td>{r.risk.longest_losing_run}</td><td>{r.risk.account_needed}</td></tr>)}</tbody></table>}
+  </div>;
+}
+
 export default function Lab() {
   const [sp, setSp] = useSearchParams();
   const { data: meta } = useApi("/api/lab/meta");
@@ -444,6 +526,19 @@ export default function Lab() {
             })()}
             <label style={{ flexDirection: "row", gap: 6, alignItems: "center", margin: "6px 0", color: "var(--text-primary)" }}>
               <input type="checkbox" checked={useCustom} onChange={(e) => setUseCustom(e.target.checked)} /> run this edited rule instead</label>
+            {(() => {
+              let cur = "close"; let ok = true;
+              try { cur = JSON.parse(specText || "{}")?.entry?.timing ?? "close"; } catch { ok = false; }
+              return <Field label="Entry timing" hint="when a break / sweep is checked: on the finished candle, or inside it (1-minute data)">
+                <select value={cur} disabled={!ok || !specText} onChange={(e) => {
+                  try { const s = JSON.parse(specText); s.entry = { ...(s.entry ?? { type: "next_open" }), timing: e.target.value };
+                    setSpecText(JSON.stringify(s, null, 2)); setUseCustom(true); } catch { /* invalid JSON: leave it */ }
+                }}>
+                  <option value="close">wait for the candle close (enter next open)</option>
+                  <option value="last_5m">enter in the last 5 minutes (15m: at minute 10)</option>
+                  <option value="last_2m">enter in the last 2 minutes</option>
+                </select></Field>;
+            })()}
             <textarea value={specText} onChange={(e) => setSpecText(e.target.value)} rows={12} className="mono" style={{ width: "100%", fontSize: 12 }}
               placeholder='{"direction": "long", "anchor": {"event": "sweep", "params": {"side": "SELL_SIDE"}}, "steps": [], "entry": {"type": "next_open"}, "horizon_bars": 48}' />
             {meta && <div className="muted" style={{ fontSize: 11.5 }}>events: {meta.builder.events.join(", ")} · entries: {meta.builder.entries.join(", ")} · filters: {meta.builder.filters.join(", ")}.
@@ -510,6 +605,8 @@ export default function Lab() {
       </div>
       {busy && <div className="muted">Working… the first run on a large dataset builds the signal cache (up to a minute on 5m data).</div>}
       {(hid || useCustom) && <AcrossMarkets base={base} />}
+      {(hid || useCustom) && <ExitLabPanel base={base} />}
+      {(hid || useCustom) && <ImprovePanel base={base} exit={() => ({ stop_usd: Number(f.stop), target_usd: String(f.target) === "" ? null : Number(f.target), time_stop_bars: Number(f.time), contracts: Number(f.contracts) })} />}
       {run && <RunResult r={run} />}
       {map && <MapResult m={map} />}
       </>}

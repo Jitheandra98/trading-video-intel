@@ -18,8 +18,9 @@ export default function Dashboard() {
         <Tile label="rules / claims" value={s.claims} />
         <Tile label="hypotheses generated" value={s.hypotheses} />
         <Tile label="ready for test" value={s.hypotheses_ready} />
-        <Tile label="hypotheses tested" value={s.hypotheses_tested} />
-        <Tile label="experiments run" value={s.backtests} hint="Every run counts toward multiple-testing correction" />
+        <Tile label="rules tested (Lab)" value={s.lab_rules_tested} hint="every rule run in the Strategy Lab, batches included" />
+        <Tile label="Lab trials" value={s.lab_trials} hint="every variant tried counts toward the luck checks" />
+        <Tile label={`older backtests (${s.hypotheses_tested} hypotheses)`} value={s.backtests} />
         <Tile label="est. API cost" value={`$${s.est_api_cost_usd.toFixed(2)}`} />
       </div>}
       <div className="grid g2">

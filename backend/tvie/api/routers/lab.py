@@ -27,7 +27,7 @@ def _saved_rules() -> list[dict[str, Any]]:
     import json
 
     result: list[dict[str, Any]] = []
-    for family in ("replay", "confluence", "volatility", "institutional", "algotrader", "qf", "station", "owner"):
+    for family in ("replay", "confluence", "volatility", "institutional", "algotrader", "qf", "station", "owner", "videos"):
         directory = PROJECT_ROOT / "rules" / family
         manifest = directory / "index.json"
         if not manifest.exists():
@@ -300,3 +300,82 @@ def stated_exit(hypothesis_id: str, dataset_id: str, variant: str = "auto", db: 
     out["available"] = bool(out["stop_usd"])
     out["unused_values"] = spec.unused_values
     return out
+
+
+# ------------------------------------------------------------------ U2: improve this rule (background job)
+
+
+class ImproveIn(BaseModel):
+    dataset_id: str
+    hypothesis_id: str | None = None
+    spec: dict[str, Any] | None = None
+    variant: str = "auto"
+    stop_usd: float = 1000.0
+    target_usd: float | None = 100.0
+    time_stop_bars: int = 96
+    contracts: int = 1
+    train_years: int = 3
+
+
+@router.post("/improve")
+def start_improve(req: ImproveIn):
+    from tvie.api import jobs
+    from tvie.db.session import SessionLocal
+    from tvie.lab.improve import improve
+
+    if not req.hypothesis_id and not req.spec:
+        raise HTTPException(400, "give a hypothesis or a rule")
+    ex = DollarExit(req.stop_usd, req.target_usd, req.time_stop_bars, req.contracts)
+    try:
+        ex.validate()
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    def work(progress):
+        with SessionLocal() as s:
+            return improve(s, dataset_id=req.dataset_id, exit=ex, hypothesis_id=req.hypothesis_id, spec=req.spec,
+                           variant=req.variant, train_years=req.train_years, progress=progress)
+
+    return {"job_id": jobs.submit("lab_improve", req.model_dump(), work)}
+
+
+# ------------------------------------------------------------------ U3: exit lab · U4: pipeline + paper scorecard
+
+
+class ExitLabIn(BaseModel):
+    dataset_id: str
+    hypothesis_id: str | None = None
+    spec: dict[str, Any] | None = None
+    variant: str = "auto"
+    seeds: int = 5
+
+
+@router.post("/exit-lab")
+def start_exit_lab(req: ExitLabIn):
+    from tvie.api import jobs
+    from tvie.db.session import SessionLocal
+    from tvie.lab.exits import exit_lab
+
+    if not req.hypothesis_id and not req.spec:
+        raise HTTPException(400, "give a hypothesis or a rule")
+
+    def work(progress):
+        with SessionLocal() as s:
+            return exit_lab(s, dataset_id=req.dataset_id, spec=req.spec, hypothesis_id=req.hypothesis_id,
+                            variant=req.variant, seeds=max(1, min(req.seeds, 20)))
+
+    return {"job_id": jobs.submit("lab_exit_lab", req.model_dump(), work)}
+
+
+@router.get("/pipeline")
+def get_pipeline():
+    from tvie.lab.paper import pipeline
+
+    return pipeline()
+
+
+@router.post("/paper/scan")
+def paper_scan():
+    from tvie.lab.paper import scan, settle
+
+    return {"scan": scan(), "settle": settle()}

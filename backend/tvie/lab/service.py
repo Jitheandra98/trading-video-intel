@@ -156,6 +156,19 @@ def trial_counts(db: Session, s_hash: str, inst_symbol: str = "MGC", hypothesis_
 
 
 def _record(db: Session, **kw) -> str:
+    """Store a Lab run. U9: every run is stamped with the engine/signals version and the data fingerprint, so the
+    same id always points at one reproducible result (code version + data + settings)."""
+    from tvie.backtest.engine import ENGINE_VERSION
+    from tvie.lab.dollar import SIGNALS_VERSION
+
+    params = dict(kw.get("params") or {})
+    params.setdefault("engine_version", ENGINE_VERSION)
+    params.setdefault("signals_version", SIGNALS_VERSION)
+    ds = db.get(MarketDataset, kw.get("dataset_id")) if kw.get("dataset_id") else None
+    if ds is not None:
+        params.setdefault("data_sha256", ds.sha256)
+        params.setdefault("data_rows", ds.rows)
+    kw["params"] = params
     run = LabRun(**kw)
     db.add(run)
     db.commit()
@@ -211,6 +224,20 @@ def execution_for(db: Session, ds: MarketDataset, prefer: str = "1m") -> tuple[E
     if own <= 5:
         return None, f"{ds.timeframe} bars"
     return None, f"{ds.timeframe} bars (no finer data: stop and target inside one bar count as a loss)"
+
+
+_M1: dict[str, Exec | None] = {}
+
+
+def minute_exec(db: Session, ds: MarketDataset) -> Exec | None:
+    """1-minute bars of the same market (for rules that enter inside the candle, U1). Cached per dataset."""
+    if ds.id not in _M1:
+        _M1[ds.id] = execution_for(db, ds, prefer="1m")[0]
+    return _M1[ds.id]
+
+
+def timing_exec(db: Session, ds: MarketDataset, rule: HypothesisSpec) -> Exec | None:
+    return minute_exec(db, ds) if getattr(rule.entry, "timing", "close") != "close" else None
 
 
 def _twin_costs(costs: Costs, rule: HypothesisSpec) -> Costs:
@@ -281,8 +308,8 @@ def run_lab(db: Session, *, dataset_id: str, exit: DollarExit, hypothesis_id: st
     s_hash = spec_hash(rule)
     before = trial_counts(db, s_hash, inst.symbol, hypothesis_id)
     df, fs = _market(dataset_id, rule.atr_period)
-    sig = signals(df, fs, rule, data_key=ds.sha256)
     execution, exec_label = execution_for(db, ds)
+    sig = signals(df, fs, rule, data_key=ds.sha256, execution=execution)
     periods, labels, long_history = _periods(df, include_holdout)
     from tvie.lab.dollar import oat
     kw = dict(execution=execution, one_at_a_time=oat(rule, one_at_a_time), daily_loss_usd=daily_loss_usd, daily_target_usd=daily_target_usd)
@@ -394,8 +421,8 @@ def exit_map(db: Session, *, dataset_id: str, stops_usd: list[float], targets_us
     s_hash = spec_hash(rule)
     before = trial_counts(db, s_hash, inst.symbol)
     df, fs = _market(dataset_id, rule.atr_period)
-    sig = signals(df, fs, rule, data_key=ds.sha256)
     execution, exec_label = execution_for(db, ds)
+    sig = signals(df, fs, rule, data_key=ds.sha256, execution=execution)
     periods, labels, long_history = _periods(df, False)
     keys = list(periods)
     lo_all, hi_all = periods[keys[0]][0], periods[keys[-1]][1]

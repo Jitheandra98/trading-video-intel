@@ -1,0 +1,1484 @@
+{
+ "Rule 6 BUY": {
+  "run_id": "lab_f1d94e4623cc4dc3",
+  "rule": "[LONG] ob_created(direction=bullish) | filters: time_window eq True {'windows': [{'start': '18:00', 'end': '07:00', 'tz': 'NY'}]} | entry: fvg_first_touch | stop: fvg_far_edge | target: 2.0R | horizon: 24 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 370,
+     "win": 0.589,
+     "pf": 1.382,
+     "avg": 13.03,
+     "net": 4820,
+     "random_avg": 6.6,
+     "entry_edge": 6.43
+    },
+    "val": {
+     "n": 127,
+     "win": 0.661,
+     "pf": 1.323,
+     "avg": 15.06,
+     "net": 1913,
+     "random_avg": -5.19,
+     "entry_edge": 20.25
+    },
+    "risk": {
+     "max_drawdown": 1327,
+     "worst_day": -1003,
+     "worst_week": -1003,
+     "longest_losing_run": 7,
+     "worst_trade": -1003,
+     "account_needed": 3653
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 370,
+     "win": 0.589,
+     "pf": 1.439,
+     "avg": 14.38,
+     "net": 5320,
+     "random_avg": 6.58,
+     "entry_edge": 7.8
+    },
+    "val": {
+     "n": 127,
+     "win": 0.661,
+     "pf": 1.341,
+     "avg": 15.69,
+     "net": 1993,
+     "random_avg": -2.95,
+     "entry_edge": 18.64
+    },
+    "risk": {
+     "max_drawdown": 1247,
+     "worst_day": -503,
+     "worst_week": -503,
+     "longest_losing_run": 7,
+     "worst_trade": -503,
+     "account_needed": 3494
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 333,
+     "win": 0.505,
+     "pf": 1.116,
+     "avg": 5.14,
+     "net": 1710,
+     "random_avg": 2.42,
+     "entry_edge": 2.72
+    },
+    "val": {
+     "n": 119,
+     "win": 0.555,
+     "pf": 1.559,
+     "avg": 27.82,
+     "net": 3310,
+     "random_avg": -7.18,
+     "entry_edge": 35.0
+    },
+    "risk": {
+     "max_drawdown": 1297,
+     "worst_day": -253,
+     "worst_week": -506,
+     "longest_losing_run": 10,
+     "worst_trade": -253,
+     "account_needed": 3593
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 385,
+     "win": 0.397,
+     "pf": 1.36,
+     "avg": 9.04,
+     "net": 3479,
+     "random_avg": 4.05,
+     "entry_edge": 4.99
+    },
+    "val": {
+     "n": 133,
+     "win": 0.436,
+     "pf": 1.3,
+     "avg": 9.74,
+     "net": 1296,
+     "random_avg": -0.54,
+     "entry_edge": 10.28
+    },
+    "risk": {
+     "max_drawdown": 1142,
+     "worst_day": -503,
+     "worst_week": -511,
+     "longest_losing_run": 15,
+     "worst_trade": -503,
+     "account_needed": 3284
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 341,
+     "win": 0.469,
+     "pf": 1.211,
+     "avg": 7.75,
+     "net": 2643,
+     "random_avg": 2.22,
+     "entry_edge": 5.53
+    },
+    "val": {
+     "n": 116,
+     "win": 0.431,
+     "pf": 1.289,
+     "avg": 13.8,
+     "net": 1600,
+     "random_avg": -7.08,
+     "entry_edge": 20.88
+    },
+    "risk": {
+     "max_drawdown": 1433,
+     "worst_day": -1003,
+     "worst_week": -1003,
+     "longest_losing_run": 10,
+     "worst_trade": -1003,
+     "account_needed": 3865
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 340,
+     "win": 0.562,
+     "pf": 1.273,
+     "avg": 9.48,
+     "net": 3223,
+     "random_avg": 2.85,
+     "entry_edge": 6.63
+    },
+    "val": {
+     "n": 116,
+     "win": 0.655,
+     "pf": 1.318,
+     "avg": 14.75,
+     "net": 1712,
+     "random_avg": -5.8,
+     "entry_edge": 20.55
+    },
+    "risk": {
+     "max_drawdown": 1309,
+     "worst_day": -503,
+     "worst_week": -511,
+     "longest_losing_run": 10,
+     "worst_trade": -503,
+     "account_needed": 3617
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 495,
+     "win": 0.758,
+     "pf": 1.395,
+     "avg": 2.31,
+     "net": 1145,
+     "random_avg": 1.6,
+     "entry_edge": 0.71
+    },
+    "val": {
+     "n": 149,
+     "win": 0.772,
+     "pf": 0.56,
+     "avg": -9.0,
+     "net": -1341,
+     "random_avg": -4.12,
+     "entry_edge": -4.88
+    },
+    "risk": {
+     "max_drawdown": 1863,
+     "worst_day": -503,
+     "worst_week": -503,
+     "longest_losing_run": 4,
+     "worst_trade": -503,
+     "account_needed": 4725
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 463,
+     "win": 0.525,
+     "pf": 1.191,
+     "avg": 4.89,
+     "net": 2266,
+     "random_avg": -2.88,
+     "entry_edge": 7.77
+    },
+    "val": {
+     "n": 137,
+     "win": 0.562,
+     "pf": 1.145,
+     "avg": 5.19,
+     "net": 712,
+     "random_avg": -4.53,
+     "entry_edge": 9.72
+    },
+    "risk": {
+     "max_drawdown": 1172,
+     "worst_day": -606,
+     "worst_week": -606,
+     "longest_losing_run": 16,
+     "worst_trade": -606,
+     "account_needed": 3344
+    }
+   }
+  ]
+ },
+ "Rule 7 SELL": {
+  "run_id": "lab_f6978706b9f24b6d",
+  "rule": "[SHORT] ob_created(direction=bearish) | filters: none | entry: fvg_first_touch | stop: fvg_far_edge | target: 1.0R | horizon: 96 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 1711,
+     "win": 0.579,
+     "pf": 1.183,
+     "avg": 7.32,
+     "net": 12526,
+     "random_avg": 5.61,
+     "entry_edge": 1.71
+    },
+    "val": {
+     "n": 504,
+     "win": 0.621,
+     "pf": 1.121,
+     "avg": 5.95,
+     "net": 2996,
+     "random_avg": 1.95,
+     "entry_edge": 4.0
+    },
+    "risk": {
+     "max_drawdown": 6806,
+     "worst_day": -717,
+     "worst_week": -798,
+     "longest_losing_run": 9,
+     "worst_trade": -815,
+     "account_needed": 14611
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 1715,
+     "win": 0.577,
+     "pf": 1.14,
+     "avg": 5.8,
+     "net": 9954,
+     "random_avg": 4.69,
+     "entry_edge": 1.11
+    },
+    "val": {
+     "n": 504,
+     "win": 0.621,
+     "pf": 1.133,
+     "avg": 6.47,
+     "net": 3260,
+     "random_avg": 2.22,
+     "entry_edge": 4.25
+    },
+    "risk": {
+     "max_drawdown": 8430,
+     "worst_day": -724,
+     "worst_week": -798,
+     "longest_losing_run": 9,
+     "worst_trade": -503,
+     "account_needed": 17860
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 1383,
+     "win": 0.473,
+     "pf": 0.951,
+     "avg": -2.56,
+     "net": -3546,
+     "random_avg": -4.76,
+     "entry_edge": 2.2
+    },
+    "val": {
+     "n": 400,
+     "win": 0.492,
+     "pf": 1.085,
+     "avg": 5.19,
+     "net": 2076,
+     "random_avg": -1.06,
+     "entry_edge": 6.25
+    },
+    "risk": {
+     "max_drawdown": 6601,
+     "worst_day": -506,
+     "worst_week": -811,
+     "longest_losing_run": 10,
+     "worst_trade": -257,
+     "account_needed": 14202
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 1874,
+     "win": 0.385,
+     "pf": 1.012,
+     "avg": 0.4,
+     "net": 741,
+     "random_avg": -0.35,
+     "entry_edge": 0.75
+    },
+    "val": {
+     "n": 572,
+     "win": 0.402,
+     "pf": 0.982,
+     "avg": -0.67,
+     "net": -382,
+     "random_avg": -1.55,
+     "entry_edge": 0.88
+    },
+    "risk": {
+     "max_drawdown": 12318,
+     "worst_day": -506,
+     "worst_week": -846,
+     "longest_losing_run": 12,
+     "worst_trade": -503,
+     "account_needed": 25635
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 1405,
+     "win": 0.42,
+     "pf": 0.958,
+     "avg": -1.74,
+     "net": -2449,
+     "random_avg": -3.73,
+     "entry_edge": 1.99
+    },
+    "val": {
+     "n": 414,
+     "win": 0.408,
+     "pf": 1.111,
+     "avg": 5.44,
+     "net": 2251,
+     "random_avg": 1.84,
+     "entry_edge": 3.6
+    },
+    "risk": {
+     "max_drawdown": 6999,
+     "worst_day": -718,
+     "worst_week": -798,
+     "longest_losing_run": 14,
+     "worst_trade": -815,
+     "account_needed": 14998
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 1410,
+     "win": 0.548,
+     "pf": 0.959,
+     "avg": -1.78,
+     "net": -2507,
+     "random_avg": -2.5,
+     "entry_edge": 0.72
+    },
+    "val": {
+     "n": 414,
+     "win": 0.614,
+     "pf": 1.088,
+     "avg": 4.24,
+     "net": 1757,
+     "random_avg": 1.72,
+     "entry_edge": 2.52
+    },
+    "risk": {
+     "max_drawdown": 8604,
+     "worst_day": -822,
+     "worst_week": -835,
+     "longest_losing_run": 9,
+     "worst_trade": -503,
+     "account_needed": 18209
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 3893,
+     "win": 0.727,
+     "pf": 0.968,
+     "avg": -0.33,
+     "net": -1266,
+     "random_avg": -1.37,
+     "entry_edge": 1.04
+    },
+    "val": {
+     "n": 1048,
+     "win": 0.787,
+     "pf": 1.143,
+     "avg": 1.66,
+     "net": 1739,
+     "random_avg": -0.74,
+     "entry_edge": 2.4
+    },
+    "risk": {
+     "max_drawdown": 10594,
+     "worst_day": -504,
+     "worst_week": -690,
+     "longest_losing_run": 6,
+     "worst_trade": -503,
+     "account_needed": 22189
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 3170,
+     "win": 0.4,
+     "pf": 0.929,
+     "avg": -1.77,
+     "net": -5614,
+     "random_avg": -3.19,
+     "entry_edge": 1.42
+    },
+    "val": {
+     "n": 818,
+     "win": 0.452,
+     "pf": 1.083,
+     "avg": 2.5,
+     "net": 2046,
+     "random_avg": -1.43,
+     "entry_edge": 3.93
+    },
+    "risk": {
+     "max_drawdown": 6765,
+     "worst_day": -652,
+     "worst_week": -915,
+     "longest_losing_run": 14,
+     "worst_trade": -687,
+     "account_needed": 14530
+    }
+   }
+  ]
+ },
+ "Ascending channel OB (last 5m)": {
+  "run_id": "lab_5d7ff2a1d1c84ccc",
+  "rule": "[LONG] ob_created(direction=bullish) -> within 12 bars: bos(direction=bullish) | filters: none | entry: next_open | stop: atr | target: 2.0R | horizon: 96 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 813,
+     "win": 0.583,
+     "pf": 1.238,
+     "avg": 8.7,
+     "net": 7071,
+     "random_avg": 5.62,
+     "entry_edge": 3.08
+    },
+    "val": {
+     "n": 212,
+     "win": 0.646,
+     "pf": 1.445,
+     "avg": 17.98,
+     "net": 3812,
+     "random_avg": -3.18,
+     "entry_edge": 21.16
+    },
+    "risk": {
+     "max_drawdown": 3023,
+     "worst_day": -824,
+     "worst_week": -567,
+     "longest_losing_run": 7,
+     "worst_trade": -824,
+     "account_needed": 7046
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 815,
+     "win": 0.583,
+     "pf": 1.22,
+     "avg": 8.15,
+     "net": 6645,
+     "random_avg": 5.15,
+     "entry_edge": 3.0
+    },
+    "val": {
+     "n": 212,
+     "win": 0.646,
+     "pf": 1.445,
+     "avg": 17.98,
+     "net": 3812,
+     "random_avg": -3.29,
+     "entry_edge": 21.27
+    },
+    "risk": {
+     "max_drawdown": 3009,
+     "worst_day": -504,
+     "worst_week": -505,
+     "longest_losing_run": 7,
+     "worst_trade": -504,
+     "account_needed": 7019
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 697,
+     "win": 0.482,
+     "pf": 0.988,
+     "avg": -0.56,
+     "net": -392,
+     "random_avg": -0.11,
+     "entry_edge": -0.45
+    },
+    "val": {
+     "n": 181,
+     "win": 0.541,
+     "pf": 1.341,
+     "avg": 17.48,
+     "net": 3165,
+     "random_avg": -1.44,
+     "entry_edge": 18.92
+    },
+    "risk": {
+     "max_drawdown": 4955,
+     "worst_day": -257,
+     "worst_week": -618,
+     "longest_losing_run": 9,
+     "worst_trade": -257,
+     "account_needed": 10910
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 814,
+     "win": 0.416,
+     "pf": 1.125,
+     "avg": 3.66,
+     "net": 2982,
+     "random_avg": -0.19,
+     "entry_edge": 3.85
+    },
+    "val": {
+     "n": 210,
+     "win": 0.419,
+     "pf": 1.264,
+     "avg": 8.34,
+     "net": 1751,
+     "random_avg": -5.35,
+     "entry_edge": 13.69
+    },
+    "risk": {
+     "max_drawdown": 2461,
+     "worst_day": -504,
+     "worst_week": -508,
+     "longest_losing_run": 14,
+     "worst_trade": -504,
+     "account_needed": 5922
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 696,
+     "win": 0.444,
+     "pf": 1.014,
+     "avg": 0.55,
+     "net": 381,
+     "random_avg": 1.54,
+     "entry_edge": -0.99
+    },
+    "val": {
+     "n": 182,
+     "win": 0.462,
+     "pf": 1.433,
+     "avg": 18.16,
+     "net": 3304,
+     "random_avg": -5.35,
+     "entry_edge": 23.51
+    },
+    "risk": {
+     "max_drawdown": 4440,
+     "worst_day": -824,
+     "worst_week": -540,
+     "longest_losing_run": 9,
+     "worst_trade": -824,
+     "account_needed": 9880
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 704,
+     "win": 0.55,
+     "pf": 1.003,
+     "avg": 0.13,
+     "net": 94,
+     "random_avg": 1.0,
+     "entry_edge": -0.87
+    },
+    "val": {
+     "n": 182,
+     "win": 0.637,
+     "pf": 1.293,
+     "avg": 12.49,
+     "net": 2273,
+     "random_avg": -5.96,
+     "entry_edge": 18.45
+    },
+    "risk": {
+     "max_drawdown": 3437,
+     "worst_day": -504,
+     "worst_week": -514,
+     "longest_losing_run": 9,
+     "worst_trade": -504,
+     "account_needed": 7874
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 1114,
+     "win": 0.589,
+     "pf": 0.973,
+     "avg": -0.46,
+     "net": -507,
+     "random_avg": -1.22,
+     "entry_edge": 0.76
+    },
+    "val": {
+     "n": 275,
+     "win": 0.709,
+     "pf": 1.529,
+     "avg": 8.01,
+     "net": 2202,
+     "random_avg": -4.85,
+     "entry_edge": 12.86
+    },
+    "risk": {
+     "max_drawdown": 3521,
+     "worst_day": -504,
+     "worst_week": -504,
+     "longest_losing_run": 11,
+     "worst_trade": -504,
+     "account_needed": 8042
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 1189,
+     "win": 0.385,
+     "pf": 0.996,
+     "avg": -0.09,
+     "net": -108,
+     "random_avg": -5.12,
+     "entry_edge": 5.03
+    },
+    "val": {
+     "n": 264,
+     "win": 0.447,
+     "pf": 1.184,
+     "avg": 4.86,
+     "net": 1283,
+     "random_avg": -2.92,
+     "entry_edge": 7.78
+    },
+    "risk": {
+     "max_drawdown": 1884,
+     "worst_day": -707,
+     "worst_week": -707,
+     "longest_losing_run": 18,
+     "worst_trade": -707,
+     "account_needed": 4768
+    }
+   }
+  ]
+ },
+ "Bullish order-flow zone (last 5m)": {
+  "run_id": "lab_c5c3e4fe734e4eea",
+  "rule": "[LONG] ob_created(direction=bullish) -> within 12 bars: choch(direction=bullish) | filters: none | entry: next_open | stop: atr | target: prior swing (min 1.0R) | horizon: 96 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 800,
+     "win": 0.598,
+     "pf": 1.205,
+     "avg": 7.78,
+     "net": 6226,
+     "random_avg": 5.94,
+     "entry_edge": 1.84
+    },
+    "val": {
+     "n": 217,
+     "win": 0.668,
+     "pf": 1.44,
+     "avg": 17.89,
+     "net": 3882,
+     "random_avg": -2.81,
+     "entry_edge": 20.7
+    },
+    "risk": {
+     "max_drawdown": 3132,
+     "worst_day": -1004,
+     "worst_week": -907,
+     "longest_losing_run": 9,
+     "worst_trade": -1004,
+     "account_needed": 7263
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 802,
+     "win": 0.596,
+     "pf": 1.19,
+     "avg": 7.29,
+     "net": 5845,
+     "random_avg": 5.76,
+     "entry_edge": 1.53
+    },
+    "val": {
+     "n": 217,
+     "win": 0.668,
+     "pf": 1.517,
+     "avg": 19.95,
+     "net": 4329,
+     "random_avg": -1.32,
+     "entry_edge": 21.27
+    },
+    "risk": {
+     "max_drawdown": 2570,
+     "worst_day": -504,
+     "worst_week": -680,
+     "longest_losing_run": 9,
+     "worst_trade": -504,
+     "account_needed": 6141
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 726,
+     "win": 0.511,
+     "pf": 1.01,
+     "avg": 0.46,
+     "net": 334,
+     "random_avg": 0.21,
+     "entry_edge": 0.25
+    },
+    "val": {
+     "n": 198,
+     "win": 0.52,
+     "pf": 1.11,
+     "avg": 6.1,
+     "net": 1207,
+     "random_avg": -5.82,
+     "entry_edge": 11.92
+    },
+    "risk": {
+     "max_drawdown": 2431,
+     "worst_day": -508,
+     "worst_week": -762,
+     "longest_losing_run": 9,
+     "worst_trade": -254,
+     "account_needed": 5862
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 861,
+     "win": 0.424,
+     "pf": 1.158,
+     "avg": 4.64,
+     "net": 3996,
+     "random_avg": 1.58,
+     "entry_edge": 3.06
+    },
+    "val": {
+     "n": 238,
+     "win": 0.429,
+     "pf": 1.45,
+     "avg": 11.52,
+     "net": 2742,
+     "random_avg": -8.05,
+     "entry_edge": 19.57
+    },
+    "risk": {
+     "max_drawdown": 2333,
+     "worst_day": -504,
+     "worst_week": -571,
+     "longest_losing_run": 9,
+     "worst_trade": -504,
+     "account_needed": 5667
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 728,
+     "win": 0.474,
+     "pf": 1.086,
+     "avg": 3.45,
+     "net": 2512,
+     "random_avg": 1.86,
+     "entry_edge": 1.59
+    },
+    "val": {
+     "n": 202,
+     "win": 0.47,
+     "pf": 1.375,
+     "avg": 15.94,
+     "net": 3219,
+     "random_avg": -3.9,
+     "entry_edge": 19.84
+    },
+    "risk": {
+     "max_drawdown": 2949,
+     "worst_day": -1004,
+     "worst_week": -1008,
+     "longest_losing_run": 9,
+     "worst_trade": -1004,
+     "account_needed": 6899
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 730,
+     "win": 0.574,
+     "pf": 1.047,
+     "avg": 1.9,
+     "net": 1390,
+     "random_avg": 1.89,
+     "entry_edge": 0.01
+    },
+    "val": {
+     "n": 202,
+     "win": 0.658,
+     "pf": 1.45,
+     "avg": 17.73,
+     "net": 3582,
+     "random_avg": -2.35,
+     "entry_edge": 20.08
+    },
+    "risk": {
+     "max_drawdown": 2579,
+     "worst_day": -504,
+     "worst_week": -653,
+     "longest_losing_run": 9,
+     "worst_trade": -504,
+     "account_needed": 6158
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 1164,
+     "win": 0.607,
+     "pf": 1.012,
+     "avg": 0.12,
+     "net": 145,
+     "random_avg": -0.81,
+     "entry_edge": 0.93
+    },
+    "val": {
+     "n": 310,
+     "win": 0.703,
+     "pf": 1.16,
+     "avg": 1.81,
+     "net": 561,
+     "random_avg": -5.67,
+     "entry_edge": 7.48
+    },
+    "risk": {
+     "max_drawdown": 3207,
+     "worst_day": -504,
+     "worst_week": -496,
+     "longest_losing_run": 8,
+     "worst_trade": -504,
+     "account_needed": 7413
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 1205,
+     "win": 0.393,
+     "pf": 0.858,
+     "avg": -3.61,
+     "net": -4353,
+     "random_avg": -5.41,
+     "entry_edge": 1.8
+    },
+    "val": {
+     "n": 280,
+     "win": 0.468,
+     "pf": 1.144,
+     "avg": 4.32,
+     "net": 1209,
+     "random_avg": -5.31,
+     "entry_edge": 9.63
+    },
+    "risk": {
+     "max_drawdown": 6522,
+     "worst_day": -631,
+     "worst_week": -684,
+     "longest_losing_run": 13,
+     "worst_trade": -631,
+     "account_needed": 14043
+    }
+   }
+  ]
+ },
+ "Bearish order-flow zone (last 5m)": {
+  "run_id": "lab_6b90ae4a7c1446d6",
+  "rule": "[SHORT] ob_created(direction=bearish) -> within 12 bars: choch(direction=bearish) | filters: none | entry: next_open | stop: atr | target: prior swing (min 1.0R) | horizon: 96 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 798,
+     "win": 0.58,
+     "pf": 1.244,
+     "avg": 9.04,
+     "net": 7212,
+     "random_avg": 6.38,
+     "entry_edge": 2.66
+    },
+    "val": {
+     "n": 240,
+     "win": 0.625,
+     "pf": 1.145,
+     "avg": 7.09,
+     "net": 1702,
+     "random_avg": -2.88,
+     "entry_edge": 9.97
+    },
+    "risk": {
+     "max_drawdown": 4534,
+     "worst_day": -493,
+     "worst_week": -520,
+     "longest_losing_run": 8,
+     "worst_trade": -493,
+     "account_needed": 10069
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 799,
+     "win": 0.579,
+     "pf": 1.221,
+     "avg": 8.32,
+     "net": 6648,
+     "random_avg": 5.69,
+     "entry_edge": 2.63
+    },
+    "val": {
+     "n": 240,
+     "win": 0.625,
+     "pf": 1.138,
+     "avg": 6.8,
+     "net": 1633,
+     "random_avg": -3.21,
+     "entry_edge": 10.01
+    },
+    "risk": {
+     "max_drawdown": 4613,
+     "worst_day": -504,
+     "worst_week": -520,
+     "longest_losing_run": 8,
+     "worst_trade": -504,
+     "account_needed": 10226
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 708,
+     "win": 0.489,
+     "pf": 1.015,
+     "avg": 0.72,
+     "net": 509,
+     "random_avg": -3.7,
+     "entry_edge": 4.42
+    },
+    "val": {
+     "n": 219,
+     "win": 0.507,
+     "pf": 1.204,
+     "avg": 12.22,
+     "net": 2677,
+     "random_avg": -1.21,
+     "entry_edge": 13.43
+    },
+    "risk": {
+     "max_drawdown": 3629,
+     "worst_day": -513,
+     "worst_week": -663,
+     "longest_losing_run": 9,
+     "worst_trade": -259,
+     "account_needed": 8257
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 855,
+     "win": 0.392,
+     "pf": 1.072,
+     "avg": 2.04,
+     "net": 1744,
+     "random_avg": 0.82,
+     "entry_edge": 1.22
+    },
+    "val": {
+     "n": 263,
+     "win": 0.388,
+     "pf": 1.218,
+     "avg": 6.51,
+     "net": 1713,
+     "random_avg": -5.69,
+     "entry_edge": 12.2
+    },
+    "risk": {
+     "max_drawdown": 4476,
+     "worst_day": -504,
+     "worst_week": -596,
+     "longest_losing_run": 16,
+     "worst_trade": -504,
+     "account_needed": 9953
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 713,
+     "win": 0.435,
+     "pf": 0.982,
+     "avg": -0.72,
+     "net": -510,
+     "random_avg": -4.06,
+     "entry_edge": 3.34
+    },
+    "val": {
+     "n": 225,
+     "win": 0.444,
+     "pf": 1.291,
+     "avg": 14.3,
+     "net": 3217,
+     "random_avg": -1.96,
+     "entry_edge": 16.26
+    },
+    "risk": {
+     "max_drawdown": 5399,
+     "worst_day": -493,
+     "worst_week": -520,
+     "longest_losing_run": 11,
+     "worst_trade": -493,
+     "account_needed": 11798
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 719,
+     "win": 0.552,
+     "pf": 1.041,
+     "avg": 1.62,
+     "net": 1162,
+     "random_avg": -1.96,
+     "entry_edge": 3.58
+    },
+    "val": {
+     "n": 223,
+     "win": 0.632,
+     "pf": 1.261,
+     "avg": 12.33,
+     "net": 2750,
+     "random_avg": -4.36,
+     "entry_edge": 16.69
+    },
+    "risk": {
+     "max_drawdown": 4618,
+     "worst_day": -504,
+     "worst_week": -520,
+     "longest_losing_run": 8,
+     "worst_trade": -504,
+     "account_needed": 10235
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 1119,
+     "win": 0.623,
+     "pf": 1.097,
+     "avg": 0.95,
+     "net": 1063,
+     "random_avg": -1.91,
+     "entry_edge": 2.86
+    },
+    "val": {
+     "n": 321,
+     "win": 0.72,
+     "pf": 1.503,
+     "avg": 5.08,
+     "net": 1632,
+     "random_avg": -2.23,
+     "entry_edge": 7.31
+    },
+    "risk": {
+     "max_drawdown": 2177,
+     "worst_day": -504,
+     "worst_week": -490,
+     "longest_losing_run": 6,
+     "worst_trade": -504,
+     "account_needed": 5354
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 1156,
+     "win": 0.42,
+     "pf": 1.023,
+     "avg": 0.55,
+     "net": 631,
+     "random_avg": -1.17,
+     "entry_edge": 1.72
+    },
+    "val": {
+     "n": 310,
+     "win": 0.497,
+     "pf": 1.084,
+     "avg": 2.73,
+     "net": 846,
+     "random_avg": -1.99,
+     "entry_edge": 4.72
+    },
+    "risk": {
+     "max_drawdown": 2643,
+     "worst_day": -684,
+     "worst_week": -601,
+     "longest_losing_run": 10,
+     "worst_trade": -684,
+     "account_needed": 6286
+    }
+   }
+  ]
+ },
+ "Liquidity Run (last 5m)": {
+  "run_id": "lab_c2d250cfc71f4f1f",
+  "rule": "[BOTH] sweep(side=SELL_SIDE, pool=equal) -> within 12 bars: bos(direction=bullish) | filters: htf_trend eq bullish {'tf_mult': 4, 'ema': 50} | entry: next_open | stop: sweep_extreme | target: 2.0R | horizon: 96 bars",
+  "execution": "1-minute bars",
+  "rows": [
+   {
+    "exit": "fixed $1000 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 51,
+     "win": 0.627,
+     "pf": 1.388,
+     "avg": 13.97,
+     "net": 713,
+     "random_avg": 4.79,
+     "entry_edge": 9.18
+    },
+    "val": {
+     "n": 13,
+     "win": 0.769,
+     "pf": 3.619,
+     "avg": 44.73,
+     "net": 581,
+     "random_avg": 14.38,
+     "entry_edge": 30.35
+    },
+    "risk": {
+     "max_drawdown": 483,
+     "worst_day": -266,
+     "worst_week": -266,
+     "longest_losing_run": 3,
+     "worst_trade": -266,
+     "account_needed": 1965
+    }
+   },
+   {
+    "exit": "fixed $500 stop / $100 target",
+    "family": "fixed",
+    "dev": {
+     "n": 51,
+     "win": 0.627,
+     "pf": 1.388,
+     "avg": 13.97,
+     "net": 713,
+     "random_avg": 4.79,
+     "entry_edge": 9.18
+    },
+    "val": {
+     "n": 13,
+     "win": 0.769,
+     "pf": 3.619,
+     "avg": 44.73,
+     "net": 581,
+     "random_avg": 18.01,
+     "entry_edge": 26.72
+    },
+    "risk": {
+     "max_drawdown": 483,
+     "worst_day": -266,
+     "worst_week": -266,
+     "longest_losing_run": 3,
+     "worst_trade": -266,
+     "account_needed": 1965
+    }
+   },
+   {
+    "exit": "fixed $250 stop / $250 target",
+    "family": "fixed",
+    "dev": {
+     "n": 49,
+     "win": 0.571,
+     "pf": 1.416,
+     "avg": 20.33,
+     "net": 996,
+     "random_avg": -0.25,
+     "entry_edge": 20.58
+    },
+    "val": {
+     "n": 12,
+     "win": 0.75,
+     "pf": 2.215,
+     "avg": 22.48,
+     "net": 270,
+     "random_avg": -3.77,
+     "entry_edge": 26.25
+    },
+    "risk": {
+     "max_drawdown": 792,
+     "worst_day": -254,
+     "worst_week": -254,
+     "longest_losing_run": 4,
+     "worst_trade": -254,
+     "account_needed": 2584
+    }
+   },
+   {
+    "exit": "stepped trail $500 stop, step $50",
+    "family": "step_trail",
+    "dev": {
+     "n": 49,
+     "win": 0.551,
+     "pf": 2.158,
+     "avg": 28.52,
+     "net": 1397,
+     "random_avg": -0.15,
+     "entry_edge": 28.67
+    },
+    "val": {
+     "n": 15,
+     "win": 0.267,
+     "pf": 5.966,
+     "avg": 15.76,
+     "net": 236,
+     "random_avg": 7.42,
+     "entry_edge": 8.34
+    },
+    "risk": {
+     "max_drawdown": 483,
+     "worst_day": -260,
+     "worst_week": -260,
+     "longest_losing_run": 4,
+     "worst_trade": -260,
+     "account_needed": 1965
+    }
+   },
+   {
+    "exit": "stepped trail $1000 stop, step $100",
+    "family": "step_trail",
+    "dev": {
+     "n": 48,
+     "win": 0.542,
+     "pf": 1.559,
+     "avg": 21.54,
+     "net": 1034,
+     "random_avg": 3.7,
+     "entry_edge": 17.84
+    },
+    "val": {
+     "n": 12,
+     "win": 0.5,
+     "pf": 1.244,
+     "avg": 4.75,
+     "net": 57,
+     "random_avg": -6.46,
+     "entry_edge": 11.21
+    },
+    "risk": {
+     "max_drawdown": 483,
+     "worst_day": -266,
+     "worst_week": -266,
+     "longest_losing_run": 4,
+     "worst_trade": -266,
+     "account_needed": 1965
+    }
+   },
+   {
+    "exit": "half at $100, then breakeven, rest to $300",
+    "family": "partial_be",
+    "dev": {
+     "n": 49,
+     "win": 0.612,
+     "pf": 1.535,
+     "avg": 20.06,
+     "net": 983,
+     "random_avg": 1.66,
+     "entry_edge": 18.4
+    },
+    "val": {
+     "n": 12,
+     "win": 0.75,
+     "pf": 2.204,
+     "avg": 22.27,
+     "net": 267,
+     "random_avg": 8.35,
+     "entry_edge": 13.92
+    },
+    "risk": {
+     "max_drawdown": 483,
+     "worst_day": -266,
+     "worst_week": -266,
+     "longest_losing_run": 3,
+     "worst_trade": -266,
+     "account_needed": 1965
+    }
+   },
+   {
+    "exit": "target next swing (liquidity), $500 stop",
+    "family": "liquidity",
+    "dev": {
+     "n": 58,
+     "win": 0.603,
+     "pf": 2.299,
+     "avg": 7.94,
+     "net": 461,
+     "random_avg": -3.5,
+     "entry_edge": 11.44
+    },
+    "val": {
+     "n": 18,
+     "win": 0.722,
+     "pf": 22.537,
+     "avg": 14.23,
+     "net": 256,
+     "random_avg": 9.99,
+     "entry_edge": 4.24
+    },
+    "risk": {
+     "max_drawdown": 225,
+     "worst_day": -222,
+     "worst_week": -222,
+     "longest_losing_run": 3,
+     "worst_trade": -222,
+     "account_needed": 1450
+    }
+   },
+   {
+    "exit": "$1000 / $100, flat by 16:00 NY",
+    "family": "session_end",
+    "dev": {
+     "n": 62,
+     "win": 0.306,
+     "pf": 0.885,
+     "avg": -2.09,
+     "net": -130,
+     "random_avg": -3.4,
+     "entry_edge": 1.31
+    },
+    "val": {
+     "n": 15,
+     "win": 0.4,
+     "pf": 0.53,
+     "avg": -15.01,
+     "net": -225,
+     "random_avg": 7.74,
+     "entry_edge": -22.75
+    },
+    "risk": {
+     "max_drawdown": 297,
+     "worst_day": -325,
+     "worst_week": -325,
+     "longest_losing_run": 7,
+     "worst_trade": -325,
+     "account_needed": 1595
+    }
+   }
+  ]
+ }
+}

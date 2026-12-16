@@ -1,0 +1,162 @@
+{
+ "vid_346c2b08952641ca_text_0_bullish_order_flow_zone_buy|close": {
+  "dev": {
+   "n": 1055,
+   "win": 0.588,
+   "pf": 1.09,
+   "avg": 3.81,
+   "total": 4024,
+   "rand": 5.32,
+   "p": 0.761
+  },
+  "val": {
+   "n": 304,
+   "win": 0.599,
+   "pf": 1.04,
+   "avg": 1.73,
+   "total": 525,
+   "rand": -4.74,
+   "p": 0.169
+  }
+ },
+ "vid_346c2b08952641ca_text_0_bullish_order_flow_zone_buy|early": {
+  "dev": {
+   "n": 800,
+   "win": 0.598,
+   "pf": 1.21,
+   "avg": 7.78,
+   "total": 6226,
+   "rand": 5.59,
+   "p": 0.254
+  },
+  "val": {
+   "n": 217,
+   "win": 0.668,
+   "pf": 1.44,
+   "avg": 17.89,
+   "total": 3882,
+   "rand": -5.59,
+   "p": 0.005
+  }
+ },
+ "vid_346c2b08952641ca_text_1_bearish_order_flow_zone_sell|close": {
+  "dev": {
+   "n": 1044,
+   "win": 0.557,
+   "pf": 1.13,
+   "avg": 5.16,
+   "total": 5382,
+   "rand": 4.69,
+   "p": 0.413
+  },
+  "val": {
+   "n": 333,
+   "win": 0.604,
+   "pf": 1.09,
+   "avg": 4.4,
+   "total": 1467,
+   "rand": 0.03,
+   "p": 0.214
+  }
+ },
+ "vid_346c2b08952641ca_text_1_bearish_order_flow_zone_sell|early": {
+  "dev": {
+   "n": 798,
+   "win": 0.58,
+   "pf": 1.24,
+   "avg": 9.04,
+   "total": 7212,
+   "rand": 4.48,
+   "p": 0.045
+  },
+  "val": {
+   "n": 240,
+   "win": 0.625,
+   "pf": 1.15,
+   "avg": 7.09,
+   "total": 1702,
+   "rand": 0.96,
+   "p": 0.149
+  }
+ },
+ "vid_7bd73bfda6c445c9_text_1_liquidity_run_trend_continuation_trade|close": {
+  "dev": {
+   "n": 80,
+   "win": 0.688,
+   "pf": 1.8,
+   "avg": 23.19,
+   "total": 1855,
+   "rand": 10.22,
+   "p": 0.124
+  },
+  "val": {
+   "n": 22,
+   "win": 0.727,
+   "pf": 1.66,
+   "avg": 20.59,
+   "total": 453,
+   "rand": 7.02,
+   "p": 0.358
+  }
+ },
+ "vid_7bd73bfda6c445c9_text_1_liquidity_run_trend_continuation_trade|early": {
+  "dev": {
+   "n": 42,
+   "win": 0.643,
+   "pf": 1.74,
+   "avg": 21.58,
+   "total": 907,
+   "rand": 10.1,
+   "p": 0.264
+  },
+  "val": {
+   "n": 13,
+   "win": 0.846,
+   "pf": 4.2,
+   "avg": 52.78,
+   "total": 686,
+   "rand": 2.35,
+   "p": 0.05
+  }
+ },
+ "vid_f41fdb27d8d14886_visual_0_ascending_channel_pullback_order_block_zone_bos_fv|close": {
+  "dev": {
+   "n": 980,
+   "win": 0.588,
+   "pf": 1.19,
+   "avg": 7.25,
+   "total": 7104,
+   "rand": 4.46,
+   "p": 0.109
+  },
+  "val": {
+   "n": 269,
+   "win": 0.599,
+   "pf": 0.98,
+   "avg": -1.02,
+   "total": -274,
+   "rand": -4.49,
+   "p": 0.259
+  }
+ },
+ "vid_f41fdb27d8d14886_visual_0_ascending_channel_pullback_order_block_zone_bos_fv|early": {
+  "dev": {
+   "n": 813,
+   "win": 0.583,
+   "pf": 1.24,
+   "avg": 8.7,
+   "total": 7071,
+   "rand": 4.77,
+   "p": 0.1
+  },
+  "val": {
+   "n": 212,
+   "win": 0.646,
+   "pf": 1.44,
+   "avg": 17.98,
+   "total": 3812,
+   "rand": -4.21,
+   "p": 0.005
+  }
+ }
+}
