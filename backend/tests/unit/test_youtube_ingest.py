@@ -64,6 +64,7 @@ def test_url_endpoint_validates_input():
 
 
 def test_collection_entries_are_detected_not_downloaded():
+    pytest.importorskip("yt_dlp", reason="optional extra: pip install -e '.[youtube]'")
     from tvie.video.youtube import URLIngestError, _is_collection, download
 
     assert _is_collection({"_type": "url", "ie_key": "YoutubeTab", "url": "https://www.youtube.com/playlist?list=PL1"})
